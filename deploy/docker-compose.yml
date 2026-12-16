@@ -1,0 +1,23 @@
+# One web environment (production or staging) on the VPS. Run by deploy.sh, which sets APP_ENV and ENV_DIR.
+# Secrets: $ENV_DIR/fe.env (on the server only). Caddy (backend repo, deploy/edge) proxies to web-<env> over dhrubo-edge.
+services:
+  web:
+    build: { context: .. }
+    image: dhrubo-web-${APP_ENV}
+    restart: unless-stopped
+    env_file: ${ENV_DIR}/fe.env # API_INTERNAL_URL, REVALIDATE_SECRET
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/en').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 15s
+      retries: 5
+      start_period: 30s
+    logging:
+      driver: json-file
+      options: { max-size: 10m, max-file: "5" }
+    networks:
+      edge: { aliases: ["web-${APP_ENV}"] }
+
+networks:
+  edge:
+    external: true
+    name: dhrubo-edge

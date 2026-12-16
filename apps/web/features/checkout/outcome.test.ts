@@ -1,0 +1,33 @@
+import type { Order } from '@/lib/api/endpoints/commerce'
+import { outcomeOf } from './outcome'
+
+const order = (
+  status: Order['status'],
+  payments: Partial<Order['payments'][number]>[] = [],
+): Order =>
+  ({
+    status,
+    payments: payments.map((p) => ({ status: 'INITIATED', requiresReview: false, ...p })),
+  }) as Order
+
+it('trusts only the server state of the order and its last payment', () => {
+  expect(outcomeOf(order('PAID', [{ status: 'VALIDATED' }]), 0)).toBe('success')
+  expect(outcomeOf(order('PAID', [{ status: 'VALIDATED' }, { status: 'DUPLICATE' }]), 0)).toBe(
+    'owned',
+  )
+  expect(outcomeOf(order('EXPIRED', [{ status: 'INITIATED' }]), 0)).toBe('expired')
+  expect(outcomeOf(order('PENDING', [{ status: 'FAILED' }]), 0)).toBe('failed')
+  expect(outcomeOf(order('PENDING', [{ status: 'CANCELLED' }]), 0)).toBe('cancelled')
+  expect(outcomeOf(order('PENDING', [{ status: 'PENDING', requiresReview: true }]), 0)).toBe(
+    'review',
+  )
+  // A retry after a failure is judged by the newest attempt.
+  expect(outcomeOf(order('PENDING', [{ status: 'FAILED' }, { status: 'INITIATED' }]), 0)).toBe(
+    'confirming',
+  )
+})
+
+it('says "waiting for the bank" after a minute instead of spinning forever', () => {
+  expect(outcomeOf(order('PENDING', [{ status: 'PENDING' }]), 59_000)).toBe('confirming')
+  expect(outcomeOf(order('PENDING', [{ status: 'PENDING' }]), 61_000)).toBe('pendingLong')
+})

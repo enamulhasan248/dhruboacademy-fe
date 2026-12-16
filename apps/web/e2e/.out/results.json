@@ -1,0 +1,563 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "D:\\Zahid EdTech Platform Project\\apps\\web\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "rbac-matrix",
+      "--project=chrome",
+      "--workers=2",
+      "--output=e2e/.out-rbac"
+    ],
+    "configFile": "D:\\Zahid EdTech Platform Project\\apps\\web\\playwright.config.ts",
+    "rootDir": "D:/Zahid EdTech Platform Project/apps/web/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 2
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "D:/Zahid EdTech Platform Project/apps/web/e2e/.out-rbac",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 2
+        },
+        "id": "chrome",
+        "name": "chrome",
+        "testDir": "D:/Zahid EdTech Platform Project/apps/web/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.e2e.ts"
+        ],
+        "timeout": 60000
+      },
+      {
+        "outputDir": "D:/Zahid EdTech Platform Project/apps/web/e2e/.out-rbac",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 2
+        },
+        "id": "mobile-webkit",
+        "name": "mobile-webkit",
+        "testDir": "D:/Zahid EdTech Platform Project/apps/web/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.e2e.ts"
+        ],
+        "timeout": 60000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "D:\\Zahid EdTech Platform Project\\apps\\web\\e2e\\.out-rbac",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 2
+        },
+        "name": "chrome",
+        "testDir": "D:\\Zahid EdTech Platform Project\\apps\\web\\e2e",
+        "snapshotDir": "D:\\Zahid EdTech Platform Project\\apps\\web\\e2e",
+        "testIgnore": [],
+        "testMatch": "**/*.e2e.ts",
+        "timeout": 60000,
+        "use": {
+          "baseURL": "http://localhost:3000",
+          "trace": "retain-on-failure",
+          "screenshot": "only-on-failure",
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.6 Safari/537.36",
+          "viewport": {
+            "width": 1280,
+            "height": 720
+          },
+          "screen": {
+            "width": 1920,
+            "height": 1080
+          },
+          "deviceScaleFactor": 1,
+          "isMobile": false,
+          "hasTouch": false,
+          "defaultBrowserType": "chromium",
+          "channel": "chrome"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "chrome"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "e2e/.out/results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.2",
+    "workers": 2,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "rbac-matrix.e2e.ts",
+      "file": "rbac-matrix.e2e.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "RBAC-01 visitor en",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 2400000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chrome",
+              "projectName": "chrome",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 389289,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T10:33:05.686Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ab522579615717d97c24-3dc3b1004828fbc8751f",
+          "file": "rbac-matrix.e2e.ts",
+          "line": 27,
+          "column": 5
+        },
+        {
+          "title": "RBAC-01 student en",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 2400000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chrome",
+              "projectName": "chrome",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 206397,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T10:33:06.308Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ab522579615717d97c24-caa017f7f8ecfb07f846",
+          "file": "rbac-matrix.e2e.ts",
+          "line": 27,
+          "column": 5
+        },
+        {
+          "title": "RBAC-01 teacher en",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 2400000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chrome",
+              "projectName": "chrome",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 234025,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T10:36:33.271Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ab522579615717d97c24-443d1145650103869c04",
+          "file": "rbac-matrix.e2e.ts",
+          "line": 27,
+          "column": 5
+        },
+        {
+          "title": "RBAC-01 ca en",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 2400000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chrome",
+              "projectName": "chrome",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 219107,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T10:39:35.364Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ab522579615717d97c24-d8b5264bf8a88dc40a79",
+          "file": "rbac-matrix.e2e.ts",
+          "line": 27,
+          "column": 5
+        },
+        {
+          "title": "RBAC-01 admin en",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 2400000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chrome",
+              "projectName": "chrome",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 234747,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T10:40:27.343Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ab522579615717d97c24-fd1504bf0b613a5ad91b",
+          "file": "rbac-matrix.e2e.ts",
+          "line": 27,
+          "column": 5
+        },
+        {
+          "title": "RBAC-01 visitor bn",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 2400000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chrome",
+              "projectName": "chrome",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 359172,
+                  "error": {
+                    "message": "Error: apiRequestContext._wrapApiCall: ENOENT: no such file or directory, copyfile 'D:\\Zahid EdTech Platform Project\\apps\\web\\e2e\\.out-rbac\\.playwright-artifacts-0\\traces\\ab522579615717d97c24-2a2fb67e099e25afcc85-recording5.network' -> 'D:\\Zahid EdTech Platform Project\\apps\\web\\e2e\\.out-rbac\\.playwright-artifacts-0\\traces\\ab522579615717d97c24-2a2fb67e099e25afcc85-recording5-pwnetcopy-1.network'",
+                    "stack": "Error: apiRequestContext._wrapApiCall: ENOENT: no such file or directory, copyfile 'D:\\Zahid EdTech Platform Project\\apps\\web\\e2e\\.out-rbac\\.playwright-artifacts-0\\traces\\ab522579615717d97c24-2a2fb67e099e25afcc85-recording5.network' -> 'D:\\Zahid EdTech Platform Project\\apps\\web\\e2e\\.out-rbac\\.playwright-artifacts-0\\traces\\ab522579615717d97c24-2a2fb67e099e25afcc85-recording5-pwnetcopy-1.network'\n    at D:\\Zahid EdTech Platform Project\\apps\\web\\e2e\\rbac-matrix.e2e.ts:62:17",
+                    "location": {
+                      "file": "D:\\Zahid EdTech Platform Project\\apps\\web\\e2e\\rbac-matrix.e2e.ts",
+                      "column": 17,
+                      "line": 62
+                    },
+                    "snippet": " \u001b[90m 60 |\u001b[39m         }\n \u001b[90m 61 |\u001b[39m       fs\u001b[33m.\u001b[39mmkdirSync(\u001b[33mOUT\u001b[39m\u001b[33m,\u001b[39m { recursive\u001b[33m:\u001b[39m \u001b[36mtrue\u001b[39m })\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 62 |\u001b[39m       fs\u001b[33m.\u001b[39mwriteFileSync(\u001b[32m`${OUT}/${p.name}-${locale}.tsv`\u001b[39m\u001b[33m,\u001b[39m rows\u001b[33m.\u001b[39mjoin(\u001b[32m'\\n'\u001b[39m))\n \u001b[90m    |\u001b[39m                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 63 |\u001b[39m       \u001b[36mawait\u001b[39m ctx\u001b[33m.\u001b[39mclose()\n \u001b[90m 64 |\u001b[39m     })\n \u001b[90m 65 |\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "D:\\Zahid EdTech Platform Project\\apps\\web\\e2e\\rbac-matrix.e2e.ts",
+                        "column": 17,
+                        "line": 62
+                      },
+                      "message": "Error: apiRequestContext._wrapApiCall: ENOENT: no such file or directory, copyfile 'D:\\Zahid EdTech Platform Project\\apps\\web\\e2e\\.out-rbac\\.playwright-artifacts-0\\traces\\ab522579615717d97c24-2a2fb67e099e25afcc85-recording5.network' -> 'D:\\Zahid EdTech Platform Project\\apps\\web\\e2e\\.out-rbac\\.playwright-artifacts-0\\traces\\ab522579615717d97c24-2a2fb67e099e25afcc85-recording5-pwnetcopy-1.network'\n\n  60 |         }\n  61 |       fs.mkdirSync(OUT, { recursive: true })\n> 62 |       fs.writeFileSync(`${OUT}/${p.name}-${locale}.tsv`, rows.join('\\n'))\n     |                 ^\n  63 |       await ctx.close()\n  64 |     })\n  65 |\n    at D:\\Zahid EdTech Platform Project\\apps\\web\\e2e\\rbac-matrix.e2e.ts:62:17"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T10:43:14.507Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "D:\\Zahid EdTech Platform Project\\apps\\web\\e2e\\.out-rbac\\rbac-matrix.e2e.ts-RBAC-01-visitor-bn-chrome\\test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "D:\\Zahid EdTech Platform Project\\apps\\web\\e2e\\.out-rbac\\rbac-matrix.e2e.ts-RBAC-01-visitor-bn-chrome\\error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "D:\\Zahid EdTech Platform Project\\apps\\web\\e2e\\.out-rbac\\rbac-matrix.e2e.ts-RBAC-01-visitor-bn-chrome\\trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "D:\\Zahid EdTech Platform Project\\apps\\web\\e2e\\rbac-matrix.e2e.ts",
+                    "column": 17,
+                    "line": 62
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "ab522579615717d97c24-2a2fb67e099e25afcc85",
+          "file": "rbac-matrix.e2e.ts",
+          "line": 27,
+          "column": 5
+        },
+        {
+          "title": "RBAC-01 student bn",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 2400000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chrome",
+              "projectName": "chrome",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 175661,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T10:44:22.130Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ab522579615717d97c24-58cd907da1b713d44bfe",
+          "file": "rbac-matrix.e2e.ts",
+          "line": 27,
+          "column": 5
+        },
+        {
+          "title": "RBAC-01 teacher bn",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 2400000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chrome",
+              "projectName": "chrome",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "failed",
+                  "duration": 202278,
+                  "error": {
+                    "message": "Error: apiRequestContext._wrapApiCall: ENOENT: no such file or directory, copyfile 'D:\\Zahid EdTech Platform Project\\apps\\web\\e2e\\.out-rbac\\.playwright-artifacts-1\\traces\\ab522579615717d97c24-d4e47850d9c98a17dad6-recording9.network' -> 'D:\\Zahid EdTech Platform Project\\apps\\web\\e2e\\.out-rbac\\.playwright-artifacts-1\\traces\\ab522579615717d97c24-d4e47850d9c98a17dad6-recording9-pwnetcopy-1.network'",
+                    "stack": "Error: apiRequestContext._wrapApiCall: ENOENT: no such file or directory, copyfile 'D:\\Zahid EdTech Platform Project\\apps\\web\\e2e\\.out-rbac\\.playwright-artifacts-1\\traces\\ab522579615717d97c24-d4e47850d9c98a17dad6-recording9.network' -> 'D:\\Zahid EdTech Platform Project\\apps\\web\\e2e\\.out-rbac\\.playwright-artifacts-1\\traces\\ab522579615717d97c24-d4e47850d9c98a17dad6-recording9-pwnetcopy-1.network'\n    at D:\\Zahid EdTech Platform Project\\apps\\web\\e2e\\rbac-matrix.e2e.ts:62:17",
+                    "location": {
+                      "file": "D:\\Zahid EdTech Platform Project\\apps\\web\\e2e\\rbac-matrix.e2e.ts",
+                      "column": 17,
+                      "line": 62
+                    },
+                    "snippet": " \u001b[90m 60 |\u001b[39m         }\n \u001b[90m 61 |\u001b[39m       fs\u001b[33m.\u001b[39mmkdirSync(\u001b[33mOUT\u001b[39m\u001b[33m,\u001b[39m { recursive\u001b[33m:\u001b[39m \u001b[36mtrue\u001b[39m })\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 62 |\u001b[39m       fs\u001b[33m.\u001b[39mwriteFileSync(\u001b[32m`${OUT}/${p.name}-${locale}.tsv`\u001b[39m\u001b[33m,\u001b[39m rows\u001b[33m.\u001b[39mjoin(\u001b[32m'\\n'\u001b[39m))\n \u001b[90m    |\u001b[39m                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 63 |\u001b[39m       \u001b[36mawait\u001b[39m ctx\u001b[33m.\u001b[39mclose()\n \u001b[90m 64 |\u001b[39m     })\n \u001b[90m 65 |\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "D:\\Zahid EdTech Platform Project\\apps\\web\\e2e\\rbac-matrix.e2e.ts",
+                        "column": 17,
+                        "line": 62
+                      },
+                      "message": "Error: apiRequestContext._wrapApiCall: ENOENT: no such file or directory, copyfile 'D:\\Zahid EdTech Platform Project\\apps\\web\\e2e\\.out-rbac\\.playwright-artifacts-1\\traces\\ab522579615717d97c24-d4e47850d9c98a17dad6-recording9.network' -> 'D:\\Zahid EdTech Platform Project\\apps\\web\\e2e\\.out-rbac\\.playwright-artifacts-1\\traces\\ab522579615717d97c24-d4e47850d9c98a17dad6-recording9-pwnetcopy-1.network'\n\n  60 |         }\n  61 |       fs.mkdirSync(OUT, { recursive: true })\n> 62 |       fs.writeFileSync(`${OUT}/${p.name}-${locale}.tsv`, rows.join('\\n'))\n     |                 ^\n  63 |       await ctx.close()\n  64 |     })\n  65 |\n    at D:\\Zahid EdTech Platform Project\\apps\\web\\e2e\\rbac-matrix.e2e.ts:62:17"
+                    },
+                    {
+                      "message": "Error: browserContext._wrapApiCall: ENOENT: no such file or directory, open 'D:\\Zahid EdTech Platform Project\\apps\\web\\e2e\\.out-rbac\\.playwright-artifacts-1\\traces\\resources\\690ba1f3257e79b0eecd8741950c539f.jsonl'"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T10:47:17.825Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "D:\\Zahid EdTech Platform Project\\apps\\web\\e2e\\.out-rbac\\rbac-matrix.e2e.ts-RBAC-01-teacher-bn-chrome\\test-failed-1.png"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "D:\\Zahid EdTech Platform Project\\apps\\web\\e2e\\.out-rbac\\rbac-matrix.e2e.ts-RBAC-01-teacher-bn-chrome\\trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "D:\\Zahid EdTech Platform Project\\apps\\web\\e2e\\rbac-matrix.e2e.ts",
+                    "column": 17,
+                    "line": 62
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "ab522579615717d97c24-d4e47850d9c98a17dad6",
+          "file": "rbac-matrix.e2e.ts",
+          "line": 27,
+          "column": 5
+        },
+        {
+          "title": "RBAC-01 ca bn",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 2400000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chrome",
+              "projectName": "chrome",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 338626,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T10:49:25.420Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ab522579615717d97c24-1716b9e9a5046f30e1a3",
+          "file": "rbac-matrix.e2e.ts",
+          "line": 27,
+          "column": 5
+        },
+        {
+          "title": "RBAC-01 admin bn",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 2400000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chrome",
+              "projectName": "chrome",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 308869,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T10:50:44.468Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ab522579615717d97c24-2561fb742df2272eeedd",
+          "file": "rbac-matrix.e2e.ts",
+          "line": 27,
+          "column": 5
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-04T10:33:04.398Z",
+    "duration": 1372836.141,
+    "expected": 8,
+    "skipped": 0,
+    "unexpected": 2,
+    "flaky": 0
+  }
+}

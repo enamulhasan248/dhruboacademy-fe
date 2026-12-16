@@ -1,0 +1,294 @@
+@import 'tailwindcss';
+
+/* Tokens: Shikhi glass system (redesigned prototype `C` in edu-kit.js). Supersedes D-014's Modernist look. */
+@theme {
+  --color-*: initial;
+  --color-white: #fff;
+  --color-black: #000;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --color-ink: #0f172a;
+  --color-body: #475569;
+  --color-bg: #f0f9ff;
+  --color-surface: #e0f2fe;
+  --color-glow: #bae6fd;
+  --color-sky: #38bdf8;
+  --color-muted: #64748b;
+  --color-hairline: #d6e4f0;
+  --color-line: rgb(15 23 42 / 0.08);
+  --color-error: #be123c;
+  --color-ok: #047857;
+  --color-link: #1d4ed8;
+  --color-skeleton: #e0f2fe;
+  --color-hover: rgb(224 242 254 / 0.7);
+  --color-cta: #1e1b4b;
+  --color-cta-hover: #312e81;
+
+  /* Soft status tints: dark text on top. */
+  --color-yellow: #fef0c7;
+  --color-orange: #ffe1d2;
+  --color-red: #ffe0e5;
+  --color-mint: #d1f5e6;
+  --color-blue: #dbeafe;
+
+  --font-sans: var(--font-inter), var(--font-bengali), system-ui, sans-serif;
+
+  --radius-glass: 18px;
+
+  --shadow-glass: 0 8px 32px rgb(15 23 42 / 0.06);
+  --shadow-lift: 0 16px 40px rgb(15 23 42 / 0.1);
+  --shadow-dialog: 0 24px 60px rgb(15 23 42 / 0.18);
+
+  --ease-out-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  /* Prototype breakpoints: phone < 600, tablet < 1000 */
+  --breakpoint-sm: 37.5rem;
+  --breakpoint-lg: 62.5rem;
+
+  --animate-shimmer: shimmer 1.4s infinite;
+  --animate-fade-in: fade-in 0.4s var(--ease-out-soft) backwards;
+  --animate-pop: pop 0.25s var(--ease-out-soft) backwards;
+  --animate-float: float 6s ease-in-out infinite alternate;
+  --animate-drift: drift 16s ease-in-out infinite alternate;
+
+  @keyframes shimmer {
+    0% {
+      background-position: 200% 0;
+    }
+    100% {
+      background-position: -200% 0;
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: translateY(-4px) scale(0.97);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes float {
+    from {
+      transform: translateY(-6px);
+    }
+    to {
+      transform: translateY(8px);
+    }
+  }
+  @keyframes drift {
+    from {
+      transform: translate(0, 0) scale(1);
+    }
+    to {
+      transform: translate(30px, -20px) scale(1.08);
+    }
+  }
+}
+
+@layer base {
+  html {
+    min-height: 100%;
+    background: radial-gradient(circle at 15% 15%, #e0f2fe 0%, #f0f9ff 50%, #bae6fd 100%);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    interpolate-size: allow-keywords;
+  }
+  body {
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    color: var(--color-ink);
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+  :lang(bn) :is(h1, h2, h3, h4) {
+    letter-spacing: 0;
+  }
+  :focus-visible {
+    outline: 3px solid #7dd3fc;
+    outline-offset: 2px;
+    border-radius: 10px;
+  }
+  input,
+  textarea,
+  select {
+    transition:
+      border-color 150ms ease,
+      box-shadow 200ms ease;
+  }
+  :is(input, textarea, select):focus-visible {
+    outline: none;
+    border-color: #7dd3fc;
+    box-shadow: 0 0 0 4px rgb(186 230 253 / 0.7);
+  }
+  a,
+  button {
+    transition:
+      color 150ms ease,
+      background-color 160ms ease,
+      border-color 150ms ease,
+      box-shadow 200ms ease,
+      transform 150ms ease;
+  }
+  ::selection {
+    background: var(--color-glow);
+  }
+  :disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+  /* Accordions (<details>) open and close smoothly where the browser supports it. */
+  details::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size 0.35s var(--ease-out-soft),
+      content-visibility 0.35s allow-discrete;
+  }
+  details[open]::details-content {
+    block-size: auto;
+  }
+  dialog[open] {
+    animation: pop 0.3s var(--ease-out-soft);
+  }
+  dialog[open]::backdrop {
+    animation: backdrop-in 0.3s ease;
+  }
+  @keyframes backdrop-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after,
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Page navigation: React <ViewTransition> (see components/kit/page-transition.tsx) cross-fades the
+   old and new page; the new one also lifts in. */
+::view-transition-old(.page) {
+  animation: 170ms ease both vt-out;
+}
+::view-transition-new(.page) {
+  animation: 420ms var(--ease-out-soft) 120ms both vt-in;
+}
+@keyframes vt-out {
+  to {
+    opacity: 0;
+    transform: translateY(6px) scale(0.996);
+    filter: blur(3px);
+  }
+}
+@keyframes vt-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+/* Frosted card surface (prototype `G`). */
+@utility glass {
+  background-color: rgb(255 255 255 / 0.65);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgb(255 255 255 / 0.8);
+  box-shadow: var(--shadow-glass);
+  border-radius: var(--radius-glass);
+}
+
+/* Former 2px ink rule: now the soft glass edge. `rule bg-white` panels read as glass cards. */
+@utility rule {
+  border: 1px solid rgb(255 255 255 / 0.8);
+  border-radius: 14px;
+  box-shadow: var(--shadow-glass);
+}
+
+/* Lifts on hover (prototype .sk-card). */
+@utility lift {
+  transition:
+    transform 260ms var(--ease-out-soft),
+    box-shadow 260ms var(--ease-out-soft),
+    background-color 200ms ease;
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lift);
+  }
+}
+
+@layer utilities {
+  .rule.bg-white {
+    background-color: rgb(255 255 255 / 0.65);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+  }
+}
+
+/* Tiptap editing surface: same look as the read-only RichText renderer. */
+@layer components {
+  .rich-editor h2 {
+    font-size: 1.25rem;
+  }
+  .rich-editor h3 {
+    font-size: 1.125rem;
+  }
+  .rich-editor ul {
+    list-style: disc;
+    padding-left: 1.5rem;
+  }
+  .rich-editor ol {
+    list-style: decimal;
+    padding-left: 1.5rem;
+  }
+  .rich-editor blockquote {
+    border-left: 3px solid var(--color-glow);
+    padding-left: 1rem;
+    font-style: italic;
+  }
+  .rich-editor a {
+    color: var(--color-link);
+    text-decoration: underline;
+  }
+  .rich-editor table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
+  .rich-editor th,
+  .rich-editor td {
+    border: 1px solid var(--color-hairline);
+    padding: 0.5rem;
+    text-align: left;
+    vertical-align: top;
+  }
+  .rich-editor th {
+    background: var(--color-surface);
+  }
+}

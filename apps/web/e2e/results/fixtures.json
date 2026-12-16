@@ -1,0 +1,118 @@
+{
+ "S_NEW": {
+  "id": "01a24069-fa3f-718e-ad1d-dde8135ee792",
+  "email": "qa.snew.mx8shrqcw9j2@email.com",
+  "password": "qa-pass-2026!x"
+ },
+ "S_FRESH": {
+  "id": "01a24069-fccb-746a-88ed-ebc61d2c82b1",
+  "email": "qa.sfresh.mx8shrqcw9j2@email.com",
+  "password": "qa-pass-2026!x"
+ },
+ "S_SUSP": {
+  "id": "01a2406b-8fc1-72eb-b04c-54cf254a000b",
+  "email": "qa.ssusp.mx8sjv5n3lpv@email.com",
+  "password": "qa-pass-2026!x"
+ },
+ "S_BN": {
+  "id": "01a24073-aefd-7069-9f09-aa1a6f98f824",
+  "email": "qa.sbn.mx8svc9q9ds7@email.com",
+  "password": "qa-pass-2026!x"
+ },
+ "T_NEW": {
+  "id": "01a24073-bb7c-752b-847a-84d9955e6733",
+  "email": "qa.tnew.mx8svc9q9ds7@shikhi.example",
+  "tempPassword": "dYfnhMn4sDSPBn"
+ },
+ "T_EXP": {
+  "id": "01a24073-bdb7-71f7-b1d4-25dc1acf382a",
+  "email": "qa.texp.mx8svc9q9ds7@shikhi.example",
+  "tempPassword": "K4MxBTX7Gre4jf"
+ },
+ "C_FREE": {
+  "id": "01a24073-be77-732c-b94d-88f787bf7750",
+  "slug": "qa-free-mx8svc9q9ds7",
+  "chapterId": "01a24073-bfb0-71f6-9ef1-5151bda5acce",
+  "lessonId": "01a24073-c12e-745f-9bcd-7ea580d1ab6d"
+ },
+ "C_PAID": {
+  "id": "01a24073-c9ca-71f9-9867-5a470e229dab",
+  "slug": "qa-paid-mx8svc9q9ds7",
+  "chapterId": "01a24073-cb1a-767b-b3cb-12f1521e7cd1",
+  "lessonId": "01a24073-cc4d-72ca-a77b-6f4fa17c2db0",
+  "kinds": {
+   "PDF": {
+    "nodeId": "01a24074-80aa-749e-a13e-5f22c09d4166",
+    "assetId": "01a24074-7886-7542-ae07-2ff7a0f9e291",
+    "draft": 200,
+    "publish": 200
+   },
+   "IMAGE": {
+    "nodeId": "01a24074-9ff9-718a-ac11-5b8db34b6b95",
+    "assetId": "01a24074-8d4d-70f2-bbf5-83f0e8f36755",
+    "draft": 200,
+    "publish": 200
+   },
+   "VIDEO": {
+    "nodeId": "01a24074-a809-7112-8594-de5823eea1a3",
+    "assetId": "01a24074-a4e8-7d3e-93e0-f0e873e7fe7f",
+    "draft": 200,
+    "publish": 200
+   },
+   "FILE": {
+    "nodeId": "01a24086-f775-747b-8ae9-6852739de666",
+    "assetId": "01a24075-489a-7e15-bb60-fa584825b6c9",
+    "complete": 200,
+    "draft": 200,
+    "publish": 200
+   }
+  }
+ },
+ "C_DRAFT": {
+  "id": "01a24073-d5c8-732e-8bba-890236e88b1a",
+  "slug": "qa-draft-mx8svc9q9ds7"
+ },
+ "C_UNPUB": {
+  "id": "01a24073-d67b-7278-87ed-80663451e167",
+  "slug": "qa-unpub-mx8svc9q9ds7",
+  "chapterId": "01a24073-d7fb-77ca-b3d1-ecd955400971",
+  "lessonId": "01a24073-d8e9-72d9-a6be-02a195d4f2d0",
+  "enrolled": "mahfuz@email.com"
+ },
+ "C_BN": {
+  "id": "01a24073-f0d2-75fa-aae5-46b9735665a1",
+  "slug": "qa-bangla-mx8svc9q9ds7",
+  "chapterId": "01a24073-f49f-7039-98ca-7e075cad6bfa",
+  "lessonId": "01a24073-f913-7126-a969-6fee68ceefc2"
+ },
+ "C_OTHER": {
+  "id": "01a24074-228a-704e-874a-58e20626757b",
+  "slug": "qa-other-renamed-mx8vfxs9ibm3",
+  "chapterId": "01a24074-3247-7630-9107-5710d99eb5ae",
+  "lessonId": "01a24074-3d39-73cf-a25f-69252a01d9af"
+ },
+ "Q_LIM": {
+  "nodeId": "01a2407d-da42-75ec-b788-6dbbd7b779af",
+  "quizId": "01a2407d-e026-75ee-9a0f-678b5cef1e93",
+  "publish": 200
+ },
+ "Q_OPEN": {
+  "nodeId": "01a2407e-2dea-7182-866c-5b67a84f18e2",
+  "quizId": "01a2407e-2f18-712d-bf78-7fd742f376c1",
+  "publish": 200
+ },
+ "coupons": {
+  "PCT20": "01a2407e-3d3f-73b8-b8fa-5c47c83a50d3",
+  "FIX995": "01a2407e-3db6-77dc-94f4-cf09e2ac1d1c",
+  "ONEUSE": "01a2407e-3e9f-70ed-aae6-8c6829eb2f5c",
+  "EXPIRED": "01a2407e-3f1a-770d-ab93-a63328392537",
+  "FUTURE": "01a2407e-3f74-73d4-8946-0078f215e813",
+  "PAUSED": "01a2407e-41a5-7448-8e83-ba3f6714a92e",
+  "MIN2000": "01a2407e-4459-76ef-a3d8-141b07069cd5",
+  "FREE100": "01a24086-fac1-767c-a207-e78149fa3a60",
+  "PAUSED_patch": 200,
+  "OTHERCOURSE": "01a2407e-a608-700f-a9d3-c18f52f6aa73",
+  "PLAT10": "01a2407e-b08a-73d1-9b67-1508906375cb"
+ },
+ "createdAt": "2026-12-04T09:59:35.792Z"
+}
