@@ -11,7 +11,7 @@ export function Breadcrumb({ items }: { items: { href?: string; label: string }[
     >
       {items.map((x, i) => [
         i > 0 && (
-          <span key={`s${i}`} aria-hidden className="text-[#94a3b8]">
+          <span key={`s${i}`} aria-hidden className="text-muted">
             /
           </span>
         ),

@@ -247,7 +247,7 @@ function AttemptForm({
                 aria-label={t('goTo', { n: k + 1 })}
                 aria-current={k === i ? 'step' : undefined}
                 onClick={() => setI(k)}
-                className={`block size-3.5 rounded-lg border-[1.5px] border-[#cbd5e1] transition-colors ${k === i ? 'bg-cta' : (answers[x.id]?.length ?? 0) > 0 ? 'bg-glow' : 'bg-white'}`}
+                className={`block size-3.5 rounded-lg border-[1.5px] border-field transition-colors ${k === i ? 'bg-cta' : (answers[x.id]?.length ?? 0) > 0 ? 'bg-glow' : 'bg-white'}`}
               />
             </li>
           ))}

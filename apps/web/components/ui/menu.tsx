@@ -52,7 +52,7 @@ export function Menu({
       {open && (
         <div
           id={id}
-          className={`absolute top-12 z-50 animate-pop rounded-[18px] border border-white/80 bg-white/95 p-1.5 shadow-lift backdrop-blur-xl ${width} ${align === 'right' ? 'right-0' : 'left-0'}`}
+          className={`absolute top-12 z-50 animate-pop rounded-[18px] border border-glass-edge bg-glass-hover p-1.5 shadow-lift backdrop-blur-xl ${width} ${align === 'right' ? 'right-0' : 'left-0'}`}
           onClick={(e) => (e.target as HTMLElement).closest('a,button') && setOpen(false)}
         >
           {children}

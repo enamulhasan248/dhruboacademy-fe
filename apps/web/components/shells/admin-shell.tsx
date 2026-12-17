@@ -10,6 +10,7 @@ import { Avatar } from '@/components/ui/display'
 import { inputClass } from '@/components/ui/form'
 import { Icon, type IconName } from '@/components/ui/icon'
 import { LanguageSwitcher } from '@/components/kit/language-switcher'
+import { ThemeToggle } from '@/components/kit/theme-toggle'
 import { LogoMark } from '@/components/kit/course-bits'
 import { PageTransition } from '@/components/kit/motion'
 
@@ -53,6 +54,7 @@ const GROUPS: [string, Item[]][] = [
       ['/admin/analytics/engagement', 'engagement', 'users'],
     ],
   ],
+  ['content', [['/admin/site-pages', 'sitePages', 'layers']]],
   [
     'system',
     [
@@ -115,7 +117,9 @@ export function AdminShell({ children }: { children: ReactNode }) {
       >
         <div className="hidden items-center gap-2 px-1.5 pb-1.5 sm:flex">
           <LogoMark size={26} />
-          <span className="text-base font-bold tracking-tight">{t('console')}</span>
+          <span className="font-[family-name:var(--font-heading)] text-base font-bold tracking-tight">
+            {t('console')}
+          </span>
         </div>
         <button
           type="button"
@@ -169,6 +173,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
             )}
           </Link>
           <LanguageSwitcher />
+          <ThemeToggle />
           {user && (
             <Link href="/admin/account" aria-label={t('account')}>
               <Avatar name={user.fullName} url={user.avatarUrl} size={32} />

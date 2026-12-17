@@ -141,7 +141,7 @@ function Row({
           </span>
         ) : (
           <span
-            className="size-[18px] rounded-full border-[1.5px] border-[#cbd5e1] bg-white"
+            className="size-[18px] rounded-full border-[1.5px] border-field bg-white"
             aria-label={t('notDone')}
             role="img"
           />

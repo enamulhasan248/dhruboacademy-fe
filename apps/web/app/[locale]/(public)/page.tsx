@@ -1,22 +1,25 @@
 import { useTranslations } from 'next-intl'
 import { getTranslations } from 'next-intl/server'
 import { Suspense } from 'react'
-import { catalog, teachers } from '@/lib/api/public'
-import type { CourseSummary, TeacherProfile } from '@/lib/api/types'
+import { catalog, homeReviews, teachers } from '@/lib/api/public'
+import type { Review } from '@/lib/api/endpoints/community'
 import { ButtonLink } from '@/components/ui/button'
-import { EmptyState, Skeleton } from '@/components/ui/display'
-import { CardGrid, LogoMark, PopularCard } from '@/components/kit/course-bits'
-import { CtaBar, Section, Steps } from '@/components/kit/sections'
+import { Avatar, EmptyState, Skeleton } from '@/components/ui/display'
+import { Icon, type IconName } from '@/components/ui/icon'
+import { CardGrid } from '@/components/kit/course-bits'
+import { Equations } from '@/components/kit/motion'
+import { Kicker, Section, SectionHead } from '@/components/kit/sections'
 import { ContinueBar } from '@/features/learn/continue-bar'
-import { HeroSearch } from '@/features/catalog/hero-search'
+import { PopularCourses } from '@/features/catalog/popular-courses'
 import { TeacherCard } from '@/features/catalog/teacher-card'
+import { Stars } from '@/features/reviews/review-card'
 
 export async function generateMetadata() {
   const t = await getTranslations('home')
   return { title: { absolute: t('metaTitle') }, description: t('heroBody') }
 }
 
-/** W1-01 (glass redesign): hero, popular courses, how it works, teachers, sign-up strip. */
+/** W1-01 Home board (light + dark): hero, popular courses, why us, mentors, testimonials. */
 export default function Home() {
   return (
     <>
@@ -25,11 +28,13 @@ export default function Home() {
       <Suspense fallback={<GridFallback />}>
         <Courses />
       </Suspense>
-      <HowItWorks />
+      <WhyUs />
       <Suspense fallback={null}>
-        <Teachers />
+        <Mentors />
       </Suspense>
-      <SignupStrip />
+      <Suspense fallback={null}>
+        <Testimonials />
+      </Suspense>
     </>
   )
 }
@@ -37,48 +42,104 @@ export default function Home() {
 /** Staggered entrance for grid items (prototype `rv`). */
 const stagger = (i: number, step = 90) => ({ animationDelay: `${i * step}ms` })
 
-const TILES = ['Aa', 'S', 'ক', 'Σ'] as const
+const EQUATIONS = [
+  ['E = mc²', 'left-[12%] top-[14%] text-[22px]'],
+  ['F = ma', 'left-[8%] top-[34%] text-xl'],
+  ['v = u + at', 'left-[10%] top-[62%] text-xl'],
+  ['a² + b² = c²', 'left-[80%] top-[30%] text-xl'],
+  ['∫ f(x)dx', 'left-[83%] top-[52%] text-[22px]'],
+  ['π', 'left-[74%] top-[46%] text-[34px]'],
+] as const
 
 function Hero() {
   const t = useTranslations('home')
   return (
-    <Section className="pt-8! sm:pt-14!">
-      <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,.65fr)]">
-        <div className="flex flex-col gap-[18px]">
-          <h1 className="animate-fade-in text-4xl leading-[1.08] tracking-[-.03em] sm:text-[52px]">
-            {t('heroTitle')}
-          </h1>
-          <p className="max-w-[520px] animate-fade-in text-[17px] text-body" style={stagger(1, 80)}>
-            {t('heroBody')}
-          </p>
-          <div className="flex animate-fade-in flex-wrap items-center gap-3" style={stagger(2, 80)}>
-            <HeroSearch />
-            <ButtonLink href="/courses" variant="primary" trailing="arrow" className="py-[13px]">
-              {t('browse')}
-            </ButtonLink>
-          </div>
-        </div>
+    <section className="relative px-4 pt-10 pb-10 sm:px-8 sm:pt-[76px] dark:pb-2.5">
+      <div className="dark:hidden">
+        <Equations items={EQUATIONS} />
         <div
           aria-hidden
-          className="hidden w-full max-w-[300px] grid-cols-2 gap-4 justify-self-start sm:grid lg:justify-self-end"
+          className="absolute top-[60%] right-[3%] hidden animate-float flex-col gap-1.5 glass rounded-[14px]! p-2 lg:flex"
         >
-          {TILES.map((x, i) => (
-            <div
-              key={x}
-              className="flex aspect-square animate-float items-center justify-center glass rounded-[22px]! bg-[linear-gradient(145deg,rgb(255_255_255/.75),rgb(186_230_253/.55))]! font-bold text-cta"
-              style={{
-                fontSize: x === 'Aa' ? 44 : 52,
-                animationDuration: `${5 + i}s`,
-                animationDelay: `${i * 0.6}s`,
-              }}
+          {(
+            [
+              ['bolt', t('chipMcq')],
+              ['file', t('chipNotes')],
+            ] as const
+          ).map(([icon, label]) => (
+            <span
+              key={icon}
+              className="flex items-center gap-1.5 rounded-lg bg-white px-2.5 py-1.5 text-[11.5px] text-ink"
             >
-              {x === 'S' ? <LogoMark size={62} /> : x}
-            </div>
+              <Icon name={icon} size={12} />
+              {label}
+            </span>
           ))}
         </div>
       </div>
-    </Section>
+      <div className="relative z-10 mx-auto flex max-w-[1120px] flex-col items-center gap-5 text-center">
+        <span className="inline-flex animate-fade-in items-center gap-2 rounded-full border border-glass-edge bg-white px-4 py-[7px] text-xs font-medium tracking-[.04em] text-ink shadow-[0_2px_8px_rgb(15_23_42/0.06)] uppercase dark:hidden [:lang(bn)_&]:tracking-normal">
+          <span className="size-[9px] rounded-full bg-body" aria-hidden />
+          {t('kicker')}
+        </span>
+        <Kicker darkOnly className="self-center!">
+          {t('kicker')}
+        </Kicker>
+        <h1
+          className="animate-fade-in text-[34px] leading-[1.08] sm:text-[56px]"
+          style={stagger(1, 70)}
+        >
+          {t('heroTitle1')}
+          <br />
+          <span className="dark:text-[#22d39a] dark:[text-shadow:0_0_30px_rgb(16_185_129/0.35)]">
+            {t('heroTitle2')}
+          </span>
+        </h1>
+        <p
+          className="max-w-[520px] animate-fade-in text-[17px] text-ink/85 dark:text-body"
+          style={stagger(2, 70)}
+        >
+          {t('heroBody')}
+        </p>
+        <div className="flex animate-fade-in flex-wrap justify-center gap-3" style={stagger(3, 70)}>
+          <ButtonLink
+            href="/courses"
+            variant="primary"
+            trailing="arrow"
+            className="rounded-full! px-[22px] py-[13px]"
+          >
+            {t('browse')}
+          </ButtonLink>
+          <Suspense fallback={<FreePreview href="/courses" />}>
+            <FirstCoursePreview />
+          </Suspense>
+        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element -- decorative static art */}
+        <img
+          src="/art/hero-graph-dark.jpg"
+          alt=""
+          className="mt-2.5 hidden w-full max-w-[720px] animate-fade-in [mask-image:radial-gradient(ellipse_70%_65%_at_50%_50%,#000_55%,transparent_100%)] dark:block"
+          style={stagger(4, 65)}
+        />
+      </div>
+    </section>
   )
+}
+
+function FreePreview({ href }: { href: string }) {
+  const t = useTranslations('home')
+  return (
+    <ButtonLink href={href} className="rounded-full! px-[22px] py-[13px]">
+      <Icon name="play" size={16} className="hidden dark:inline" />
+      {t('freePreview')}
+    </ButtonLink>
+  )
+}
+
+/** “Free Preview” opens the newest course page, where its preview lessons are listed. */
+async function FirstCoursePreview() {
+  const first = (await catalog())[0]
+  return <FreePreview href={first ? `/courses/${first.slug}` : '/courses'} />
 }
 
 function GridFallback() {
@@ -95,25 +156,16 @@ function GridFallback() {
 
 async function Courses() {
   const t = await getTranslations('home')
-  const courses: CourseSummary[] = await catalog()
+  const courses = await catalog()
   return (
     <Section top>
-      <h2 className="text-2xl sm:text-[30px]">{t('popularTitle')}</h2>
+      <SectionHead
+        kicker={t('popularKicker')}
+        title={t('popularTitle')}
+        sub={<span className="dark:hidden">{t('popularSub')}</span>}
+      />
       {courses.length ? (
-        <>
-          <CardGrid>
-            {courses.slice(0, 3).map((c, i) => (
-              <div key={c.id} className="flex animate-fade-in" style={stagger(i)}>
-                <PopularCard course={c} />
-              </div>
-            ))}
-          </CardGrid>
-          <div className="flex justify-center">
-            <ButtonLink href="/courses" trailing="arrow">
-              {t('viewAllCourses')}
-            </ButtonLink>
-          </div>
-        </>
+        <PopularCourses courses={courses} />
       ) : (
         <EmptyState
           title={t('emptyTitle')}
@@ -129,29 +181,83 @@ async function Courses() {
   )
 }
 
-function HowItWorks() {
+const WHY: IconName[] = ['users', 'card', 'file', 'users']
+
+function WhyUs() {
   const t = useTranslations('home')
+  const cards = (
+    <ul className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+      {WHY.map((icon, i) => (
+        <li
+          key={i}
+          className="flex h-full animate-fade-in items-center gap-3.5 glass p-4 lift dark:border-[rgb(52_211_153/0.3)]!"
+          style={stagger(i, 70)}
+        >
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-[11px] border border-glass-edge bg-surface text-accent dark:hidden">
+            <Icon name={icon} size={20} />
+          </span>
+          <span className="flex min-w-0 flex-col gap-[3px]">
+            <b className="text-[15px] font-semibold">{t(`why${i + 1}` as 'why1')}</b>
+            <span className="text-xs text-muted">{t(`why${i + 1}Body` as 'why1Body')}</span>
+          </span>
+        </li>
+      ))}
+    </ul>
+  )
   return (
-    <Section top id="how">
-      <h2 className="text-2xl sm:text-[30px]">{t('howTitle')}</h2>
-      <Steps
-        steps={[
-          [t('step1'), t('step1Body')],
-          [t('step2'), t('step2Body')],
-          [t('step3'), t('step3Body')],
-        ]}
-      />
+    <Section top className="pt-6!">
+      {/* Light: centred heading, cards between two faint maps. Dark: text, glowing map, cards in a row. */}
+      <div className="flex flex-col gap-[26px] dark:hidden">
+        <SectionHead title={t('whyTitle')} sub={t('whySub')} />
+        <div className="relative">
+          {['-left-[2%]', '-right-[2%]'].map((pos) => (
+            // eslint-disable-next-line @next/next/no-img-element -- decorative static art
+            <img
+              key={pos}
+              src="/art/about-map-light.jpg"
+              alt=""
+              aria-hidden
+              className={`absolute -top-[30px] hidden w-[200px] opacity-35 mix-blend-multiply grayscale-[.4] lg:block ${pos}`}
+            />
+          ))}
+          <div className="relative mx-auto max-w-[560px]">{cards}</div>
+        </div>
+      </div>
+      <div className="hidden items-center gap-6 dark:grid lg:grid-cols-[minmax(0,.8fr)_minmax(0,.5fr)_minmax(0,1.2fr)]">
+        <div className="flex flex-col gap-3">
+          <Kicker>{t('whyKicker')}</Kicker>
+          <h2 className="text-[28px]">{t('whyTitle')}</h2>
+          <p className="text-body">{t('whyAbout')}</p>
+        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element -- decorative static art */}
+        <img
+          src="/art/about-map-dark.jpg"
+          alt=""
+          aria-hidden
+          className="hidden max-h-[210px] w-full object-contain lg:block"
+        />
+        {cards}
+      </div>
     </Section>
   )
 }
 
-async function Teachers() {
+async function Mentors() {
   const t = await getTranslations('home')
-  const list: TeacherProfile[] = await teachers()
+  const list = await teachers()
   if (!list.length) return null
   return (
-    <Section top>
-      <h2 className="text-2xl sm:text-[30px]">{t('teachersTitle')}</h2>
+    <Section top className="pt-6!">
+      <SectionHead
+        kicker={t('mentorsTitle')}
+        title={t('mentorsTitle')}
+        sub={
+          <>
+            <span className="dark:hidden">{t('mentorsSub')}</span>
+            <span className="hidden dark:inline">{t('mentorsSubDark')}</span>
+          </>
+        }
+      />
       <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {list.slice(0, 4).map((x, i) => (
           <li key={x.id} className="animate-fade-in" style={stagger(i, 80)}>
@@ -163,18 +269,44 @@ async function Teachers() {
   )
 }
 
-function SignupStrip() {
-  const t = useTranslations('home')
+async function Testimonials() {
+  const t = await getTranslations('home')
+  const list = await homeReviews()
+  if (!list.length) return null
   return (
-    <Section top className="pb-6!">
-      <CtaBar
-        title={t('ctaBar')}
-        action={
-          <ButtonLink href="/register" variant="primary">
-            {t('signupNow')}
-          </ButtonLink>
-        }
-      />
+    <Section top className="pt-6! pb-6!">
+      <SectionHead kicker={t('reviewsKicker')} title={t('reviewsTitle')} sub={t('reviewsSub')} />
+      <ul className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        {list.map((r, i) => (
+          <li key={r.id} className="animate-fade-in" style={stagger(i, 110)}>
+            <Testimonial review={r} />
+          </li>
+        ))}
+      </ul>
     </Section>
+  )
+}
+
+/** Light: who first, then the quote. Dark: green stars, quote, who at the bottom. */
+function Testimonial({ review: r }: { review: Review }) {
+  const t = useTranslations('reviews')
+  const who = (size: number) => (
+    <div className="flex items-center gap-3">
+      <Avatar name={r.author.fullName} size={size} />
+      <div className="flex min-w-0 flex-col gap-0.5">
+        <b className="text-[15px] font-semibold dark:text-[13px]">{r.author.fullName}</b>
+        <span className="truncate text-xs text-muted">{r.course.title}</span>
+      </div>
+    </div>
+  )
+  return (
+    <figure className="flex h-full flex-col gap-3 glass p-[22px] lift">
+      <div className="hidden dark:block">
+        <Stars value={r.rating} label={t('stars', { n: r.rating })} className="text-[#34d399]" />
+      </div>
+      <div className="dark:hidden">{who(40)}</div>
+      <blockquote className="text-[14.5px] text-ink/85">{r.body}</blockquote>
+      <figcaption className="mt-auto hidden dark:block">{who(32)}</figcaption>
+    </figure>
   )
 }

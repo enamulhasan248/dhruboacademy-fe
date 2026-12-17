@@ -54,7 +54,7 @@ export function Steps({ steps }: { steps: [string, string][] }) {
         >
           <div className="flex items-start justify-between">
             <div
-              className="text-[30px] leading-none font-bold tracking-tight text-[#94a3b8]"
+              className="text-[30px] leading-none font-bold tracking-tight text-muted"
               aria-hidden
             >
               0{i + 1}
@@ -94,9 +94,70 @@ export function Faq({ items }: { items: [string, ReactNode][] }) {
 /** Prototype `ctaBar`: a wide frosted strip with a line of copy and one action. */
 export function CtaBar({ title, action }: { title: ReactNode; action: ReactNode }) {
   return (
-    <div className="flex animate-fade-in flex-wrap items-center justify-between gap-4 glass bg-[linear-gradient(100deg,rgb(255_255_255/.72),rgb(186_230_253/.5))]! p-[18px] sm:pl-[26px]">
+    <div className="flex animate-fade-in flex-wrap items-center justify-between gap-4 glass bg-[linear-gradient(100deg,rgb(255_255_255/.72),rgb(186_230_253/.5))]! dark:bg-[linear-gradient(100deg,rgb(14_22_20/.8),rgb(16_185_129/.14))]! p-[18px] sm:pl-[26px]">
       <div className="text-lg font-semibold tracking-[-.01em] sm:text-[22px]">{title}</div>
       {action}
+    </div>
+  )
+}
+
+/** Prototype `kicker`: small pill label above a heading, with a dot (glowing in dark mode). */
+export function Kicker({
+  children,
+  upper = true,
+  darkOnly,
+  className,
+}: {
+  children: ReactNode
+  upper?: boolean
+  /** Shown in dark mode only (the light boards have no kicker there). */
+  darkOnly?: boolean
+  className?: string
+}) {
+  return (
+    <span
+      className={`${darkOnly ? 'hidden dark:inline-flex' : 'inline-flex'} items-center gap-2 self-start rounded-full border border-line bg-chip px-3.5 py-1.5 text-xs font-semibold text-body backdrop-blur-md dark:border-[rgb(52_211_153/0.3)] dark:bg-[rgb(16_185_129/0.08)] dark:text-accent [:lang(bn)_&]:tracking-normal ${upper ? 'tracking-[.06em] uppercase' : ''} ${className ?? ''}`}
+    >
+      <span
+        aria-hidden
+        className="size-[7px] rounded-full bg-muted dark:bg-[#34d399] dark:shadow-[0_0_8px_#34d399]"
+      />
+      {children}
+    </span>
+  )
+}
+
+/** Prototype `secHead`: centred heading with an optional kicker (dark mode only) and a subline. */
+export function SectionHead({
+  kicker,
+  title,
+  sub,
+}: {
+  kicker?: ReactNode
+  title: ReactNode
+  sub?: ReactNode
+}) {
+  return (
+    <div className="flex flex-col items-center gap-2.5 text-center">
+      {kicker && (
+        <Kicker darkOnly className="self-center!">
+          {kicker}
+        </Kicker>
+      )}
+      <h2 className="text-[26px] sm:text-[34px]">{title}</h2>
+      {sub && <p className="text-[15px] text-body">{sub}</p>}
+    </div>
+  )
+}
+
+/** Prototype `wm`: huge faded word behind a page hero (outlined in dark mode). */
+export function Watermark({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <div
+      aria-hidden
+      className={`pointer-events-none absolute inset-x-0 z-0 animate-fade-in overflow-hidden font-[family-name:var(--font-heading)] text-[84px] leading-[.9] font-extrabold tracking-[-.02em] whitespace-nowrap text-ink/[.045] select-none sm:text-[210px] dark:text-transparent dark:[-webkit-text-stroke:2px_rgb(52_211_153/0.26)] ${className ?? ''}`}
+    >
+      {children}
     </div>
   )
 }

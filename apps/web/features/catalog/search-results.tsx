@@ -51,7 +51,7 @@ export function SearchResults() {
                 grid(p.items)
               ) : (
                 <>
-                  <div className="flex animate-fade-in flex-col gap-2 glass bg-[linear-gradient(100deg,rgb(255_255_255/.75),rgb(254_240_199/.6))]! p-[22px]">
+                  <div className="flex animate-fade-in flex-col gap-2 glass bg-[linear-gradient(100deg,rgb(255_255_255/.75),rgb(254_240_199/.6))]! dark:bg-[linear-gradient(100deg,rgb(14_22_20/.8),rgb(251_191_36/.12))]! p-[22px]">
                     <h2 className="text-[21px]">{t('zeroTitle')}</h2>
                     <p className="text-body">{t('zeroBody')}</p>
                     <TextLink href="/contact">{t('tellUs')}</TextLink>

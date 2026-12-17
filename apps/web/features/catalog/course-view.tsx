@@ -5,7 +5,7 @@ import { Link } from '@/i18n/navigation'
 import { Avatar, StatusBadge, Tag } from '@/components/ui/display'
 import { Icon } from '@/components/ui/icon'
 import { Breadcrumb } from '@/components/kit/breadcrumb'
-import { CardGrid, CourseCard, Thumb } from '@/components/kit/course-bits'
+import { CardGrid, CourseCard } from '@/components/kit/course-bits'
 import { flatItems, OutlineTree } from '@/components/kit/outline-tree'
 import { RichText } from '@/components/kit/rich-text'
 import { Faq } from '@/components/kit/sections'
@@ -177,30 +177,48 @@ export function CourseView({
   )
 }
 
-/** Prototype `PlayerC` on the course page: the cover in a video frame; play opens the first free preview. */
-function PreviewFrame({ course, firstFree }: { course: CourseDetail; firstFree?: { id: string } }) {
+/** Prototype `PlayerC` on the course page: a video frame (course cover, else the board art); play opens the first free preview. */
+function PreviewFrame({
+  course,
+  firstFree,
+}: {
+  course: CourseDetail
+  firstFree?: { id: string; title: string }
+}) {
   const t = useTranslations('outline')
   return (
-    <div className="glass p-2.5">
-      <div className="relative aspect-video overflow-hidden rounded-xl">
-        <Thumb
-          course={course}
-          height="100%"
-          showLanguage={false}
-          className="rounded-none! border-0"
-        />
+    <div className="glass p-3 dark:overflow-hidden dark:p-0">
+      <div className="relative aspect-video overflow-hidden rounded-xl bg-[#0b1110] dark:rounded-none">
+        {/* eslint-disable @next/next/no-img-element -- API image redirect (D-043) and static art */}
+        {course.thumbnailUrl ? (
+          <img src={course.thumbnailUrl} alt="" className="size-full object-cover" />
+        ) : (
+          <>
+            <img
+              src="/art/preview-light.jpg"
+              alt=""
+              className="size-full object-cover dark:hidden"
+            />
+            <img
+              src="/art/preview-dark.jpg"
+              alt=""
+              className="hidden size-full object-cover dark:block"
+            />
+          </>
+        )}
+        {/* eslint-enable @next/next/no-img-element */}
         {firstFree && (
           <>
-            <span className="absolute top-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-white/85 px-3 py-1 text-xs font-semibold backdrop-blur-md">
-              <Icon name="play" size={12} />
-              {t('preview')}
+            <span className="absolute bottom-4 left-4 inline-flex max-w-[calc(100%-2rem)] items-center gap-2 rounded-[10px] bg-[rgb(15_23_42/0.55)] px-3 py-[7px] text-[13.5px] font-medium text-[#fff] backdrop-blur-md dark:bg-transparent dark:font-semibold">
+              <Icon name="video" size={15} className="dark:hidden" />
+              <span className="truncate">{t('previewOf', { title: firstFree.title })}</span>
             </span>
             <Link
               href={`/courses/${course.slug}/preview/${firstFree.id}`}
               aria-label={t('preview')}
-              className="absolute top-1/2 left-1/2 -mt-9 -ml-9 flex size-[72px] items-center justify-center rounded-full border border-white/70 bg-white/30 text-cta shadow-[0_10px_30px_rgb(15_23_42/0.25)] backdrop-blur-md transition-transform duration-300 ease-out-soft hover:scale-105 active:scale-95"
+              className="absolute top-1/2 left-1/2 -mt-[38px] -ml-[38px] flex size-[76px] items-center justify-center rounded-full border border-[rgb(255_255_255/0.6)] bg-[rgb(255_255_255/0.3)] text-[#fff] shadow-[0_10px_30px_rgb(15_23_42/0.35)] backdrop-blur-md transition-transform duration-300 ease-out-soft hover:scale-105 active:scale-95 dark:border-0 dark:bg-[#19c98f] dark:text-[#03140d] dark:shadow-[0_0_0_10px_rgb(25_201_143/0.18),0_0_40px_rgb(25_201_143/0.6)]"
             >
-              <Icon name="play" size={28} />
+              <Icon name="play" size={30} />
             </Link>
           </>
         )}

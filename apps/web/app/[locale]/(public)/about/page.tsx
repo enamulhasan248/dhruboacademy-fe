@@ -1,30 +1,15 @@
-import { getTranslations } from 'next-intl/server'
-import { StaticPage } from '@/features/static/static-page'
-import { ButtonLink } from '@/components/ui/button'
+import { getLocale, getTranslations } from 'next-intl/server'
+import { sitePage } from '@/lib/api/public'
+import { AboutBody } from '@/features/site/about-body'
+import { DEFAULT_ABOUT } from '@/features/site/content'
 
 export async function generateMetadata() {
   const t = await getTranslations('static.about')
   return { title: t('title') }
 }
 
-export default function AboutPage() {
-  return (
-    <StaticPage page="about">
-      <AboutLinks />
-    </StaticPage>
-  )
-}
-
-async function AboutLinks() {
-  const t = await getTranslations('static.about')
-  return (
-    <div className="flex flex-wrap gap-2.5">
-      <ButtonLink href="/teachers" trailing="arrow">
-        {t('meet')}
-      </ButtonLink>
-      <ButtonLink href="/contact" variant="ghost">
-        {t('contact')}
-      </ButtonLink>
-    </div>
-  )
+/** W1-27: text and images come from Admin → Site pages (W3-29); built-in text until first publish. */
+export default async function AboutPage() {
+  const [content, locale] = await Promise.all([sitePage('about'), getLocale()])
+  return <AboutBody c={content ?? DEFAULT_ABOUT} locale={locale} />
 }

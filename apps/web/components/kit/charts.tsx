@@ -45,7 +45,7 @@ export function LineChart({
             x2={w}
             y1={(i * height) / 4 + 2}
             y2={(i * height) / 4 + 2}
-            stroke="#d9d6d5"
+            stroke="var(--color-field)"
             strokeWidth={1}
           />
         ))}

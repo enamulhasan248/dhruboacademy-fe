@@ -6,7 +6,7 @@ import { Button } from './button'
 import { Icon } from './icon'
 
 // Soft avatar / thumbnail grounds (prototype AVBG).
-export const PALETTE = ['bg-surface', 'bg-blue', 'bg-[#e0e7ff]', 'bg-[#cffafe]', 'bg-bg'] as const
+export const PALETTE = ['bg-surface', 'bg-blue', 'bg-mint', 'bg-glow/50', 'bg-yellow'] as const
 const hash = (s: string) => [...s].reduce((a, c) => a + c.charCodeAt(0), 0)
 export const paletteFor = (s: string) => PALETTE[hash(s) % PALETTE.length]
 
@@ -33,7 +33,7 @@ export function Tag({
 }) {
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full border border-white/80 px-2.5 py-[3px] text-xs leading-snug font-semibold whitespace-nowrap text-ink ${color ?? 'bg-surface'} ${className ?? ''}`}
+      className={`inline-flex items-center gap-1 rounded-full border border-glass-edge px-2.5 py-[3px] text-xs leading-snug font-semibold whitespace-nowrap text-ink ${color ?? 'bg-surface'} ${className ?? ''}`}
     >
       {children}
     </span>
@@ -93,14 +93,14 @@ export function Avatar({
         src={url}
         alt=""
         style={style}
-        className={`shrink-0 rounded-full object-cover ${size >= 48 ? 'shadow-[0_0_0_3px_rgb(255_255_255/0.9),0_6px_16px_rgb(15_23_42/0.1)]' : 'shadow-[0_0_0_2px_rgb(255_255_255/0.9)]'}`}
+        className={`shrink-0 rounded-full object-cover ${size >= 48 ? 'shadow-[0_0_0_3px_rgb(255_255_255/0.9),0_6px_16px_rgb(15_23_42/0.1)] dark:shadow-[0_0_0_2px_rgb(52_211_153/0.7),0_0_18px_rgb(16_185_129/0.35)]' : 'shadow-[0_0_0_2px_rgb(255_255_255/0.9)] dark:shadow-[0_0_0_1.5px_rgb(52_211_153/0.5)]'}`}
       />
     )
   return (
     <span
       aria-hidden
       style={style}
-      className={`flex shrink-0 items-center justify-center rounded-full font-semibold text-cta ${paletteFor(name)} ${size >= 48 ? 'shadow-[0_0_0_3px_rgb(255_255_255/0.9),0_6px_16px_rgb(15_23_42/0.1)]' : 'shadow-[0_0_0_2px_rgb(255_255_255/0.9)]'}`}
+      className={`flex shrink-0 items-center justify-center rounded-full font-semibold text-accent ${paletteFor(name)} ${size >= 48 ? 'shadow-[0_0_0_3px_rgb(255_255_255/0.9),0_6px_16px_rgb(15_23_42/0.1)] dark:shadow-[0_0_0_2px_rgb(52_211_153/0.7),0_0_18px_rgb(16_185_129/0.35)]' : 'shadow-[0_0_0_2px_rgb(255_255_255/0.9)] dark:shadow-[0_0_0_1.5px_rgb(52_211_153/0.5)]'}`}
     >
       {initials(name)}
     </span>
@@ -111,7 +111,7 @@ export function Avatar({
 export function ProgressBar({
   percent,
   label,
-  color = 'bg-[linear-gradient(90deg,#38bdf8,#1e1b4b)]',
+  color = 'bg-[linear-gradient(90deg,#38bdf8,#1e1b4b)] dark:bg-[linear-gradient(90deg,#059669,#34d399)]',
 }: {
   percent: number
   label?: ReactNode
@@ -161,11 +161,11 @@ export function Card({
 
 type Tone = 'info' | 'warning' | 'error' | 'success' | 'neutral'
 const TONES: Record<Tone, string> = {
-  info: 'bg-[#e0f2fe] text-[#0c4a6e]',
-  warning: 'bg-[#fef3c7] text-[#78350f]',
-  error: 'bg-[#ffe4e6] text-[#881337]',
-  success: 'bg-[#d1fae5] text-[#064e3b]',
-  neutral: 'bg-white/70 text-ink',
+  info: 'bg-[#e0f2fe] text-[#0c4a6e] dark:bg-[rgb(56_189_248/0.12)] dark:text-[#bae6fd]',
+  warning: 'bg-[#fef3c7] text-[#78350f] dark:bg-[rgb(251_191_36/0.12)] dark:text-[#fde68a]',
+  error: 'bg-[#ffe4e6] text-[#881337] dark:bg-[rgb(244_63_94/0.14)] dark:text-[#fecdd3]',
+  success: 'bg-[#d1fae5] text-[#064e3b] dark:bg-[rgb(16_185_129/0.14)] dark:text-[#a7f3d0]',
+  neutral: 'bg-glass text-ink',
 }
 
 /** Prototype `banner`: page-level message with optional actions. */
@@ -181,7 +181,7 @@ export function Banner({
   return (
     <div
       role={tone === 'error' ? 'alert' : 'status'}
-      className={`flex animate-fade-in flex-wrap items-center gap-3 rounded-[14px] border border-white/80 px-4 py-3 text-sm font-medium shadow-[0_4px_16px_rgb(15_23_42/0.04)] ${TONES[tone]}`}
+      className={`flex animate-fade-in flex-wrap items-center gap-3 rounded-[14px] border border-glass-edge px-4 py-3 text-sm font-medium shadow-[0_4px_16px_rgb(15_23_42/0.04)] ${TONES[tone]}`}
     >
       <Icon name={tone === 'error' || tone === 'warning' ? 'alert' : 'check'} />
       <div className="min-w-40 flex-1">{children}</div>
@@ -197,7 +197,7 @@ export function Skeleton({ lines = 3, className }: { lines?: number; className?:
       {Array.from({ length: lines }, (_, i) => (
         <div
           key={i}
-          className={`animate-shimmer rounded-lg bg-[linear-gradient(90deg,#e0f2fe_25%,#f8fcff_50%,#e0f2fe_75%)] bg-[length:200%_100%] ${i ? 'h-3.5' : 'h-[22px]'} ${i % 3 === 2 ? 'w-3/5' : 'w-full'}`}
+          className={`animate-shimmer rounded-lg bg-[linear-gradient(90deg,var(--color-skeleton)_25%,var(--color-glass-hover)_50%,var(--color-skeleton)_75%)] bg-[length:200%_100%] ${i ? 'h-3.5' : 'h-[22px]'} ${i % 3 === 2 ? 'w-3/5' : 'w-full'}`}
         />
       ))}
     </div>
@@ -227,7 +227,7 @@ export function EmptyState({
   return (
     <div className="flex animate-fade-in flex-col items-start gap-3 glass px-7 py-8 sm:px-12 sm:py-12">
       <div
-        className="flex size-14 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,#e0f2fe,#bae6fd)] text-cta"
+        className="flex size-14 items-center justify-center rounded-2xl bg-surface text-accent"
         aria-hidden
       >
         <Icon name="book" size={26} />
@@ -248,7 +248,7 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
       role="alert"
     >
       <div
-        className="flex size-14 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,#ffe4e6,#fecdd3)] text-error"
+        className="flex size-14 items-center justify-center rounded-2xl bg-red text-error"
         aria-hidden
       >
         <Icon name="alert" size={26} />

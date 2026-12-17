@@ -2,8 +2,7 @@ import { getTranslations } from 'next-intl/server'
 import { Suspense } from 'react'
 import { teachers } from '@/lib/api/public'
 import { PageSkeleton } from '@/components/ui/display'
-import { ButtonLink } from '@/components/ui/button'
-import { CtaBar, Section } from '@/components/kit/sections'
+import { Kicker, Section, Watermark } from '@/components/kit/sections'
 import { TeacherGrid } from '@/features/catalog/teacher-grid'
 
 export async function generateMetadata() {
@@ -12,36 +11,30 @@ export async function generateMetadata() {
 }
 
 async function List() {
-  const t = await getTranslations('teachers')
-  return (
-    <TeacherGrid
-      teachers={await teachers()}
-      title={
-        <div className="flex flex-col gap-1">
-          <h1 className="text-2xl sm:text-[30px]">{t('title')}</h1>
-          <p className="text-sm text-muted">{t('sub')}</p>
-        </div>
-      }
-    />
-  )
+  return <TeacherGrid teachers={await teachers()} />
 }
 
-/** W1-06 (glass redesign): directory cards and the sign-up strip. */
+/** W1-06 Teachers board (light + dark): watermark hero, subject chips, mentor cards. */
 export default async function TeachersPage() {
-  const t = await getTranslations('home')
+  const t = await getTranslations('teachers')
   return (
-    <Section className="sm:pt-12!">
+    <Section className="relative pt-9! sm:pt-16!">
+      <Watermark className="top-10 text-center sm:top-[30px]">{t('watermark')}</Watermark>
+      <div className="relative flex flex-col items-center gap-3.5 text-center">
+        <p className="text-sm font-semibold tracking-[.08em] text-body uppercase dark:hidden [:lang(bn)_&]:tracking-normal">
+          {t('kicker')}
+        </p>
+        <Kicker darkOnly className="self-center!">
+          {t('kickerDark')}
+        </Kicker>
+        <h1 className="text-[32px] sm:text-[50px]">
+          {t('titleA')} <span className="dark:text-highlight">{t('titleB')}</span>
+        </h1>
+        <p className="text-base text-body">{t('sub')}</p>
+      </div>
       <Suspense fallback={<PageSkeleton />}>
         <List />
       </Suspense>
-      <CtaBar
-        title={t('ctaBar')}
-        action={
-          <ButtonLink href="/register" variant="primary">
-            {t('signupNow')}
-          </ButtonLink>
-        }
-      />
     </Section>
   )
 }

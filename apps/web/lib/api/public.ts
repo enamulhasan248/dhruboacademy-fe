@@ -7,6 +7,8 @@ import {
   listTeachers,
 } from './endpoints/catalog'
 import { isApiError } from './errors'
+import { listReviews } from './endpoints/community'
+import { getSitePage, type SiteContent, type SitePageId } from './endpoints/site'
 
 // Server-side reads for public pages (Arch §5 ISR): cached, tagged `catalog` / `course:<id>`; the API calls
 // POST /api/revalidate on publish, price change or outline edits. Anonymous only (no token on the server).
@@ -78,4 +80,31 @@ export async function teacher(id: string) {
     if (isApiError(e) && (e.status === 404 || e.status === 422)) return null
     throw e
   }
+}
+
+/**
+ * Live About / Contact content; null until the API has a published version (the page then shows the
+ * built-in text). Tagged `site:<page>`, which the API revalidates on publish.
+ */
+export async function sitePage<P extends SitePageId>(page: P): Promise<SiteContent<P> | null> {
+  'use cache'
+  cacheLife(LIFE)
+  cacheTag(`site:${page}`)
+  try {
+    return (await getSitePage(page)).content
+  } catch (e) {
+    if (isApiError(e) && e.status === 404) return null
+    return buildFallback(e, null)
+  }
+}
+
+/** Home testimonials: the newest visible 4–5 star reviews with text. */
+export async function homeReviews() {
+  'use cache'
+  cacheLife(LIFE)
+  cacheTag('catalog')
+  return listReviews({ minRating: 4, pageSize: 12 }).then(
+    (p) => p.items.filter((r) => r.body?.trim()).slice(0, 3),
+    (e) => buildFallback(e, []),
+  )
 }

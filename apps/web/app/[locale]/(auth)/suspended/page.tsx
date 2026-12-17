@@ -19,8 +19,8 @@ export default function SuspendedPage() {
       <h1 className="text-[30px]">{t('suspendedTitle')}</h1>
       <p>
         {t('suspendedBody')}{' '}
-        <a href="mailto:support@shikhi.example" className="font-bold text-link underline">
-          support@shikhi.example
+        <a href="mailto:support@dhruboacademy.com" className="font-bold text-link underline">
+          support@dhruboacademy.com
         </a>
       </p>
       <Button

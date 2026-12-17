@@ -8,6 +8,8 @@ import { Icon } from '@/components/ui/icon'
 import { OutlineTree } from '@/components/kit/outline-tree'
 import { PageTransition } from '@/components/kit/motion'
 import { ProgressBar } from '@/components/ui/display'
+import { LogoMark } from '@/components/kit/course-bits'
+import { ThemeToggle } from '@/components/kit/theme-toggle'
 
 /** Prototype `E.sh.learn`: glass top bar, collapsible glass outline sidebar (drawer on phone), scrolling content. */
 export function LearnShell({
@@ -57,12 +59,14 @@ export function LearnShell({
             <span className="hidden sm:inline">{backLabel}</span>
           </Link>
           <div className="h-5 w-px bg-ink/10" aria-hidden />
+          <LogoMark size={22} />
           <div className="min-w-0 flex-1 truncate text-sm font-semibold">{title}</div>
           {percent != null && (
             <div className="hidden w-[220px] sm:block">
               <ProgressBar percent={percent} />
             </div>
           )}
+          <ThemeToggle className="max-sm:hidden" />
         </header>
       </div>
       <div className="flex min-h-0 flex-1 flex-col sm:flex-row">

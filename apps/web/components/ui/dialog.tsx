@@ -37,7 +37,7 @@ export function Dialog({
         e.preventDefault()
         onClose()
       }}
-      className={`m-auto w-[calc(100%-24px)] rounded-[18px] border border-white/80 bg-white/90 p-[26px] text-ink shadow-dialog backdrop-blur-xl backdrop:bg-ink/20 backdrop:backdrop-blur-[6px] ${wide ? 'max-w-2xl' : 'max-w-[460px]'}`}
+      className={`m-auto w-[calc(100%-24px)] rounded-[18px] border border-glass-edge bg-white/90 p-[26px] text-ink shadow-dialog backdrop-blur-xl backdrop:bg-ink/20 backdrop:backdrop-blur-[6px] ${wide ? 'max-w-2xl' : 'max-w-[460px]'}`}
     >
       {open && (
         <div className="flex flex-col gap-3.5">
