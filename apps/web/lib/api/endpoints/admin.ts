@@ -502,7 +502,9 @@ export const emails = () =>
 export interface ContactRow {
   id: Id
   name: string
-  email: string
+  /** One or both: the form takes email or phone. */
+  email: string | null
+  phone: string | null
   message: string
   locale: Locale
   userId: Id | null

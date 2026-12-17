@@ -58,9 +58,15 @@ export function ContactForm({
   const [sent, setSent] = useState(false)
   const [reachError, setReachError] = useState(false)
   const m = useMutation({
-    // shortcut: the API field is still `email`; it must also accept a Bangladeshi phone (BE follow-up).
-    mutationFn: (v: Record<string, string>) =>
-      sendContact({ name: v.name, email: v.reach, message: v.message, locale: locale as 'en' }),
+    mutationFn: (v: Record<string, string>) => {
+      const reach = v.reach.trim()
+      return sendContact({
+        name: v.name,
+        ...(EMAIL.test(reach) ? { email: reach } : { phone: reach }),
+        message: v.message,
+        locale: locale === 'bn' ? 'bn' : 'en',
+      })
+    },
     onSuccess: () => setSent(true),
   })
   const fields = fieldErrors(m.error)
@@ -116,7 +122,7 @@ export function ContactForm({
             maxLength={254}
             defaultValue={user?.email}
             autoComplete="email"
-            error={reachError || fields.email ? L(T.reachInvalid) : undefined}
+            error={reachError || fields.email || fields.phone ? L(T.reachInvalid) : undefined}
           />
           <TextArea
             name="message"

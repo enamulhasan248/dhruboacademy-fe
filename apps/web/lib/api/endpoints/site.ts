@@ -65,7 +65,8 @@ export interface SitePageAdmin<P extends SitePageId = SitePageId> {
   version: number
   publishedAt: IsoDate | null
   publishedBy: { fullName: string } | null
-  content: SiteContent<P>
+  /** null while version = 0 (only a draft saved). */
+  content: SiteContent<P> | null
   draft: SiteContent<P> | null
   draftSavedAt: IsoDate | null
   /** Newest first, including the live version. */

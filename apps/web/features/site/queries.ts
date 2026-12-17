@@ -2,6 +2,7 @@ import { isApiError } from '@/lib/api/errors'
 import {
   adminSitePage,
   adminSitePages,
+  type SiteContent,
   type SitePageAdmin,
   type SitePageId,
   type SitePageRow,
@@ -44,5 +45,10 @@ export const sitePagesQuery = {
 
 export const sitePageQuery = <P extends SitePageId>(page: P) => ({
   queryKey: ['admin', 'site-pages', page],
-  queryFn: () => or404(adminSitePage(page), () => unpublished(page)),
+  // Saved but never published: the API sends content null; the built-in text is what is live.
+  queryFn: () =>
+    or404(adminSitePage(page), () => unpublished(page)).then((d) => ({
+      ...d,
+      content: (d.content ?? clone(DEFAULTS[page])) as SiteContent<P>,
+    })),
 })

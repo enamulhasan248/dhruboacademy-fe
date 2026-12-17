@@ -72,7 +72,7 @@ function Editor({
   onPublished,
 }: {
   page: SitePageId
-  data: SitePageAdmin
+  data: SitePageAdmin & { content: SiteContent }
   published: boolean
   onPublished: (version: number) => void
 }) {
