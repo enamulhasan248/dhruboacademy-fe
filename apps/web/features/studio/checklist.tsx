@@ -41,7 +41,7 @@ export function Checklist({ items }: { items: { ok: boolean; label: string }[] }
       {items.map((i) => (
         <div key={i.label} className="flex items-start gap-2 text-[13px]">
           <span
-            className={`mt-0.5 size-4 shrink-0 rounded-[5px] border border-white/80 ${i.ok ? 'bg-mint' : 'bg-yellow'}`}
+            className={`mt-0.5 size-4 shrink-0 rounded-[5px] border border-glass-edge ${i.ok ? 'bg-mint' : 'bg-yellow'}`}
             aria-hidden
           />
           <span>

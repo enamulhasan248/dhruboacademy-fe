@@ -9,11 +9,9 @@ export async function generateMetadata() {
   return { title: t('title') }
 }
 
-export default async function CoursesPage() {
-  const t = await getTranslations('catalog')
+export default function CoursesPage() {
   return (
-    <Section>
-      <h1 className="text-[32px] sm:text-[40px]">{t('title')}</h1>
+    <Section className="pt-7! sm:pt-12!">
       <Suspense fallback={<PageSkeleton />}>
         <Catalog />
       </Suspense>

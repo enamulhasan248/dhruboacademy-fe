@@ -1,6 +1,10 @@
 @import 'tailwindcss';
 
-/* Tokens: Shikhi glass system (redesigned prototype `C` in edu-kit.js). Supersedes D-014's Modernist look. */
+/* `dark:` follows the class the theme toggle sets on <html>, not only the OS setting. */
+@custom-variant dark (&:where(.dark, .dark *):not(:where(.light, .light *)));
+
+/* Tokens: Dhrubo Academy glass system (prototype `C` in edu-kit.js), light by default.
+   `html.dark` (below) swaps every colour token, so utilities like bg-white / text-ink follow the theme. */
 @theme {
   --color-*: initial;
   --color-white: #fff;
@@ -10,7 +14,7 @@
 
   --color-ink: #0f172a;
   --color-body: #475569;
-  --color-bg: #f0f9ff;
+  --color-bg: #f4f7fb;
   --color-surface: #e0f2fe;
   --color-glow: #bae6fd;
   --color-sky: #38bdf8;
@@ -24,6 +28,10 @@
   --color-hover: rgb(224 242 254 / 0.7);
   --color-cta: #1e1b4b;
   --color-cta-hover: #312e81;
+  --color-accent: #1e1b4b;
+  --color-brand: #0fb98c;
+  --color-field: #cbd5e1;
+  --color-chip: rgb(255 255 255 / 0.72);
 
   /* Soft status tints: dark text on top. */
   --color-yellow: #fef0c7;
@@ -31,8 +39,23 @@
   --color-red: #ffe0e5;
   --color-mint: #d1f5e6;
   --color-blue: #dbeafe;
+  --color-ring: rgb(186 230 253 / 0.8);
+  --color-hl-from: #1e3a8a;
+  --color-hl-to: #4f46e5;
+
+  /* Glass surfaces */
+  --color-glass: rgb(255 255 255 / 0.65);
+  --color-glass-edge: rgb(255 255 255 / 0.85);
+  --color-glass-hover: rgb(255 255 255 / 0.86);
+
+  /* Ambient backdrop */
+  --color-grid: rgb(15 23 42 / 0.045);
+  --color-glow-1: #bae6fd;
+  --color-glow-2: #c7d2fe;
+  --color-glow-3: #e0f2fe;
 
   --font-sans: var(--font-inter), var(--font-bengali), system-ui, sans-serif;
+  --font-heading: var(--font-sans);
 
   --radius-glass: 18px;
 
@@ -101,7 +124,8 @@
 @layer base {
   html {
     min-height: 100%;
-    background: radial-gradient(circle at 15% 15%, #e0f2fe 0%, #f0f9ff 50%, #bae6fd 100%);
+    background: var(--color-bg);
+    color-scheme: light;
     color: var(--color-ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
@@ -117,6 +141,7 @@
   h2,
   h3,
   h4 {
+    font-family: var(--font-heading);
     font-weight: 700;
     line-height: 1.15;
     letter-spacing: -0.02em;
@@ -125,7 +150,7 @@
     letter-spacing: 0;
   }
   :focus-visible {
-    outline: 3px solid #7dd3fc;
+    outline: 3px solid var(--color-ring);
     outline-offset: 2px;
     border-radius: 10px;
   }
@@ -138,8 +163,8 @@
   }
   :is(input, textarea, select):focus-visible {
     outline: none;
-    border-color: #7dd3fc;
-    box-shadow: 0 0 0 4px rgb(186 230 253 / 0.7);
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 4px var(--color-ring);
   }
   a,
   button {
@@ -192,6 +217,108 @@
   }
 }
 
+/* Dark theme (prototype `.th-dark`): emerald on near-black. `--color-white` becomes the dark surface, so
+   `bg-white` cards turn dark and `text-white` on `bg-cta` turns into the dark CTA text. */
+html.dark,
+.dark {
+  color-scheme: dark;
+  --color-white: #0d1412;
+  --color-ink: #f1f5f4;
+  --color-body: #a9b6b2;
+  --color-muted: #8c9a96;
+  --color-bg: #060a09;
+  --color-surface: rgb(16 185 129 / 0.12);
+  --color-glow: rgb(16 185 129 / 0.3);
+  --color-sky: #34d399;
+  --color-hairline: rgb(148 163 184 / 0.18);
+  --color-line: rgb(148 163 184 / 0.14);
+  --color-error: #fb7185;
+  --color-ok: #34d399;
+  --color-link: #34d399;
+  --color-skeleton: rgb(16 185 129 / 0.1);
+  --color-hover: rgb(16 185 129 / 0.1);
+  --color-cta: #19c98f;
+  --color-cta-hover: #34dba4;
+  --color-accent: #34d399;
+  --color-brand: #2ee6b6;
+  --color-field: rgb(148 163 184 / 0.28);
+  --color-chip: rgb(255 255 255 / 0.04);
+  --color-yellow: rgb(251 191 36 / 0.18);
+  --color-orange: rgb(251 146 60 / 0.18);
+  --color-red: rgb(244 63 94 / 0.2);
+  --color-mint: rgb(16 185 129 / 0.2);
+  --color-blue: rgb(56 189 248 / 0.18);
+  --color-ring: rgb(52 211 153 / 0.45);
+  --color-hl-from: #34d399;
+  --color-hl-to: #a7f3d0;
+  --color-glass: rgb(14 22 20 / 0.72);
+  --color-glass-edge: rgb(52 211 153 / 0.22);
+  --color-glass-hover: rgb(18 30 27 / 0.9);
+  --color-grid: rgb(16 185 129 / 0.06);
+  --color-glow-1: rgb(16 185 129 / 0.22);
+  --color-glow-2: rgb(5 150 105 / 0.18);
+  --color-glow-3: rgb(16 185 129 / 0.12);
+  --font-heading: var(--font-grotesk), var(--font-sans);
+  --shadow-glass: 0 10px 40px rgb(0 0 0 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.04);
+  --shadow-lift:
+    0 16px 44px rgb(0 0 0 / 0.5), 0 0 0 1px rgb(52 211 153 / 0.15), 0 0 32px rgb(16 185 129 / 0.12);
+}
+/* Light island inside a dark page (admin preview): the light values again. */
+.light {
+  color-scheme: light;
+  --color-white: #fff;
+  --color-ink: #0f172a;
+  --color-body: #475569;
+  --color-muted: #64748b;
+  --color-bg: #f4f7fb;
+  --color-surface: #e0f2fe;
+  --color-glow: #bae6fd;
+  --color-sky: #38bdf8;
+  --color-hairline: #d6e4f0;
+  --color-line: rgb(15 23 42 / 0.08);
+  --color-error: #be123c;
+  --color-ok: #047857;
+  --color-link: #1d4ed8;
+  --color-skeleton: #e0f2fe;
+  --color-hover: rgb(224 242 254 / 0.7);
+  --color-cta: #1e1b4b;
+  --color-cta-hover: #312e81;
+  --color-accent: #1e1b4b;
+  --color-brand: #0fb98c;
+  --color-field: #cbd5e1;
+  --color-chip: rgb(255 255 255 / 0.72);
+  --color-yellow: #fef0c7;
+  --color-orange: #ffe1d2;
+  --color-red: #ffe0e5;
+  --color-mint: #d1f5e6;
+  --color-blue: #dbeafe;
+  --color-ring: rgb(186 230 253 / 0.8);
+  --color-hl-from: #1e3a8a;
+  --color-hl-to: #4f46e5;
+  --color-glass: rgb(255 255 255 / 0.65);
+  --color-glass-edge: rgb(255 255 255 / 0.85);
+  --color-glass-hover: rgb(255 255 255 / 0.86);
+  --color-grid: rgb(15 23 42 / 0.045);
+  --color-glow-1: #bae6fd;
+  --color-glow-2: #c7d2fe;
+  --color-glow-3: #e0f2fe;
+  --font-heading: var(--font-sans);
+  --shadow-glass: 0 8px 32px rgb(15 23 42 / 0.06);
+  --shadow-lift: 0 16px 40px rgb(15 23 42 / 0.1);
+}
+
+.dark .lift:hover {
+  border-color: rgb(52 211 153 / 0.45);
+}
+
+/* Gradient text for highlighted words (prototype `HL`). */
+@utility text-highlight {
+  background: linear-gradient(90deg, var(--color-hl-from), var(--color-hl-to));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
 /* Page navigation: React <ViewTransition> (see components/kit/page-transition.tsx) cross-fades the
    old and new page; the new one also lifts in. */
 ::view-transition-old(.page) {
@@ -216,17 +343,17 @@
 
 /* Frosted card surface (prototype `G`). */
 @utility glass {
-  background-color: rgb(255 255 255 / 0.65);
+  background-color: var(--color-glass);
   backdrop-filter: blur(20px) saturate(180%);
   -webkit-backdrop-filter: blur(20px) saturate(180%);
-  border: 1px solid rgb(255 255 255 / 0.8);
+  border: 1px solid var(--color-glass-edge);
   box-shadow: var(--shadow-glass);
   border-radius: var(--radius-glass);
 }
 
 /* Former 2px ink rule: now the soft glass edge. `rule bg-white` panels read as glass cards. */
 @utility rule {
-  border: 1px solid rgb(255 255 255 / 0.8);
+  border: 1px solid var(--color-glass-edge);
   border-radius: 14px;
   box-shadow: var(--shadow-glass);
 }
@@ -245,7 +372,7 @@
 
 @layer utilities {
   .rule.bg-white {
-    background-color: rgb(255 255 255 / 0.65);
+    background-color: var(--color-glass);
     backdrop-filter: blur(20px) saturate(180%);
     -webkit-backdrop-filter: blur(20px) saturate(180%);
   }

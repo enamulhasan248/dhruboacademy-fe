@@ -79,7 +79,7 @@ function Settings() {
           </div>
         </Card>
       )}
-      <section className="flex flex-col gap-3 border-2 border-error bg-[#fde0e0] p-5">
+      <section className="flex flex-col gap-3 border-2 border-error bg-red p-5">
         <h2 className="text-lg text-error sm:text-[22px]">{t('deleteTitle')}</h2>
         {students > 0 ? (
           <p className="text-sm">{t('deleteBlocked', { n: students })}</p>

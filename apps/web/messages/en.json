@@ -1,8 +1,8 @@
 {
   "common": {
-    "brand": "Shikhi",
-    "brandMark": "S",
-    "tagline": "Learn at your pace, in English and Bangla.",
+    "brand": "Dhrubo Academy",
+    "brandMark": "D",
+    "tagline": "HSC Science courses in Bangla and English — recorded classes, PDF notes and MCQ tests.",
     "language": "Language",
     "skipToContent": "Skip to content",
     "loading": "Loading…",
@@ -18,7 +18,7 @@
     "prev": "Prev",
     "next": "Next",
     "vsPrevious": "vs previous period",
-    "home": "Shikhi home",
+    "home": "Dhrubo Academy home",
     "free": "Free",
     "languageShort": {
       "en": "EN",
@@ -63,7 +63,16 @@
     "logInAgain": "Log in again",
     "enroll": "Enroll",
     "lessonsCount": "{n, plural, one {# lesson} other {# lessons}}",
-    "taughtIn": "Taught in {language}"
+    "taughtIn": "Taught in {language}",
+    "brandWord": "Dhrubo",
+    "brandSub": "Academy",
+    "lightMode": "Switch to light mode",
+    "darkMode": "Switch to dark mode",
+    "mentor": "Mentor: {name}",
+    "pdfCount": "{n, plural, one {# PDF Note} other {# PDF Notes}}",
+    "classesCount": "{n, plural, one {# Class} other {# Classes}}",
+    "quizCount": "{n, plural, one {# MCQ Test} other {# MCQ Tests}}",
+    "enrollNow": "Enroll Now"
   },
   "errors": {
     "generic": "Something went wrong. Please try again.",
@@ -178,18 +187,23 @@
       "admin": "Admin console",
       "studio": "Studio",
       "student": "Student view"
-    }
+    },
+    "contact": "Contact"
   },
   "footer": {
     "company": "Company",
     "legal": "Legal",
     "follow": "Follow",
-    "about": "About",
+    "about": "About Us",
     "contact": "Contact",
     "terms": "Terms",
     "privacy": "Privacy",
     "refund": "Refund policy",
-    "copyright": "© 2026 Shikhi · Prices in BDT · Payments by SSLCommerz"
+    "copyright": "© 2026 Dhrubo Academy. All rights reserved.",
+    "courses": "Courses",
+    "mentors": "Mentors",
+    "tagline": "Empowering HSC Science students across Bangladesh.",
+    "partners": "100% secure payment partners"
   },
   "cookie": {
     "label": "Cookie notice",
@@ -255,7 +269,8 @@
     "preview": "Preview",
     "locked": "Locked",
     "done": "Done",
-    "notDone": "Not done"
+    "notDone": "Not done",
+    "previewOf": "Free Preview: {title}"
   },
   "reviews": {
     "stars": "{n} out of 5 stars",
@@ -271,11 +286,11 @@
     "more": "Show more reviews"
   },
   "home": {
-    "metaTitle": "Shikhi — online courses in English and Bangla",
+    "metaTitle": "Dhrubo Academy — Master HSC Science",
     "eyebrow": "Online courses · BDT · English & বাংলা",
     "heroTitle": "Learn something real, one lesson at a time.",
-    "heroBody": "Preview free, pay in BDT, and learn at your own pace — with teachers who explain things clearly.",
-    "browse": "Browse courses",
+    "heroBody": "Recorded classes, PDF notes, MCQ model tests & live mentorship in Bangla and English.",
+    "browse": "Browse Courses",
     "howLink": "How it works",
     "coursesTitle": "Courses",
     "coursesSub": "Every course we teach, newest first.",
@@ -291,7 +306,7 @@
     "step3Body": "Lifetime access, progress saved automatically.",
     "teachersTitle": "Meet the Teachers",
     "allTeachers": "All teachers",
-    "reviewsTitle": "What students say",
+    "reviewsTitle": "What HSC Science Students Say",
     "trust1": "Secure payment",
     "trust1Body": "SSLCommerz — card and mobile banking",
     "trust2": "Lifetime access",
@@ -315,10 +330,37 @@
     "popularTitle": "Popular Courses",
     "viewAllCourses": "View all courses",
     "ctaBar": "Start learning today with a free preview.",
-    "signupNow": "Sign Up Now"
+    "signupNow": "Sign Up Now",
+    "kicker": "HSC Science - Bangladesh",
+    "heroTitle1": "Master HSC Science.",
+    "heroTitle2": "Conquer Your Board Exams.",
+    "freePreview": "Free Preview",
+    "chipMcq": "MCQ Model Tests",
+    "chipNotes": "Chapter PDF Notes",
+    "popularKicker": "Popular Sciences",
+    "popularSub": "Targeted programs designed for Board & Admission excellence",
+    "allScience": "All Science",
+    "noSubject": "No course in this subject yet — showing all.",
+    "whyKicker": "About Us",
+    "whyTitle": "Built for HSC Science Students",
+    "whySub": "Tailored education ecosystem aligned with the NCTB syllabus",
+    "whyAbout": "Bangladesh's dedicated platform designed to help science students excel in board exams and university admission prep.",
+    "why1": "15K+ Science Students",
+    "why1Body": "Active learners across 64 districts",
+    "why2": "bKash · Nagad · SSLCommerz",
+    "why2Body": "100% secure instant payments",
+    "why3": "PDF Notes & MCQ",
+    "why3Body": "10,000+ topic-wise practice questions",
+    "why4": "BUET & DMC Mentors",
+    "why4Body": "Guided by top engineering & medical educators",
+    "mentorsTitle": "Our Mentors",
+    "mentorsSub": "Learn from Bangladesh's top university graduates and educators",
+    "mentorsSubDark": "Learn from the best in Bangladesh",
+    "reviewsKicker": "Testimonials",
+    "reviewsSub": "Success stories from board examinees and university aspirants"
   },
   "catalog": {
-    "title": "All Courses",
+    "title": "All HSC Science Courses",
     "language": "Language",
     "price": "Price",
     "free": "Free",
@@ -328,12 +370,23 @@
     "newest": "Newest",
     "priceLow": "Price: low to high",
     "count": "{n, plural, one {# course} other {# courses}}",
-    "zeroTitle": "No courses match these filters",
-    "zeroBody": "Try removing a filter to see more.",
+    "zeroTitle": "No courses match",
+    "zeroBody": "Try another subject or clear the search.",
     "emptyTitle": "Courses are coming soon",
     "emptyBody": "We are preparing our first courses. Check back shortly.",
     "sortBy": "Sort by",
-    "filterLabel": "Filter courses"
+    "filterLabel": "Filter courses",
+    "hub": "HSC Science Hub",
+    "kicker": "HSC Science - Bangladesh",
+    "titleA": "All",
+    "titleB": "HSC Science",
+    "titleC": "Courses",
+    "sub": "Master your HSC syllabus with Bangladesh's top educators, live classes, and structured notes.",
+    "searchLabel": "Search courses",
+    "searchPlaceholder": "Search courses, topics, or mentors…",
+    "explore": "Explore",
+    "showing": "Showing {n} of {total} courses",
+    "footnote": "Designed for HSC Science · Dhrubo Academy"
   },
   "search": {
     "title": "Search",
@@ -355,7 +408,7 @@
     "pdfs": "PDFs",
     "quizzes": "Quizzes",
     "overview": "Overview",
-    "outline": "Course outline",
+    "outline": "Chapter Curriculum",
     "outlineHint": "Lessons marked Preview are free to open. Locked lessons unlock after purchase.",
     "outlineEmpty": "The outline will appear here once lessons are published.",
     "teachers": "Teachers",
@@ -394,41 +447,31 @@
     "backToCourse": "Course page"
   },
   "teachers": {
-    "title": "Meet the Teachers",
+    "title": "Mentors",
     "searchLabel": "Search by name",
     "searchPlaceholder": "Teacher name",
     "courseCount": "{n, plural, one {# course} other {# courses}}",
     "none": "No teacher matches that name.",
     "coursesTaught": "Courses taught",
-    "sub": "Learn from experienced educators across Bangladesh.",
-    "instructor": "Instructor",
-    "viewProfile": "View Profile"
+    "sub": "Learn from top university graduates, Olympiad trainers, and academic pioneers.",
+    "instructor": "Mentor",
+    "viewProfile": "View Profile",
+    "watermark": "MENTORS",
+    "kicker": "HSC Science Faculty",
+    "kickerDark": "HSC Science Mentorship",
+    "titleA": "Meet Our",
+    "titleB": "Science Mentors",
+    "noSubject": "No mentor for this subject yet",
+    "showAll": "Show all"
   },
   "static": {
-    "updated": "Draft text — the final wording will be supplied by Shikhi (Brief Q12).",
+    "updated": "Draft text — the final wording will be supplied by Dhrubo Academy.",
     "about": {
-      "title": "About Shikhi",
-      "lead": "Shikhi is a small online school for Bangladesh. We start with a handful of courses and grow carefully.",
-      "meet": "Meet the teachers",
-      "contact": "Contact us",
-      "sections": [
-        [
-          "How it works",
-          "Preview free, pay in BDT, and learn at your own pace. Every course has free preview lessons, one secure payment through SSLCommerz, and lifetime access."
-        ],
-        [
-          "Who teaches",
-          "Our teachers are working professionals and experienced tutors. Each course shows who teaches it, in English or Bangla."
-        ],
-        [
-          "Our promise",
-          "Clear lessons, honest prices and a 7-day refund window if a course is not for you."
-        ]
-      ]
+      "title": "About Dhrubo Academy"
     },
     "terms": {
       "title": "Terms of use",
-      "lead": "These terms explain how you may use Shikhi and what you can expect from us.",
+      "lead": "These terms explain how you may use Dhrubo Academy and what you can expect from us.",
       "sections": [
         [
           "Your account",
@@ -451,7 +494,7 @@
     },
     "privacy": {
       "title": "Privacy policy",
-      "lead": "We collect only what we need to run your account, sell courses and improve Shikhi.",
+      "lead": "We collect only what we need to run your account, sell courses and improve Dhrubo Academy.",
       "sections": [
         [
           "What we collect",
@@ -487,15 +530,7 @@
       ]
     },
     "contact": {
-      "title": "Contact",
-      "writeTo": "Write to",
-      "reply": "We reply within 1 working day.",
-      "name": "Your name",
-      "email": "Email",
-      "message": "Message",
-      "send": "Send",
-      "sent": "Thank you — your message has reached our team. We reply within 1 working day.",
-      "invalid": "Please check this field."
+      "title": "Contact"
     }
   },
   "auth": {
@@ -660,7 +695,7 @@
     "noAttempts": "No payment was started for this order.",
     "time": "Time",
     "refunds": "Refunds",
-    "help": "Need help? Write to support@shikhi.example. Refunds are possible within 7 days of purchase."
+    "help": "Need help? Write to support@dhruboacademy.com. Refunds are possible within 7 days of purchase."
   },
   "checkout": {
     "title": "Checkout",
@@ -1365,7 +1400,8 @@
         "courses": "Courses",
         "money": "Money",
         "analytics": "Analytics",
-        "system": "System"
+        "system": "System",
+        "content": "Site content"
       },
       "dashboard": "Dashboard",
       "users": "Users",
@@ -1388,7 +1424,8 @@
       "settings": "Settings",
       "audit": "Audit log",
       "jobs": "Background jobs",
-      "monitoring": "Monitoring"
+      "monitoring": "Monitoring",
+      "sitePages": "Site pages"
     },
     "period": {
       "label": "Period",
@@ -1882,6 +1919,151 @@
       "template": "Email",
       "attempts": "Attempts",
       "error": "Error"
+    },
+    "site": {
+      "title": "Site pages",
+      "sub": "Change the text and images on public information pages. Layout stays fixed.",
+      "page": "Page",
+      "address": "Address",
+      "status": "Status",
+      "liveVersion": "Live version",
+      "publishedBy": "Published by",
+      "edit": "Edit",
+      "builtIn": "Built-in text (never published)",
+      "pages": {
+        "about": "About",
+        "contact": "Contact"
+      },
+      "slotsSummary": {
+        "about": "Hero text, hero image, 4 highlight cards",
+        "contact": "Header text, contact details, notes"
+      },
+      "rules": {
+        "canChange": "What you can change",
+        "canChangeBody": "Text in each slot, in English and Bangla, plus the images on the About page.",
+        "fixed": "What stays fixed",
+        "fixedBody": "Layout, section order, icons, buttons and the contact form. Developers change these.",
+        "safe": "Safe publishing",
+        "safeBody": "Save drafts, preview light and dark mode, publish with a note, and bring back any older version."
+      },
+      "breadcrumb": "Breadcrumb",
+      "editTitle": "Edit {page} page",
+      "lastPublished": "Live at /{page} · last published {at} by {by}",
+      "neverPublished": "Live at /{page} · showing the built-in text until the first publish",
+      "history": "History",
+      "viewPage": "View page",
+      "discard": "Discard",
+      "saveDraft": "Save draft",
+      "publish": "Publish",
+      "fixedLayout": "Fixed layout.",
+      "fixedLayoutBody": "You can change the text and images in each slot. Section order, buttons, icons and form fields stay as designed. Every publish is recorded in the audit log.",
+      "reload": "Reload",
+      "versionHistory": "Version history",
+      "close": "Close",
+      "noNote": "Content update",
+      "versionLoaded": "Version {v} loaded into the editor. Review it, then publish to make it live.",
+      "loadVersion": "Load into editor",
+      "liveNow": "Live now",
+      "language": "Content language",
+      "errorCount": "{n, plural, one {# error} other {# errors}}",
+      "missingCount": "{n} missing",
+      "missingBangla": "{n, plural, one {# Bangla field is} other {# Bangla fields are}} empty. The English text shows as a hint; Bangla is required before publishing.",
+      "sections": {
+        "heroText": "Hero text",
+        "heroImage": "Hero image",
+        "imageLabels": "Image labels",
+        "cards": "Highlight cards",
+        "links": "Links",
+        "headerText": "Header text",
+        "details": "Contact details",
+        "notes": "Notes"
+      },
+      "imageLight": "Light mode image",
+      "imageDark": "Dark mode image",
+      "imageDarkEmpty": "Optional — the light-mode image is used in dark mode",
+      "imageRules": "JPG, PNG or WebP · up to 2 MB · about 1100 × 1200 px (portrait) works best. The image keeps its place and size on the page.",
+      "livePreview": "Live preview",
+      "light": "Light",
+      "dark": "Dark",
+      "desktop": "Desktop",
+      "phone": "Phone",
+      "previewNote": "The preview follows the language tab. Layout, buttons and form fields are fixed and cannot be edited here.",
+      "publishTitle": "Publish {page} page?",
+      "publishNow": "Publish now",
+      "cancel": "Cancel",
+      "publishBody": "{n, plural, one {# change} other {# changes}} will go live right away for every visitor, in English and Bangla. The previous version stays in history so you can bring it back.",
+      "noteLabel": "What changed? (optional, saved in the audit log)",
+      "notePlaceholder": "e.g. New support phone number",
+      "discardTitle": "Discard your changes?",
+      "discardNow": "Discard changes",
+      "keepEditing": "Keep editing",
+      "discardBodyDraft": "The editor goes back to the published version and your saved draft is deleted. This cannot be undone.",
+      "discardBody": "The editor goes back to the published version. This cannot be undone.",
+      "changed": "Changed from published",
+      "changedTag": "Changed",
+      "chooseImage": "Choose image for {label}",
+      "replaceImage": "Replace image",
+      "uploadImage": "Upload image",
+      "undo": "Undo",
+      "removeImage": "Remove",
+      "imageSmall": "smaller than the recommended 1100 px wide",
+      "statusDraft": "Draft saved",
+      "statusUnpublished": "Unpublished changes · {n}",
+      "statusPublished": "Published · v{v}",
+      "fixToPublish": "{n, plural, one {# field needs} other {# fields need}} attention before you can publish. Check both language tabs.",
+      "fixToSave": "Fix {n, plural, one {# field} other {# fields}} before saving.",
+      "draftSaved": "Draft saved. Visitors still see the published version.",
+      "conflict": "Another admin published this page meanwhile. Reload to get the latest version before you publish.",
+      "discarded": "Changes discarded. The editor shows the published version.",
+      "publishedMsg": "Published version {v}. The {page} page is live in English and Bangla.",
+      "urlHint": "Full https:// link. Leave empty to hide it.",
+      "errors": {
+        "required": "Required",
+        "requiredBn": "Bangla text is required before publishing",
+        "tooLong": "Keep it under {max} characters",
+        "email": "Enter a valid email address",
+        "phone": "Use a Bangladeshi mobile number, e.g. +880 1700-000000",
+        "url": "Use a full https:// link",
+        "image": "A light-mode image is required",
+        "imageType": "Use a JPG, PNG or WebP image",
+        "imageSize": "This file is {mb} MB. The limit is 2 MB"
+      },
+      "slots": {
+        "kicker": "Small label above the heading",
+        "title": "Heading",
+        "highlight": "Highlighted words (coloured)",
+        "p1": "Paragraph 1",
+        "p2": "Paragraph 2 (optional)",
+        "image_alt": "Image description (alt text) *",
+        "caption": "Caption under the image (light mode)",
+        "chips_0": "Floating label 1 (dark mode)",
+        "chips_1": "Floating label 2 (dark mode)",
+        "chips_2": "Floating label 3 (dark mode)",
+        "storyUrl": "“Watch Story” video link",
+        "email": "Support email",
+        "phone": "Phone number",
+        "whatsapp": "This number also takes WhatsApp",
+        "mapUrl": "Map link for the location card",
+        "location": "Location",
+        "note": "Line under the form",
+        "strip": "Highlight line (dark mode, optional)",
+        "intro": "Intro text",
+        "stats_0_title": "Card 1 title",
+        "stats_0_text": "Card 1 text",
+        "stats_1_title": "Card 2 title",
+        "stats_1_text": "Card 2 text",
+        "stats_2_title": "Card 3 title",
+        "stats_2_text": "Card 3 text",
+        "stats_3_title": "Card 4 title",
+        "stats_3_text": "Card 4 text"
+      }
     }
+  },
+  "subjects": {
+    "physics": "Physics",
+    "chemistry": "Chemistry",
+    "math": "Higher Math",
+    "biology": "Biology",
+    "ict": "ICT"
   }
 }

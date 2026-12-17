@@ -19,7 +19,7 @@ export function AuditList({ rows }: { rows: AuditRow[] }) {
     <ol className="flex flex-col gap-3">
       {rows.map((r) => (
         <li key={r.id}>
-          <Card className={r.actorType === 'DB_DIRECT' ? '!border-error !bg-[#fde0e0]' : ''}>
+          <Card className={r.actorType === 'DB_DIRECT' ? '!border-error !bg-red' : ''}>
             <div className="flex flex-wrap justify-between gap-2">
               <b>{label(r)}</b>
               <span className="text-[13px] text-muted">

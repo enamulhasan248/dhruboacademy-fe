@@ -12,7 +12,7 @@ export function HeroSearch({ initial = '', large }: { initial?: string; large?: 
   return (
     <form
       role="search"
-      className={`flex min-w-0 flex-[1_1_280px] items-center gap-1.5 rounded-xl border border-white/80 bg-white/65 p-[5px] shadow-glass backdrop-blur-xl focus-within:border-[#7dd3fc] focus-within:shadow-[0_0_0_4px_rgb(186_230_253/0.7)] ${large ? 'max-w-[560px]' : 'max-w-[360px]'}`}
+      className={`flex min-w-0 flex-[1_1_280px] items-center gap-1.5 rounded-xl border border-glass-edge bg-white/65 p-[5px] shadow-glass backdrop-blur-xl focus-within:border-[#7dd3fc] focus-within:shadow-[0_0_0_4px_rgb(186_230_253/0.7)] ${large ? 'max-w-[560px]' : 'max-w-[360px]'}`}
       onSubmit={(e) => {
         e.preventDefault()
         const q = new FormData(e.currentTarget).get('q')?.toString().trim()

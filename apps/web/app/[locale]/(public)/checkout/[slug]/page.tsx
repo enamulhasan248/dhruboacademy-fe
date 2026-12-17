@@ -252,7 +252,7 @@ function Checkout({ course, reload }: { course: CourseDetail; reload: () => void
                 </p>
               )}
               {quote && (
-                <p className="text-[13px] font-bold text-[#0a6b57]">
+                <p className="text-[13px] font-bold text-ok">
                   {t('couponApplied', { code: quote.couponCode ?? '' })}
                 </p>
               )}

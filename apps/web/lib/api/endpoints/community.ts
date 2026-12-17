@@ -41,9 +41,11 @@ export const myReview = (courseId: Id) => request<Review | null>(`/me/reviews/${
 export const saveReview = (courseId: Id, body: { rating: number; body?: string }) =>
   request<Review>(`/me/reviews/${courseId}`, { method: 'PUT', body })
 
+/** Email or phone: at least one (the API stores phone as +8801…). */
 export const sendContact = (body: {
   name: string
-  email: string
+  email?: string
+  phone?: string
   message: string
   locale: Locale
 }) => request<void>('/contact', { method: 'POST', body })
