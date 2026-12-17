@@ -15,11 +15,11 @@ interface Look {
 
 const LIFT = 'hover:-translate-y-px active:translate-y-0 disabled:hover:translate-y-0'
 const VARIANTS: Record<Variant, string> = {
-  primary: `border-transparent bg-cta text-white hover:bg-cta-hover hover:shadow-[0_8px_20px_rgb(30_27_75/0.22)] ${LIFT}`,
+  primary: `border-transparent bg-cta text-white hover:bg-cta-hover hover:shadow-[0_8px_20px_rgb(30_27_75/0.22)] dark:shadow-[0_0_22px_rgb(25_201_143/0.28)] ${LIFT}`,
   dark: `border-transparent bg-cta text-white hover:bg-cta-hover hover:shadow-[0_8px_20px_rgb(30_27_75/0.22)] ${LIFT}`,
-  outline: `border-ink/10 bg-white/70 text-cta backdrop-blur-md hover:bg-white hover:shadow-[0_6px_18px_rgb(15_23_42/0.08)] ${LIFT}`,
+  outline: `border-line bg-chip text-ink backdrop-blur-md hover:bg-glass-hover hover:shadow-[0_6px_18px_rgb(15_23_42/0.08)] ${LIFT}`,
   danger: `border-transparent bg-error text-white hover:brightness-110 ${LIFT}`,
-  ghost: 'border-transparent bg-transparent px-0.5! text-cta hover:text-cta-hover',
+  ghost: 'border-transparent bg-transparent px-0.5! text-accent hover:text-cta-hover',
 }
 
 export function buttonClass({ variant = 'outline', size = 'md', full }: Look = {}) {

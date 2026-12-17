@@ -8,9 +8,9 @@ import { ButtonLink } from '@/components/ui/button'
 import { Avatar } from '@/components/ui/display'
 import { Icon } from '@/components/ui/icon'
 import { Menu, menuItemClass } from '@/components/ui/menu'
-import { inputClass } from '@/components/ui/form'
 import { LanguageSwitcher } from '@/components/kit/language-switcher'
 import { Logo } from '@/components/kit/course-bits'
+import { ThemeToggle } from '@/components/kit/theme-toggle'
 
 const VIEW_HREF = { admin: '/admin', studio: '/studio', student: '/account' } as const
 
@@ -61,81 +61,57 @@ export function AvatarMenu() {
   )
 }
 
-export function SearchBox({ className }: { className?: string }) {
-  const t = useTranslations('nav')
-  const router = useRouter()
-  return (
-    <form
-      role="search"
-      className={`relative ${className ?? ''}`}
-      onSubmit={(e) => {
-        e.preventDefault()
-        const q = new FormData(e.currentTarget).get('q')?.toString().trim()
-        if (q) router.push({ pathname: '/search', query: { q } })
-      }}
-    >
-      <label htmlFor="site-search" className="sr-only">
-        {t('search')}
-      </label>
-      <input
-        id="site-search"
-        name="q"
-        type="search"
-        placeholder={t('searchPlaceholder')}
-        className={`${inputClass()} rounded-full! border-white/90! bg-white/70! py-[9px] pl-[38px] shadow-[inset_0_1px_2px_rgb(15_23_42/0.04)]`}
-      />
-      <Icon name="search" size={16} className="absolute top-[11px] left-3.5 text-muted" />
-    </form>
-  )
-}
-
 export function PublicHeader() {
   const t = useTranslations('nav')
   const { status } = useSession()
   const pathname = usePathname()
   const links = [
-    ...(status === 'authenticated' ? [{ href: '/account', label: t('myLearning') }] : []),
     { href: '/courses', label: t('courses') },
     { href: '/teachers', label: t('teachers') },
+    { href: '/about', label: t('about') },
+    { href: '/contact', label: t('contact') },
+    ...(status === 'authenticated' ? [{ href: '/account', label: t('myLearning') }] : []),
   ]
   return (
-    <header className="sticky top-2.5 z-30 mx-2.5 mt-2.5 print:hidden sm:top-3.5 sm:mx-6 sm:mt-3.5">
-      <div className="mx-auto flex max-w-[1180px] items-center gap-2.5 glass px-3.5 py-2.5 sm:gap-[26px] sm:px-[18px]">
+    <header className="sticky top-2.5 z-30 mx-2.5 mt-2.5 print:hidden sm:top-3 sm:mx-7 sm:mt-4">
+      <div className="mx-auto flex max-w-[1180px] items-center gap-2.5 glass rounded-[18px]! px-3 py-2 sm:gap-4 sm:rounded-[22px]! sm:py-[9px] sm:pr-3 sm:pl-5">
         <Logo />
-        <nav aria-label={t('main')} className="hidden items-center gap-6 lg:flex">
+        <div className="flex-1" />
+        <nav aria-label={t('main')} className="hidden items-center gap-1 lg:flex">
           {links.map((l) => (
             <Link
               key={l.href}
               href={l.href}
               aria-current={pathname.startsWith(l.href) ? 'page' : undefined}
-              className="group relative px-0.5 py-1.5 text-sm font-medium whitespace-nowrap text-body hover:text-cta aria-[current=page]:font-semibold aria-[current=page]:text-ink"
+              className="rounded-full px-3.5 py-2 text-sm font-medium whitespace-nowrap text-body hover:text-ink aria-[current=page]:bg-accent/7 aria-[current=page]:font-semibold aria-[current=page]:text-ink dark:aria-[current=page]:bg-accent/12 dark:aria-[current=page]:text-accent"
             >
               {l.label}
-              <span
-                aria-hidden
-                className="absolute -bottom-1.5 left-1/2 -ml-2 h-[3px] w-4 scale-x-0 rounded-[3px] bg-cta opacity-0 transition-[transform,opacity] duration-300 ease-out-soft group-aria-[current=page]:scale-x-100 group-aria-[current=page]:opacity-100"
-              />
             </Link>
           ))}
         </nav>
-        <SearchBox className="hidden flex-[0_1_300px] lg:block" />
         <div className="flex-1" />
-        <div className="hidden sm:block">
+        <div className="hidden lg:block">
           <LanguageSwitcher />
         </div>
+        <ThemeToggle className="max-sm:hidden" />
         {status === 'authenticated' ? (
           <AvatarMenu />
         ) : status === 'anonymous' ? (
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
             <ButtonLink
               size="sm"
-              variant="ghost"
               href={{ pathname: '/login', query: { returnTo: pathname } }}
-              className="hidden font-medium text-ink! sm:inline-flex"
+              className="hidden rounded-full! sm:inline-flex"
             >
               {t('login')}
             </ButtonLink>
-            <ButtonLink size="sm" variant="primary" href="/register">
+            <ButtonLink
+              size="sm"
+              variant="primary"
+              href="/register"
+              trailing="ne"
+              className="rounded-full!"
+            >
               {t('signup')}
             </ButtonLink>
           </div>
@@ -147,15 +123,15 @@ export function PublicHeader() {
             {[
               ...links,
               { href: '/search', label: t('search') },
-              { href: '/about', label: t('about') },
               ...(status === 'anonymous' ? [{ href: '/login', label: t('login') }] : []),
             ].map((l) => (
               <Link key={l.href} href={l.href} className={`${menuItemClass} font-semibold`}>
                 {l.label}
               </Link>
             ))}
-            <div className="px-3 py-2 sm:hidden">
+            <div className="flex items-center gap-2 px-3 py-2">
               <LanguageSwitcher />
+              <ThemeToggle className="sm:hidden" />
             </div>
           </Menu>
         </div>
@@ -164,9 +140,14 @@ export function PublicHeader() {
   )
 }
 
+const PAYMENT_PARTNERS = ['bKash', 'Nagad', 'SSLCommerz'] as const
+
+/** Prototype `foot`: brand + tagline, site links, payment partners, copyright. */
 export function Footer() {
   const t = useTranslations('footer')
   const links = [
+    ['/courses', t('courses')],
+    ['/teachers', t('mentors')],
     ['/about', t('about')],
     ['/contact', t('contact')],
     ['/privacy', t('privacy')],
@@ -174,16 +155,35 @@ export function Footer() {
     ['/refund-policy', t('refund')],
   ] as const
   return (
-    <footer className="mt-auto px-4 pt-6 pb-7 print:hidden sm:px-8 sm:pt-7 sm:pb-8">
-      <div className="mx-auto flex max-w-[1080px] flex-wrap items-center justify-between gap-4 border-t border-line pt-5">
-        <span className="text-[13px] text-body">{t('copyright')}</span>
-        <nav aria-label={t('legal')} className="flex flex-wrap gap-x-[22px] gap-y-2">
-          {links.map(([href, label]) => (
-            <Link key={href} href={href} className="text-[13px] text-body hover:text-cta">
-              {label}
-            </Link>
-          ))}
-        </nav>
+    <footer className="relative mt-auto px-4 pt-7 pb-7 print:hidden sm:px-8 sm:pt-9 sm:pb-8">
+      <div className="mx-auto flex max-w-[1120px] flex-col gap-[22px] border-t border-line pt-[26px]">
+        <div className="flex flex-wrap items-start justify-between gap-6">
+          <div className="flex max-w-[260px] flex-col gap-2.5">
+            <Logo />
+            <p className="text-[13px] text-muted">{t('tagline')}</p>
+          </div>
+          <nav aria-label={t('legal')} className="flex flex-wrap gap-x-[22px] gap-y-2 pt-1.5">
+            {links.map(([href, label]) => (
+              <Link key={href} href={href} className="text-[13px] text-body hover:text-ink">
+                {label}
+              </Link>
+            ))}
+          </nav>
+          <div className="flex flex-col gap-1.5 sm:items-end">
+            <div className="flex gap-1.5">
+              {PAYMENT_PARTNERS.map((x) => (
+                <span
+                  key={x}
+                  className="rounded-md border border-line bg-chip px-[9px] py-1 text-[11px] font-bold text-ink"
+                >
+                  {x}
+                </span>
+              ))}
+            </div>
+            <p className="text-[11px] text-muted">{t('partners')}</p>
+          </div>
+        </div>
+        <p className="text-center text-xs text-muted">{t('copyright')}</p>
       </div>
     </footer>
   )

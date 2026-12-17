@@ -4,7 +4,7 @@ import { useId, type ComponentProps, type ReactNode } from 'react'
 
 // Prototype `inp`/`field`/`sel`/`chk`/`sw`/`seg`. Native controls; labels always visible.
 export const inputClass = (error?: boolean) =>
-  `w-full rounded-[10px] border bg-white/85 px-3.5 py-[11px] text-sm text-ink placeholder:text-muted disabled:opacity-60 ${error ? 'border-[#fda4af]' : 'border-[#cbd5e1]'}`
+  `w-full rounded-[10px] border bg-white/85 px-3.5 py-[11px] text-sm text-ink placeholder:text-muted disabled:opacity-60 ${error ? 'border-[#fda4af]' : 'border-field'}`
 
 interface FieldBits {
   label?: ReactNode
@@ -164,7 +164,7 @@ export function Switch({
         aria-labelledby={id}
         disabled={disabled}
         onClick={() => onChange(!checked)}
-        className={`relative h-6 w-[42px] shrink-0 rounded-full transition-colors duration-300 ${checked ? 'bg-cta' : 'bg-[#cbd5e1]'}`}
+        className={`relative h-6 w-[42px] shrink-0 rounded-full transition-colors duration-300 ${checked ? 'bg-cta' : 'bg-field'}`}
       >
         <span
           className={`absolute top-[3px] size-[18px] rounded-full bg-white shadow-[0_1px_3px_rgb(0_0_0/0.2)] transition-[left] duration-300 ease-out-soft ${checked ? 'left-[21px]' : 'left-[3px]'}`}
@@ -194,7 +194,7 @@ export function Segmented<T extends string>({
 }) {
   const name = useId()
   return (
-    <fieldset className="inline-flex flex-wrap gap-1 rounded-full border border-white/80 bg-white/65 p-1 backdrop-blur-xl">
+    <fieldset className="inline-flex flex-wrap gap-1 rounded-full border border-glass-edge bg-white/65 p-1 backdrop-blur-xl">
       <legend className="sr-only">{label}</legend>
       {options.map(([v, l]) => (
         <label

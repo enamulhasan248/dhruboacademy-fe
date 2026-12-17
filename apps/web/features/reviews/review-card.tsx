@@ -3,15 +3,23 @@ import type { Review } from '@/lib/api/endpoints/community'
 import { Link } from '@/i18n/navigation'
 import { Avatar } from '@/components/ui/display'
 
-export function Stars({ value, label }: { value: number; label: string }) {
+export function Stars({
+  value,
+  label,
+  className = 'text-[#f59e0b]',
+}: {
+  value: number
+  label: string
+  className?: string
+}) {
   const n = Math.round(value)
   return (
-    <span role="img" aria-label={label} className="inline-flex gap-px">
+    <span role="img" aria-label={label} className={`inline-flex gap-px ${className}`}>
       {[0, 1, 2, 3, 4].map((i) => (
         <svg key={i} width={13} height={13} viewBox="0 0 24 24" aria-hidden>
           <path
             d="M12 2l3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z"
-            fill={i < n ? '#f59e0b' : '#e2e8f0'}
+            fill={i < n ? 'currentColor' : 'var(--color-field)'}
           />
         </svg>
       ))}

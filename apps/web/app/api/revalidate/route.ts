@@ -3,7 +3,8 @@ import { revalidateTag } from 'next/cache'
 
 // Called by the API after publish, price change, unpublish or outline edits (Arch §8 Caching):
 // POST /api/revalidate  x-revalidate-secret: <REVALIDATE_SECRET>  { "tags": ["course:<id>", "catalog"] }
-const TAG = /^(catalog|course:[0-9a-f-]{36})$/
+// Site pages: "site:about" / "site:contact" after an admin publishes new page content.
+const TAG = /^(catalog|course:[0-9a-f-]{36}|site:(about|contact))$/
 
 function authorized(header: string | null) {
   const secret = process.env.REVALIDATE_SECRET
@@ -19,7 +20,11 @@ export async function POST(req: Request) {
   }
   const body = (await req.json().catch(() => null)) as { tags?: unknown } | null
   const tags = Array.isArray(body?.tags) ? body.tags : []
-  if (!tags.length || tags.length > 20 || !tags.every((t) => typeof t === 'string' && TAG.test(t))) {
+  if (
+    !tags.length ||
+    tags.length > 20 ||
+    !tags.every((t) => typeof t === 'string' && TAG.test(t))
+  ) {
     return Response.json({ code: 'VALIDATION_FAILED', message: 'tags' }, { status: 422 })
   }
   // expire: 0 = next request renders fresh (prices must not lag).

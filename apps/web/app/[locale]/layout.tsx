@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Inter, Noto_Sans_Bengali } from 'next/font/google'
+import { Inter, Noto_Sans_Bengali, Space_Grotesk } from 'next/font/google'
 import { hasLocale, NextIntlClientProvider } from 'next-intl'
 import { getTranslations } from 'next-intl/server'
 import { notFound } from 'next/navigation'
@@ -14,6 +14,14 @@ const bengali = Noto_Sans_Bengali({
   weight: ['400', '500', '600', '700'],
   variable: '--font-bengali',
 })
+const grotesk = Space_Grotesk({
+  subsets: ['latin'],
+  weight: ['500', '600', '700'],
+  variable: '--font-grotesk',
+})
+
+// Runs before paint so a stored dark choice never flashes light. Stored choice wins, else the OS setting.
+const THEME_SCRIPT = `try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}`
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }))
@@ -33,7 +41,14 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
   const t = await getTranslations('common')
 
   return (
-    <html lang={locale} className={`${inter.variable} ${bengali.variable}`}>
+    <html
+      lang={locale}
+      className={`${inter.variable} ${bengali.variable} ${grotesk.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body>
         <Ambient />
         <a

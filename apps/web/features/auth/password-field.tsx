@@ -70,7 +70,7 @@ export function PasswordField({
               {[0, 1, 2, 3].map((i) => (
                 <div
                   key={i}
-                  className={`h-[5px] flex-1 rounded-full transition-colors duration-300 ${i < score ? BAR[score - 1] : 'bg-[#e2e8f0]'}`}
+                  className={`h-[5px] flex-1 rounded-full transition-colors duration-300 ${i < score ? BAR[score - 1] : 'bg-field'}`}
                 />
               ))}
             </div>

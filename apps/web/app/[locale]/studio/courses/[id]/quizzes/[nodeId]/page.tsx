@@ -411,7 +411,7 @@ function QuestionCard({
               }
               aria-label={t('optionN', { n: i + 1 })}
               maxLength={1000}
-              className="min-w-0 flex-1 rounded-lg border border-[#cbd5e1] bg-white/85 px-2.5 py-1.5 text-sm"
+              className="min-w-0 flex-1 rounded-lg border border-field bg-white/85 px-2.5 py-1.5 text-sm"
             />
             {type !== 'TRUE_FALSE' && options.length > 2 && (
               <Button

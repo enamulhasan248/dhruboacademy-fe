@@ -28,7 +28,7 @@ export function LinkTabs({
   return (
     <nav
       aria-label={label}
-      className="inline-flex max-w-full gap-1 self-start overflow-x-auto rounded-full border border-white/80 bg-white/65 p-1 backdrop-blur-xl"
+      className="inline-flex max-w-full gap-1 self-start overflow-x-auto rounded-full border border-glass-edge bg-white/65 p-1 backdrop-blur-xl"
     >
       {tabs.map((t) => (
         <Link
@@ -66,7 +66,7 @@ export function Tabs({
       <div
         role="tablist"
         aria-label={label}
-        className="inline-flex max-w-full gap-1 self-start overflow-x-auto rounded-full border border-white/80 bg-white/65 p-1 backdrop-blur-xl"
+        className="inline-flex max-w-full gap-1 self-start overflow-x-auto rounded-full border border-glass-edge bg-white/65 p-1 backdrop-blur-xl"
         onKeyDown={(e) => {
           if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return
           const i = tabs.findIndex((t) => t.id === active.id)

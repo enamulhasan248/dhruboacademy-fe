@@ -3,51 +3,41 @@
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import type { TeacherProfile } from '@/lib/api/types'
+import { subjectOf } from '@/lib/subjects'
+import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/display'
-import { Icon } from '@/components/ui/icon'
-import { inputClass } from '@/components/ui/form'
-import { TeacherCard } from './teacher-card'
+import { SubjectChips, type SubjectFilter } from './subject-chips'
+import { MentorCard } from './teacher-card'
 
-/** W1-06: title row with a name filter pill, then portrait cards (launch has a handful of teachers, filtered here). */
-export function TeacherGrid({
-  teachers,
-  title,
-}: {
-  teachers: TeacherProfile[]
-  title: React.ReactNode
-}) {
+/** W1-06: subject chips over two-column mentor cards (launch has a handful of teachers, filtered here). */
+export function TeacherGrid({ teachers }: { teachers: TeacherProfile[] }) {
   const t = useTranslations('teachers')
-  const [q, setQ] = useState('')
-  const shown = teachers.filter((x) => x.fullName.toLowerCase().includes(q.trim().toLowerCase()))
+  const [f, setF] = useState<SubjectFilter>('all')
+  const shown = teachers.filter((x) => f === 'all' || subjectOf(x.headline) === f)
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        {title}
-        <div className="relative w-full sm:w-[260px]">
-          <label htmlFor="teacher-q" className="sr-only">
-            {t('searchLabel')}
-          </label>
-          <input
-            id="teacher-q"
-            type="search"
-            placeholder={t('searchPlaceholder')}
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            className={`${inputClass()} rounded-full! border-white/90! bg-white/70! py-[9px] pl-[38px]`}
-          />
-          <Icon name="search" size={16} className="absolute top-[11px] left-3.5 text-muted" />
-        </div>
-      </div>
+      <SubjectChips value={f} onChange={setF} icons omit={['ict']} />
       {shown.length ? (
-        <ul className="grid grid-cols-1 gap-[18px] sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="grid grid-cols-1 gap-5 lg:grid-cols-2">
           {shown.map((x, i) => (
-            <li key={x.id} className="animate-fade-in" style={{ animationDelay: `${i * 90}ms` }}>
-              <TeacherCard teacher={x} large />
+            <li
+              key={`${f}-${x.id}`}
+              className="animate-fade-in"
+              style={{ animationDelay: `${i * 60}ms` }}
+            >
+              <MentorCard teacher={x} />
             </li>
           ))}
         </ul>
       ) : (
-        <EmptyState title={t('none')} />
+        <EmptyState
+          title={t('noSubject')}
+          action={
+            <Button size="sm" onClick={() => setF('all')}>
+              {t('showAll')}
+            </Button>
+          }
+        />
       )}
     </div>
   )

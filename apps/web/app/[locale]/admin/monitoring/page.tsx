@@ -67,9 +67,13 @@ function Contact() {
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-sm">
                       <b>{m.name}</b> ·{' '}
-                      <a href={`mailto:${m.email}`} className="text-link underline">
-                        {m.email}
-                      </a>{' '}
+                      {[m.email && ['mailto', m.email], m.phone && ['tel', m.phone]]
+                        .filter((x): x is [string, string] => !!x)
+                        .map(([scheme, v]) => (
+                          <a key={v} href={`${scheme}:${v}`} className="mr-1 text-link underline">
+                            {v}
+                          </a>
+                        ))}{' '}
                       · {f.dateTime(m.createdAt)} · <Tag>{m.locale}</Tag>
                     </span>
                     <span className="flex items-center gap-2">

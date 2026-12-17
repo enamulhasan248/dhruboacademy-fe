@@ -35,7 +35,7 @@ export function Providers({ children }: { children: ReactNode }) {
           unstyled: true,
           classNames: {
             toast:
-              'flex w-full items-start gap-3 rounded-xl bg-[rgb(30_27_75/0.92)] px-[18px] py-3 text-[13px] font-medium text-white shadow-[0_12px_32px_rgb(30_27_75/0.3)] backdrop-blur-md sm:w-[356px]',
+              'flex w-full items-start gap-3 rounded-xl bg-[rgb(30_27_75/0.92)] px-[18px] py-3 text-[13px] font-medium text-[#fff] shadow-[0_12px_32px_rgb(30_27_75/0.3)] backdrop-blur-md sm:w-[356px]',
             error: 'bg-[rgb(136_19_55/0.94)]!',
             description: 'font-normal',
           },
