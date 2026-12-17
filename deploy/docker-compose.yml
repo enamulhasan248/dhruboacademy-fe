@@ -1,11 +1,13 @@
 # One web environment (production or staging) on the VPS. Run by deploy.sh, which sets APP_ENV and ENV_DIR.
-# Secrets: $ENV_DIR/fe.env (on the server only). Caddy (backend repo, deploy/edge) proxies to web-<env> over dhrubo-edge.
+# Secrets: $ENV_DIR/fe.env (on the server only). The host's nginx (backend repo, deploy/nginx) proxies to WEB_PORT on
+# 127.0.0.1; the dhrubo-edge network lets SSR reach api-<env> directly.
 services:
   web:
     build: { context: .. }
     image: dhrubo-web-${APP_ENV}
     restart: unless-stopped
     env_file: ${ENV_DIR}/fe.env # API_INTERNAL_URL, REVALIDATE_SECRET
+    ports: ["127.0.0.1:${WEB_PORT}:3000"]
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/en').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
       interval: 15s
