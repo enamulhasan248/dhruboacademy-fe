@@ -1,5 +1,7 @@
 'use client'
 
+import { toast } from 'sonner'
+
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import { sendContact } from '@/lib/api/endpoints/community'
@@ -67,7 +69,7 @@ export function ContactForm({
         locale: locale === 'bn' ? 'bn' : 'en',
       })
     },
-    onSuccess: () => setSent(true),
+    onSuccess: () => (setSent(true), toast.success(L(T.sent))),
   })
   const fields = fieldErrors(m.error)
   return (

@@ -7,6 +7,10 @@ import { Button } from '@/components/ui/button'
 import { Banner, ProgressBar } from '@/components/ui/display'
 import { checkFile, LIMITS, useMediaUpload } from './media-upload'
 
+/** Same as the API (courses.service THUMBNAIL_MAX_BYTES). */
+export const THUMBNAIL_MAX_BYTES = 5 * 1024 * 1024
+const tooBig = (f: File) => f.size > THUMBNAIL_MAX_BYTES
+
 /** Course thumbnails are shown at 16:9 everywhere; 1% slack absorbs 1366×768-style rounding. */
 export const is16by9 = (w: number, h: number) => h > 0 && Math.abs(w / h - 16 / 9) < 0.01
 
@@ -65,6 +69,11 @@ export function ThumbnailUpload({
     setBad(null)
     const err = checkFile('IMAGE', file)
     if (err) return setPhase({ s: 'fail', msg: t(err) })
+    if (tooBig(file))
+      return setPhase({
+        s: 'fail',
+        msg: t('thumbTooBig', { mb: (file.size / 1048576).toFixed(1) }),
+      })
     try {
       const img = await loadImage(file)
       if (is16by9(img.naturalWidth, img.naturalHeight)) return start(file)
@@ -78,7 +87,7 @@ export function ThumbnailUpload({
   return (
     <div className="flex flex-col gap-2.5">
       <Banner tone="info">
-        <b>{t('thumbRuleTitle')}</b> {t('thumbRuleBody', { types: LIMITS.IMAGE.label })}
+        <b>{t('thumbRuleTitle')}</b> {t('thumbRuleBody')}
       </Banner>
       <div className="flex flex-wrap items-center gap-3">
         <input
@@ -125,6 +134,11 @@ export function ThumbnailUpload({
               onClick={async () => {
                 const file = await cropTo16by9(bad.img, bad.name)
                 setBad(null)
+                if (tooBig(file))
+                  return setPhase({
+                    s: 'fail',
+                    msg: t('thumbTooBig', { mb: (file.size / 1048576).toFixed(1) }),
+                  })
                 start(file)
               }}
             >
