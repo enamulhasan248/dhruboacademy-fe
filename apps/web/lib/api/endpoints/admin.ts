@@ -39,6 +39,7 @@ export interface UserRow {
   createdAt: IsoDate
 }
 export interface UserDetail extends UserRow {
+  isSuperAdmin: boolean
   bio: string | null
   headline: string | null
   avatarUrl: string | null

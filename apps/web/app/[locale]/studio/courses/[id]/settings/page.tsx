@@ -1,5 +1,7 @@
 'use client'
 
+import { Can } from '@/components/auth/can'
+import { useCan } from '@/lib/auth/use-can'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
@@ -31,6 +33,7 @@ export default function SettingsPage() {
 
 function Settings() {
   const t = useTranslations('studio.settings')
+  const { can } = useCan()
   const errorMessage = useErrorMessage()
   const { id, course } = useWorkspace()
   const qc = useQueryClient()
@@ -59,18 +62,20 @@ function Settings() {
           <p className="text-sm">{t('isLive')}</p>
         ) : (
           <div>
-            <Button
-              variant="primary"
-              disabled={!check.ready}
-              pending={publish.isPending}
-              onClick={() => publish.mutate()}
-            >
-              {t('publish')}
-            </Button>
+            <Can perm="studio.courses.publish">
+              <Button
+                variant="primary"
+                disabled={!check.ready}
+                pending={publish.isPending}
+                onClick={() => publish.mutate()}
+              >
+                {t('publish')}
+              </Button>
+            </Can>
           </div>
         )}
       </Card>
-      {course!.status === 'PUBLISHED' && (
+      {course!.status === 'PUBLISHED' && can('studio.courses.unpublish') && (
         <Card as="section">
           <h2 className="text-lg sm:text-[20px]">{t('unpublishTitle')}</h2>
           <p className="text-sm">{t('unpublishBody')}</p>
@@ -79,30 +84,32 @@ function Settings() {
           </div>
         </Card>
       )}
-      <section className="flex flex-col gap-3 border-2 border-error bg-red p-5">
-        <h2 className="text-lg text-error sm:text-[20px]">{t('deleteTitle')}</h2>
-        {students > 0 ? (
-          <p className="text-sm">{t('deleteBlocked', { n: students })}</p>
-        ) : (
-          <>
-            <p className="text-sm">{t('deleteBody')}</p>
-            <TextField
-              label={t('typeName', { title: course!.title })}
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-            />
-          </>
-        )}
-        <div>
-          <Button
-            variant="danger"
-            disabled={!enrolled.data || students > 0 || name.trim() !== course!.title}
-            onClick={() => setDel(true)}
-          >
-            {t('delete')}
-          </Button>
-        </div>
-      </section>
+      <Can perm="studio.courses.delete">
+        <section className="flex flex-col gap-3 border-2 border-error bg-red p-5">
+          <h2 className="text-lg text-error sm:text-[20px]">{t('deleteTitle')}</h2>
+          {students > 0 ? (
+            <p className="text-sm">{t('deleteBlocked', { n: students })}</p>
+          ) : (
+            <>
+              <p className="text-sm">{t('deleteBody')}</p>
+              <TextField
+                label={t('typeName', { title: course!.title })}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+              />
+            </>
+          )}
+          <div>
+            <Button
+              variant="danger"
+              disabled={!enrolled.data || students > 0 || name.trim() !== course!.title}
+              onClick={() => setDel(true)}
+            >
+              {t('delete')}
+            </Button>
+          </div>
+        </section>
+      </Can>
       <ConfirmDialog
         open={unpub}
         reason

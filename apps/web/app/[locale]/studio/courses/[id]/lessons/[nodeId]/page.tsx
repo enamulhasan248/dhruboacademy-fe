@@ -1,5 +1,7 @@
 'use client'
 
+import { Can } from '@/components/auth/can'
+import { useCan } from '@/lib/auth/use-can'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import { useParams } from 'next/navigation'
@@ -105,6 +107,10 @@ function Editor({
   }))
   const lockVersion = useRef(draft?.lockVersion)
   const [state, setState] = useState<'saved' | 'saving' | 'dirty' | 'error'>('saved')
+  // Without the edit permission the lesson is shown read-only.
+  const { can } = useCan()
+  const canEdit = can('studio.content.update')
+  const c = useTranslations('common')
   const [stale, setStale] = useState(false)
   const [confirm, setConfirm] = useState(false)
   const [picker, setPicker] = useState<'main' | 'attachment' | null>(null)
@@ -186,30 +192,36 @@ function Editor({
             : t('neverPublished')}
         </b>
         <SaveState state={state} />
-        <Button size="sm" onClick={() => save(true)} disabled={state === 'saving'}>
-          {t('save')}
-        </Button>
+        <Can perm="studio.content.update">
+          <Button size="sm" onClick={() => save(true)} disabled={state === 'saving'}>
+            {t('save')}
+          </Button>
+        </Can>
         {course && (
           <ButtonLink size="sm" icon="eye" href={`/learn/${course.slug}/${node.id}`}>
             {t('preview')}
           </ButtonLink>
         )}
-        <Button
-          size="sm"
-          variant="primary"
-          pending={publish.isPending}
-          onClick={() => setConfirm(true)}
-        >
-          {t('publish')}
-        </Button>
+        <Can perm="studio.content.publish">
+          <Button
+            size="sm"
+            variant="primary"
+            pending={publish.isPending}
+            onClick={() => setConfirm(true)}
+          >
+            {t('publish')}
+          </Button>
+        </Can>
       </div>
       {state === 'error' && !stale && (
         <Banner
           tone="error"
           actions={
-            <Button size="sm" variant="dark" onClick={() => save(true)}>
-              {t('retry')}
-            </Button>
+            <Can perm="studio.content.update">
+              <Button size="sm" variant="dark" onClick={() => save(true)}>
+                {t('retry')}
+              </Button>
+            </Can>
           }
         >
           {t('autosaveFailed')}
@@ -220,112 +232,120 @@ function Editor({
           <b>{t('cannotPublish')}</b> {errorMessage(publish.error)}
         </Banner>
       )}
-      <TextField
-        label={t('title')}
-        value={form.title}
-        maxLength={255}
-        required
-        onChange={(e) => update({ title: e.target.value })}
-      />
-      <Card>
-        <Label>{t('mainMedia')}</Label>
-        <Segmented
-          label={t('mainMedia')}
-          value={form.contentKind}
-          onChange={(k) =>
-            update({
-              contentKind: k,
-              mediaAssetId: k === form.contentKind ? form.mediaAssetId : null,
-            })
-          }
-          options={KINDS.map((k) => [k, t(`kind.${k}`)] as const)}
+      {!canEdit && <Banner tone="info">{c('readOnly')}</Banner>}
+      <fieldset disabled={!canEdit} className="flex min-w-0 flex-col gap-3.5">
+        <TextField
+          label={t('title')}
+          value={form.title}
+          maxLength={255}
+          required
+          onChange={(e) => update({ title: e.target.value })}
         />
-        {mainKind && (
-          <>
-            {main ? (
-              <div className="flex flex-wrap items-center gap-2.5 text-sm">
-                <StatusBadge status={main.status} />
-                <b>{main.originalFilename}</b>
-              </div>
-            ) : (
-              <p className="text-[12px] text-muted">{t('needsFile')}</p>
-            )}
+        <Card>
+          <Label>{t('mainMedia')}</Label>
+          <Segmented
+            label={t('mainMedia')}
+            value={form.contentKind}
+            onChange={(k) =>
+              update({
+                contentKind: k,
+                mediaAssetId: k === form.contentKind ? form.mediaAssetId : null,
+              })
+            }
+            options={KINDS.map((k) => [k, t(`kind.${k}`)] as const)}
+          />
+          {mainKind && (
+            <>
+              {main ? (
+                <div className="flex flex-wrap items-center gap-2.5 text-sm">
+                  <StatusBadge status={main.status} />
+                  <b>{main.originalFilename}</b>
+                </div>
+              ) : (
+                <p className="text-[12px] text-muted">{t('needsFile')}</p>
+              )}
+              <Can perm="studio.media.upload">
+                <MediaUpload
+                  compact
+                  courseId={id}
+                  kind={mainKind}
+                  onDone={(a) => {
+                    qc.invalidateQueries({ queryKey: ['studio', 'media', id] })
+                    update({ mediaAssetId: a.id })
+                  }}
+                />
+              </Can>
+              <Button size="sm" variant="ghost" onClick={() => setPicker('main')}>
+                {t('fromLibrary')}
+              </Button>
+            </>
+          )}
+        </Card>
+        <RichEditor
+          label={form.contentKind === 'TEXT' ? t('body') : t('caption')}
+          value={form.body}
+          onChange={(body) => update({ body })}
+          minHeight={220}
+          readOnly={!canEdit}
+        />
+        <Card>
+          <Label>{t('otherFiles')}</Label>
+          {form.attachments?.map((a) => (
+            <div
+              key={a.mediaAssetId}
+              className="flex flex-wrap items-center justify-between gap-2 text-sm"
+            >
+              <span>{nameOf(a.mediaAssetId)?.originalFilename ?? a.mediaAssetId}</span>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() =>
+                  update({
+                    attachments: form.attachments!.filter((x) => x.mediaAssetId !== a.mediaAssetId),
+                  })
+                }
+              >
+                {t('remove')}
+              </Button>
+            </div>
+          ))}
+          <Can perm="studio.media.upload">
             <MediaUpload
               compact
               courseId={id}
-              kind={mainKind}
+              kind="FILE"
               onDone={(a) => {
                 qc.invalidateQueries({ queryKey: ['studio', 'media', id] })
-                update({ mediaAssetId: a.id })
+                update({ attachments: [...(form.attachments ?? []), { mediaAssetId: a.id }] })
               }}
             />
-            <Button size="sm" variant="ghost" onClick={() => setPicker('main')}>
+          </Can>
+          <div>
+            <Button size="sm" variant="ghost" onClick={() => setPicker('attachment')}>
               {t('fromLibrary')}
             </Button>
-          </>
-        )}
-      </Card>
-      <RichEditor
-        label={form.contentKind === 'TEXT' ? t('body') : t('caption')}
-        value={form.body}
-        onChange={(body) => update({ body })}
-        minHeight={220}
-      />
-      <Card>
-        <Label>{t('otherFiles')}</Label>
-        {form.attachments?.map((a) => (
-          <div
-            key={a.mediaAssetId}
-            className="flex flex-wrap items-center justify-between gap-2 text-sm"
-          >
-            <span>{nameOf(a.mediaAssetId)?.originalFilename ?? a.mediaAssetId}</span>
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={() =>
-                update({
-                  attachments: form.attachments!.filter((x) => x.mediaAssetId !== a.mediaAssetId),
-                })
-              }
-            >
-              {t('remove')}
-            </Button>
           </div>
-        ))}
-        <MediaUpload
-          compact
-          courseId={id}
-          kind="FILE"
-          onDone={(a) => {
-            qc.invalidateQueries({ queryKey: ['studio', 'media', id] })
-            update({ attachments: [...(form.attachments ?? []), { mediaAssetId: a.id }] })
-          }}
-        />
-        <div>
-          <Button size="sm" variant="ghost" onClick={() => setPicker('attachment')}>
-            {t('fromLibrary')}
-          </Button>
+        </Card>
+        <div className="grid grid-cols-1 items-end gap-4 sm:grid-cols-2">
+          <TextField
+            label={t('minutes')}
+            type="number"
+            min={0}
+            max={10000}
+            value={form.estimatedMinutes ?? ''}
+            onChange={(e) =>
+              update({ estimatedMinutes: e.target.value === '' ? null : Number(e.target.value) })
+            }
+          />
+          <Switch
+            label={t('freePreview')}
+            sub={t('freePreviewHint')}
+            checked={node.isFreePreview}
+            disabled={freePreview.isPending}
+            onChange={(v) => freePreview.mutate(v)}
+          />
         </div>
-      </Card>
-      <div className="grid grid-cols-1 items-end gap-4 sm:grid-cols-2">
-        <TextField
-          label={t('minutes')}
-          type="number"
-          min={0}
-          max={10000}
-          value={form.estimatedMinutes ?? ''}
-          onChange={(e) =>
-            update({ estimatedMinutes: e.target.value === '' ? null : Number(e.target.value) })
-          }
-        />
-        <Switch
-          label={t('freePreview')}
-          sub={t('freePreviewHint')}
-          checked={node.isFreePreview}
-          disabled={freePreview.isPending}
-          onChange={(v) => freePreview.mutate(v)}
-        />
-      </div>
+      </fieldset>
       <ConfirmDialog
         open={confirm}
         onClose={() => setConfirm(false)}

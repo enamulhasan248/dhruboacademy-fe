@@ -118,7 +118,8 @@ export function CouponTable({
   extraColumn,
 }: {
   coupons: Coupon[]
-  onToggle: (c: Coupon) => void
+  /** Left out when the person may not change coupons: the actions column disappears. */
+  onToggle?: (c: Coupon) => void
   onRaise?: (c: Coupon) => void
   extraColumn?: { header: string; cell: (c: Coupon) => React.ReactNode }
 }) {
@@ -158,22 +159,28 @@ export function CouponTable({
           header: t('status'),
           cell: (x) => <StatusBadge status={x.isActive ? 'ACTIVE' : 'PAUSED'} />,
         },
-        {
-          key: 'act',
-          header: '',
-          cell: (x) => (
-            <span className="flex gap-1.5">
-              <Button size="sm" onClick={() => onToggle(x)}>
-                {x.isActive ? t('pause') : t('resume')}
-              </Button>
-              {onRaise && x.maxRedemptions != null && (
-                <Button size="sm" variant="ghost" onClick={() => onRaise(x)}>
-                  {t('raise')}
-                </Button>
-              )}
-            </span>
-          ),
-        },
+        ...(!onToggle && !onRaise
+          ? []
+          : [
+              {
+                key: 'act',
+                header: '',
+                cell: (x: Coupon) => (
+                  <span className="flex gap-1.5">
+                    {onToggle && (
+                      <Button size="sm" onClick={() => onToggle(x)}>
+                        {x.isActive ? t('pause') : t('resume')}
+                      </Button>
+                    )}
+                    {onRaise && x.maxRedemptions != null && (
+                      <Button size="sm" variant="ghost" onClick={() => onRaise(x)}>
+                        {t('raise')}
+                      </Button>
+                    )}
+                  </span>
+                ),
+              },
+            ]),
       ]}
     />
   )

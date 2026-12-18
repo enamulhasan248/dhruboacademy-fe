@@ -1,5 +1,7 @@
 'use client'
 
+import { canOpen } from '@/lib/auth/permissions'
+
 import { useQueries, useQuery } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import { courseHistory, myStudioCourses } from '@/lib/api/endpoints/studio'
@@ -38,7 +40,12 @@ export default function StudioDashboard() {
         title={t('hello', { name: user?.fullName.split(' ')[0] ?? '' })}
         sub={t('helloSub')}
         actions={
-          <ButtonLink variant="primary" icon="plus" href="/studio/courses/new">
+          <ButtonLink
+            variant="primary"
+            icon="plus"
+            hidden={!canOpen(user, '/studio/courses/new')}
+            href="/studio/courses/new"
+          >
             {t('createCourse')}
           </ButtonLink>
         }
@@ -50,7 +57,11 @@ export default function StudioDashboard() {
               title={t('firstTitle')}
               body={t('firstBody')}
               action={
-                <ButtonLink variant="primary" href="/studio/courses/new">
+                <ButtonLink
+                  variant="primary"
+                  hidden={!canOpen(user, '/studio/courses/new')}
+                  href="/studio/courses/new"
+                >
                   {t('firstAction')}
                 </ButtonLink>
               }

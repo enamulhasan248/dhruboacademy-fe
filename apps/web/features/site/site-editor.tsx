@@ -1,5 +1,6 @@
 'use client'
 
+import { useCan } from '@/lib/auth/use-can'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import { useRef, useState } from 'react'
@@ -79,6 +80,10 @@ function Editor({
   const t = useTranslations('admin.site')
   const f = useFormat()
   const qc = useQueryClient()
+  const { can } = useCan()
+  // Without the edit permission the editor is read-only (fields disabled, no save / discard).
+  const canEdit = can('admin.sitePages.update')
+  const canPublish = can('admin.sitePages.publish')
   const errorMessage = useErrorMessage()
   const [d, setD] = useState<SiteContent>(() => clone(data.draft ?? data.content))
   const [savedDraft, setSavedDraft] = useState(data.draft)
@@ -276,31 +281,36 @@ function Editor({
           <ButtonLink size="sm" icon="eye" href={`/${page}`} target="_blank">
             {t('viewPage')}
           </ButtonLink>
-          {dirty > 0 && (
+          {dirty > 0 && canEdit && (
             <Button size="sm" onClick={() => setDialog('discard')}>
               {t('discard')}
             </Button>
           )}
-          <Button
-            size="sm"
-            disabled={!dirty || draftMatches}
-            pending={save.isPending}
-            onClick={() => check(false) && save.mutate()}
-          >
-            {t('saveDraft')}
-          </Button>
-          <Button
-            size="sm"
-            variant="primary"
-            icon="globe"
-            disabled={!dirty}
-            onClick={() => check(true) && setDialog('publish')}
-          >
-            {t('publish')}
-          </Button>
+          {canEdit && (
+            <Button
+              size="sm"
+              disabled={!dirty || draftMatches}
+              pending={save.isPending}
+              onClick={() => check(false) && save.mutate()}
+            >
+              {t('saveDraft')}
+            </Button>
+          )}
+          {canEdit && canPublish && (
+            <Button
+              size="sm"
+              variant="primary"
+              icon="globe"
+              disabled={!dirty}
+              onClick={() => check(true) && setDialog('publish')}
+            >
+              {t('publish')}
+            </Button>
+          )}
         </div>
       </div>
 
+      {!canEdit && <Banner tone="info">{t('readOnly')}</Banner>}
       <Banner tone="neutral">
         <b>{t('fixedLayout')}</b> {t('fixedLayoutBody')}
       </Banner>
@@ -344,16 +354,18 @@ function Editor({
                   </span>
                 </div>
                 {i ? (
-                  <Button
-                    size="sm"
-                    onClick={() => {
-                      setD(clone(h.content))
-                      setHistory(false)
-                      setMsg({ tone: 'warning', text: t('versionLoaded', { v: h.version }) })
-                    }}
-                  >
-                    {t('loadVersion')}
-                  </Button>
+                  canEdit && (
+                    <Button
+                      size="sm"
+                      onClick={() => {
+                        setD(clone(h.content))
+                        setHistory(false)
+                        setMsg({ tone: 'warning', text: t('versionLoaded', { v: h.version }) })
+                      }}
+                    >
+                      {t('loadVersion')}
+                    </Button>
+                  )
                 ) : (
                   <span className="text-xs text-muted">{t('liveNow')}</span>
                 )}
@@ -364,7 +376,7 @@ function Editor({
       )}
 
       <div className="grid grid-cols-1 items-start gap-[22px] xl:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
-        <div className="flex min-w-0 flex-col gap-4">
+        <fieldset disabled={!canEdit} className="flex min-w-0 flex-col gap-4">
           {SCHEMA[page].map((sec) => (
             <Card key={sec.id}>
               <div className="flex items-center justify-between">
@@ -397,7 +409,7 @@ function Editor({
               {sec.shared?.map(sharedSlot)}
             </Card>
           ))}
-        </div>
+        </fieldset>
 
         <div className="flex min-w-0 flex-col gap-2.5 xl:sticky xl:top-4">
           <div className="flex flex-wrap items-center justify-between gap-2">

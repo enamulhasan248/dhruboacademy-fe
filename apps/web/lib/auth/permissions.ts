@@ -1,5 +1,6 @@
 // UX-only access rules (Brief §2.6). The API enforces the real checks (X-04).
 import type { AuthUser, CourseRole } from '@/lib/api/types'
+import type { PermissionKey } from '@shikhi/shared'
 
 /** Route areas. Hidden areas render the ordinary 404 to anyone below them (D-011). */
 export type Area = 'public' | 'account' | 'studio' | 'admin'
@@ -29,7 +30,9 @@ export const isCourseAdmin = (user: AuthUser | null, courseId: string) =>
 
 /** One login for all roles; each lands in its own area (Brief W1-11, W2-01). */
 export function homePath(user: AuthUser): string {
-  if (user.role === 'PLATFORM_ADMIN') return '/admin'
+  // An Admin without the dashboard permission lands on their account page, not a 404.
+  if (user.role === 'PLATFORM_ADMIN')
+    return can(user, 'admin.dashboard.view') ? '/admin' : '/admin/account'
   if (user.role === 'TEACHER') return user.mustChangePassword ? '/first-login' : '/studio'
   return '/account'
 }
@@ -61,4 +64,74 @@ export function switcherViews(user: AuthUser | null): ('admin' | 'studio' | 'stu
   if (user?.role === 'PLATFORM_ADMIN') return ['admin', 'studio', 'student']
   if (user?.role === 'TEACHER') return ['studio', 'student']
   return []
+}
+
+// ---- Menu permissions (W3-32…35). UX only: the API's PermissionGuard is the real check. ----
+
+/** Same rule as the API (permissions.service allows): admins in the studio use their admin course rights. */
+export function can(user: AuthUser | null, key: PermissionKey): boolean {
+  if (!user) return false
+  if (user.isSuperAdmin) return true
+  if (user.role === 'PLATFORM_ADMIN' && key.startsWith('studio.')) {
+    const action = key.split('.')[2]
+    const k: PermissionKey =
+      action === 'view'
+        ? 'admin.courses.view'
+        : action === 'unpublish'
+          ? 'admin.courses.unpublish'
+          : 'admin.courses.update'
+    return user.permissions.includes(k)
+  }
+  return user.permissions.includes(key)
+}
+
+type PageRule = [pattern: RegExp, need: PermissionKey[] | 'super' | 'open']
+/** Page → the view permissions that open it (any of them). First match wins; unknown pages are open. */
+const PAGES: PageRule[] = [
+  [/^\/admin\/(permissions|admins)(\/|$)/, 'super'],
+  [/^\/admin\/account$/, 'open'],
+  [/^\/admin$/, ['admin.dashboard.view']],
+  [/^\/admin\/users/, ['admin.users.view']],
+  [/^\/admin\/teachers\/new/, ['admin.teachers.create']],
+  [/^\/admin\/courses/, ['admin.courses.view']],
+  [/^\/admin\/deleted/, ['admin.deleted.view']],
+  [/^\/admin\/enrollments/, ['admin.enrollments.view']],
+  [/^\/admin\/orders/, ['admin.orders.view']],
+  [/^\/admin\/payments/, ['admin.payments.view']],
+  [/^\/admin\/refunds/, ['admin.refunds.view']],
+  [/^\/admin\/coupons/, ['admin.coupons.view']],
+  [/^\/admin\/revenue-shares/, ['admin.shares.view']],
+  [/^\/admin\/payouts/, ['admin.payouts.view']],
+  [/^\/admin\/ledger/, ['admin.ledger.view']],
+  [/^\/admin\/analytics$/, ['admin.analytics.view']],
+  [/^\/admin\/analytics\/acquisition/, ['admin.acquisition.view']],
+  [/^\/admin\/analytics\/courses/, ['admin.coursePerf.view']],
+  [/^\/admin\/analytics\/sales/, ['admin.sales.view']],
+  [/^\/admin\/analytics\/engagement/, ['admin.engagement.view']],
+  [/^\/admin\/site-pages\/home/, ['admin.carousel.view']],
+  [/^\/admin\/site-pages\/.+/, ['admin.sitePages.view']],
+  [/^\/admin\/site-pages$/, ['admin.sitePages.view', 'admin.carousel.view']],
+  [/^\/admin\/settings/, ['admin.settings.view']],
+  [/^\/admin\/audit/, ['admin.audit.view']],
+  [/^\/admin\/jobs/, ['admin.jobs.view']],
+  [/^\/admin\/monitoring/, ['admin.monitoring.view', 'admin.contact.view', 'admin.reviews.view']],
+  [/^\/studio\/courses\/new/, ['studio.courses.create']],
+  [/^\/studio\/courses\/[^/]+\/(content|lessons)/, ['studio.content.view']],
+  [/^\/studio\/courses\/[^/]+\/quizzes/, ['studio.quizzes.view']],
+  [/^\/studio\/courses\/[^/]+\/students/, ['studio.students.view']],
+  [/^\/studio\/courses\/[^/]+\/media/, ['studio.media.view']],
+  [/^\/studio\/courses\/[^/]+\/deleted/, ['studio.deleted.view']],
+  [/^\/studio\/courses\/[^/]+\/team/, ['studio.team.view']],
+  [/^\/studio\/courses\/[^/]+\/pricing/, ['studio.pricing.view']],
+  [/^\/studio\/courses\/[^/]+\/history/, ['studio.history.view']],
+  [/^\/studio\/courses/, ['studio.courses.view']],
+  [/^\/studio\/earnings/, ['studio.earnings.view']],
+]
+
+/** Whether the menu permissions open this page; menus use it to hide links, layouts to answer 404. */
+export function canOpen(user: AuthUser | null, pathname: string): boolean {
+  const rule = PAGES.find(([re]) => re.test(pathname))
+  if (!rule || rule[1] === 'open') return true
+  if (rule[1] === 'super') return !!user?.isSuperAdmin
+  return rule[1].some((k) => can(user, k))
 }

@@ -1,5 +1,6 @@
 'use client'
 
+import { Can } from '@/components/auth/can'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import { useParams } from 'next/navigation'
@@ -119,7 +120,12 @@ export default function AdminOrderPage() {
             o.status !== 'EXPIRED' &&
             o.status !== 'CANCELLED' &&
             Number(o.totalAmount) > Number(o.refundedAmount) && (
-              <RefundForm order={o} onDone={() => qc.invalidateQueries({ queryKey: ['admin'] })} />
+              <Can perm="admin.refunds.create">
+                <RefundForm
+                  order={o}
+                  onDone={() => qc.invalidateQueries({ queryKey: ['admin'] })}
+                />
+              </Can>
             )}
           <h2 className="text-lg">{t('shares')}</h2>
           <DataTable

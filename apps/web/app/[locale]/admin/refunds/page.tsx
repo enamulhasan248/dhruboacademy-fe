@@ -1,5 +1,6 @@
 'use client'
 
+import { Can } from '@/components/auth/can'
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
@@ -86,21 +87,25 @@ export default function RefundsPage() {
                     r.status === 'REQUESTED' && (
                       <span className="flex gap-1.5">
                         {r.method === 'MANUAL' && (
-                          <Button size="sm" variant="primary" onClick={() => setComplete(r)}>
-                            {t('complete')}
-                          </Button>
+                          <Can perm="admin.refunds.complete">
+                            <Button size="sm" variant="primary" onClick={() => setComplete(r)}>
+                              {t('complete')}
+                            </Button>
+                          </Can>
                         )}
-                        <Button
-                          size="sm"
-                          onClick={() =>
-                            cancelRefund(r.id, newIdempotencyKey()).then(
-                              () => (toast.success(t('cancelledToast')), refresh()),
-                              (e) => toast.error(errorMessage(e)),
-                            )
-                          }
-                        >
-                          {c('cancel')}
-                        </Button>
+                        <Can perm="admin.refunds.cancel">
+                          <Button
+                            size="sm"
+                            onClick={() =>
+                              cancelRefund(r.id, newIdempotencyKey()).then(
+                                () => (toast.success(t('cancelledToast')), refresh()),
+                                (e) => toast.error(errorMessage(e)),
+                              )
+                            }
+                          >
+                            {c('cancel')}
+                          </Button>
+                        </Can>
                       </span>
                     ),
                 },

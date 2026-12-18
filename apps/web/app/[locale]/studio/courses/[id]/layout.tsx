@@ -1,5 +1,6 @@
 'use client'
 
+import { Can } from '@/components/auth/can'
 import { useTranslations } from 'next-intl'
 import { ButtonLink } from '@/components/ui/button'
 import { PageSkeleton, StatusBadge } from '@/components/ui/display'
@@ -9,11 +10,14 @@ import { PageBody } from '@/components/kit/sections'
 import { Breadcrumb } from '@/components/kit/breadcrumb'
 import { PageTransition } from '@/components/kit/motion'
 import { useWorkspace } from '@/features/studio/use-workspace'
+import { canOpen } from '@/lib/auth/permissions'
+import { useSession } from '@/lib/auth/session'
 
 /** W2-05: course header + tabs. Course-admin tabs simply don't exist for a plain teacher (D-011). */
 export default function WorkspaceLayout({ children }: { children: React.ReactNode }) {
   const t = useTranslations('studio.ws')
   const { id, query, isAdmin } = useWorkspace()
+  const { user } = useSession()
   const base = `/studio/courses/${id}`
   return (
     <QueryView
@@ -42,9 +46,11 @@ export default function WorkspaceLayout({ children }: { children: React.ReactNod
                   {t('preview')}
                 </ButtonLink>
                 {isAdmin && c.status !== 'PUBLISHED' && (
-                  <ButtonLink size="sm" variant="primary" href={`${base}/settings`}>
-                    {t('publish')}
-                  </ButtonLink>
+                  <Can perm="studio.courses.publish">
+                    <ButtonLink size="sm" variant="primary" href={`${base}/settings`}>
+                      {t('publish')}
+                    </ButtonLink>
+                  </Can>
                 )}
               </div>
             </div>
@@ -71,7 +77,7 @@ export default function WorkspaceLayout({ children }: { children: React.ReactNod
                         { href: `${base}/settings`, label: t('settings') },
                       ]
                     : []),
-                ]}
+                ].filter((tab) => canOpen(user, tab.href))}
               />
             </div>
           </div>

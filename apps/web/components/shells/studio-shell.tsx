@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl'
 import { useParams } from 'next/navigation'
 import { useEffect, type ReactNode } from 'react'
 import { myStudioCourses } from '@/lib/api/endpoints/studio'
+import { canOpen } from '@/lib/auth/permissions'
 import { useSession } from '@/lib/auth/session'
 import { Link, usePathname, useRouter } from '@/i18n/navigation'
 import { Avatar, Tag } from '@/components/ui/display'
@@ -51,7 +52,7 @@ export function StudioShell({ children }: { children: ReactNode }) {
           <LogoMark size={26} />
           <span className="hidden font-bold tracking-tight lg:inline">{t('studio')}</span>
         </Link>
-        {NAV.map(([href, key, icon]) => (
+        {NAV.filter(([href]) => canOpen(user, href)).map(([href, key, icon]) => (
           <Link
             key={href}
             href={href}

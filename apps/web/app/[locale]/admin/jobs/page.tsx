@@ -1,5 +1,6 @@
 'use client'
 
+import { Can } from '@/components/auth/can'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import { toast } from 'sonner'
@@ -78,20 +79,22 @@ export default function JobsPage() {
                   key: 'x',
                   header: '',
                   cell: (x) => (
-                    <Button
-                      size="sm"
-                      onClick={() =>
-                        retryJob(x.queue, x.id).then(
-                          () => (
-                            toast.success(t('retried')),
-                            qc.invalidateQueries({ queryKey: ['admin', 'jobs'] })
-                          ),
-                          (e) => toast.error(errorMessage(e)),
-                        )
-                      }
-                    >
-                      {t('retry')}
-                    </Button>
+                    <Can perm="admin.jobs.retry">
+                      <Button
+                        size="sm"
+                        onClick={() =>
+                          retryJob(x.queue, x.id).then(
+                            () => (
+                              toast.success(t('retried')),
+                              qc.invalidateQueries({ queryKey: ['admin', 'jobs'] })
+                            ),
+                            (e) => toast.error(errorMessage(e)),
+                          )
+                        }
+                      >
+                        {t('retry')}
+                      </Button>
+                    </Can>
                   ),
                 },
               ]}

@@ -1,5 +1,6 @@
 'use client'
 
+import { Can } from '@/components/auth/can'
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import { useParams } from 'next/navigation'
@@ -52,31 +53,44 @@ export default function UserPage() {
                 <StatusBadge status={u.status} />
               </div>
             </div>
-            <div className="flex flex-wrap gap-2">
-              {u.status === 'ACTIVE' && u.id !== me?.id && (
-                <Button size="sm" onClick={() => setAction('suspend')}>
-                  {t('suspend')}
-                </Button>
-              )}
-              {u.status !== 'ACTIVE' && (
-                <Button size="sm" onClick={() => setAction('reactivate')}>
-                  {t('reactivate')}
-                </Button>
-              )}
-              {u.status !== 'DEACTIVATED' && u.id !== me?.id && (
-                <Button size="sm" variant="danger" onClick={() => setAction('deactivate')}>
-                  {t('deactivate')}
-                </Button>
-              )}
-              <Button size="sm" onClick={() => setResetMode('email')}>
-                {t('resetEmail')}
-              </Button>
-              {u.role !== 'STUDENT' && (
-                <Button size="sm" onClick={() => setResetMode('temp')}>
-                  {t('resetTemp')}
-                </Button>
-              )}
-            </div>
+            {/* Hierarchy: only the Super Admin acts on Admins; nobody acts on a Super Admin (as the API). */}
+            {(u.role !== 'PLATFORM_ADMIN' || (me?.isSuperAdmin && !u.isSuperAdmin)) && (
+              <div className="flex flex-wrap gap-2">
+                {u.status === 'ACTIVE' && u.id !== me?.id && (
+                  <Can perm="admin.users.suspend">
+                    <Button size="sm" onClick={() => setAction('suspend')}>
+                      {t('suspend')}
+                    </Button>
+                  </Can>
+                )}
+                {u.status !== 'ACTIVE' && (
+                  <Can perm="admin.users.reactivate">
+                    <Button size="sm" onClick={() => setAction('reactivate')}>
+                      {t('reactivate')}
+                    </Button>
+                  </Can>
+                )}
+                {u.status !== 'DEACTIVATED' && u.id !== me?.id && (
+                  <Can perm="admin.users.deactivate">
+                    <Button size="sm" variant="danger" onClick={() => setAction('deactivate')}>
+                      {t('deactivate')}
+                    </Button>
+                  </Can>
+                )}
+                <Can perm="admin.users.resetPassword">
+                  <Button size="sm" onClick={() => setResetMode('email')}>
+                    {t('resetEmail')}
+                  </Button>
+                </Can>
+                {u.role !== 'STUDENT' && (
+                  <Can perm="admin.users.resetPassword">
+                    <Button size="sm" onClick={() => setResetMode('temp')}>
+                      {t('resetTemp')}
+                    </Button>
+                  </Can>
+                )}
+              </div>
+            )}
           </div>
           {u.statusReason && (
             <Banner tone="warning">{t('statusReason', { reason: u.statusReason })}</Banner>

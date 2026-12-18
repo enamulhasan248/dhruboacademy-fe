@@ -1,5 +1,6 @@
 'use client'
 
+import { Can } from '@/components/auth/can'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
@@ -55,9 +56,11 @@ function Team() {
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg sm:text-[20px]">{t('title')}</h2>
-        <Button size="sm" variant="primary" icon="plus" onClick={() => setAdding(true)}>
-          {t('add')}
-        </Button>
+        <Can perm="studio.team.add">
+          <Button size="sm" variant="primary" icon="plus" onClick={() => setAdding(true)}>
+            {t('add')}
+          </Button>
+        </Can>
       </div>
       <QueryView query={team}>
         {(rows) => (
@@ -87,9 +90,11 @@ function Team() {
                 header: '',
                 cell: (r) =>
                   !r.isCourseAdmin && (
-                    <Button size="sm" variant="ghost" onClick={() => setRemove(r)}>
-                      {t('remove')}
-                    </Button>
+                    <Can perm="studio.team.remove">
+                      <Button size="sm" variant="ghost" onClick={() => setRemove(r)}>
+                        {t('remove')}
+                      </Button>
+                    </Can>
                   ),
               },
             ]}

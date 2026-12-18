@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import { useState, type ReactNode } from 'react'
 import { overview } from '@/lib/api/endpoints/admin'
+import { can, canOpen } from '@/lib/auth/permissions'
 import { useSession } from '@/lib/auth/session'
 import { Link, usePathname, useRouter } from '@/i18n/navigation'
 import { Avatar } from '@/components/ui/display'
@@ -70,6 +71,15 @@ const GROUPS: [string, Item[]][] = [
       ['/admin/account', 'account', 'user'],
     ],
   ],
+  // W3-32…35: Super Admin only (canOpen hides it from everyone else).
+  [
+    'access',
+    [
+      ['/admin/permissions', 'permissions', 'shield'],
+      ['/admin/permissions/templates', 'templates', 'layers'],
+      ['/admin/admins', 'admins', 'users'],
+    ],
+  ],
 ]
 const ALL = GROUPS.flatMap(([, items]) => items.map(([href]) => href))
 
@@ -84,7 +94,12 @@ export function AdminShell({ children }: { children: ReactNode }) {
     queryKey: ['admin', 'overview', 'alerts'],
     queryFn: () => overview({}),
     staleTime: 60_000,
+    enabled: can(user, 'admin.dashboard.view') || can(user, 'admin.analytics.view'),
   })
+  // Menu permissions: menus the person can't open are not drawn (W3-32; the page itself answers 404).
+  const groups = GROUPS.map(
+    ([g, items]) => [g, items.filter(([href]) => canOpen(user, href))] as const,
+  ).filter(([, items]) => items.length)
   const count = alerts.data
     ? alerts.data.needsAttention.paymentsToReview + alerts.data.needsAttention.stuckPayments
     : 0
@@ -93,7 +108,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
   )[0]
   const nav = (
     <div className="flex flex-col gap-0.5 pb-2">
-      {GROUPS.map(([group, items]) => (
+      {groups.map(([group, items]) => (
         <div key={group}>
           <div className="px-3.5 pt-3.5 pb-1 text-[11px] font-semibold tracking-[.08em] text-muted uppercase">
             {t(`group.${group as 'overview'}`)}
@@ -167,6 +182,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
           <div className="flex-1" />
           <Link
             href="/admin/payments"
+            hidden={!can(user, 'admin.payments.view')}
             className="relative p-1 text-body"
             aria-label={t('alerts', { n: count })}
           >

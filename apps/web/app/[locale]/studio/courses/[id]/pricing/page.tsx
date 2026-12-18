@@ -1,5 +1,7 @@
 'use client'
 
+import { useCan } from '@/lib/auth/use-can'
+import { Can } from '@/components/auth/can'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
@@ -32,6 +34,7 @@ export default function PricingPage() {
 
 function Pricing() {
   const t = useTranslations('studio.pricing')
+  const { can } = useCan()
   const errorMessage = useErrorMessage()
   const { id, course } = useWorkspace()
   const qc = useQueryClient()
@@ -74,12 +77,15 @@ function Pricing() {
             label={t('priceLabel')}
             value={price}
             onChange={(e) => setPrice(e.target.value)}
+            disabled={!can('studio.pricing.setPrice')}
             required
             error={local ? t('min') : null}
           />
-          <Button type="submit" variant="primary" pending={savePrice.isPending}>
-            {t('savePrice')}
-          </Button>
+          <Can perm="studio.pricing.setPrice">
+            <Button type="submit" variant="primary" pending={savePrice.isPending}>
+              {t('savePrice')}
+            </Button>
+          </Can>
         </form>
         <p className="text-[12px] text-muted">{t('hint')}</p>
         {savePrice.isError && <Banner tone="error">{errorMessage(savePrice.error)}</Banner>}
@@ -89,12 +95,18 @@ function Pricing() {
         {(rows) => (
           <CouponTable
             coupons={rows}
-            onToggle={(c) => toggle.mutate(c)}
-            onRaise={(c) => (setRaise(c), setLimit(String((c.maxRedemptions ?? 0) + 10)))}
+            onToggle={can('studio.pricing.update') ? (c) => toggle.mutate(c) : undefined}
+            onRaise={
+              can('studio.pricing.update')
+                ? (c) => (setRaise(c), setLimit(String((c.maxRedemptions ?? 0) + 10)))
+                : undefined
+            }
           />
         )}
       </QueryView>
-      <CouponForm onCreate={async (c) => (await createCoupon(id, c), refresh())} />
+      <Can perm="studio.pricing.create">
+        <CouponForm onCreate={async (c) => (await createCoupon(id, c), refresh())} />
+      </Can>
       <ConfirmDialog
         open={!!raise}
         onClose={() => setRaise(null)}

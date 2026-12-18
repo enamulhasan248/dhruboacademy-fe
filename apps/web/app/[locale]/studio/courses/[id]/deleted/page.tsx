@@ -1,5 +1,6 @@
 'use client'
 
+import { Can } from '@/components/auth/can'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
@@ -59,9 +60,11 @@ export default function DeletedPage() {
                 header: '',
                 cell: (r) =>
                   r.restoreRequest?.status === 'REQUESTED' ? null : (
-                    <Button size="sm" onClick={() => setAsk(r)}>
-                      {t('request')}
-                    </Button>
+                    <Can perm="studio.deleted.request">
+                      <Button size="sm" onClick={() => setAsk(r)}>
+                        {t('request')}
+                      </Button>
+                    </Can>
                   ),
               },
             ]}

@@ -1,5 +1,7 @@
 'use client'
 
+import { Can } from '@/components/auth/can'
+import { useCan } from '@/lib/auth/use-can'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
@@ -26,6 +28,10 @@ export default function DetailsPage() {
 
 function Details({ course }: { course: StudioCourse }) {
   const t = useTranslations('studio.details')
+  // Without the edit permission the details are shown read-only.
+  const { can } = useCan()
+  const canEdit = can('studio.courses.update')
+  const c = useTranslations('common')
   const errorMessage = useErrorMessage()
   const qc = useQueryClient()
   const [title, setTitle] = useState(course.title)
@@ -63,73 +69,85 @@ function Details({ course }: { course: StudioCourse }) {
         save.mutate({})
       }}
     >
-      <TextField
-        label={t('title')}
-        value={title}
-        onChange={(e) => setTitle(e.target.value)}
-        required
-        maxLength={255}
-      />
-      <TextField
-        label={t('subtitle')}
-        value={subtitle}
-        onChange={(e) => setSubtitle(e.target.value)}
-        maxLength={500}
-      />
-      <RichEditor label={t('overview')} value={overview} onChange={setOverview} />
-      <HashtagInput value={hashtags} onChange={setHashtags} />
-      <div className="flex flex-col gap-2">
-        <span className="text-[12px] font-bold">{t('thumbnail')}</span>
-        <div className="flex flex-wrap items-start gap-4">
-          <div className="w-56 rule">
-            <Thumb course={{ ...course, thumbnailUrl: publicImage(course.thumbnailMediaId) }} />
-          </div>
-          <div className="min-w-64 flex-1">
-            <ThumbnailUpload
-              courseId={course.id}
-              onDone={(a) => save.mutate({ thumbnailMediaId: a.id })}
-            />
+      {!canEdit && <Banner tone="info">{c('readOnly')}</Banner>}
+      <fieldset disabled={!canEdit} className="flex min-w-0 flex-col gap-4">
+        <TextField
+          label={t('title')}
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          required
+          maxLength={255}
+        />
+        <TextField
+          label={t('subtitle')}
+          value={subtitle}
+          onChange={(e) => setSubtitle(e.target.value)}
+          maxLength={500}
+        />
+        <RichEditor
+          label={t('overview')}
+          value={overview}
+          onChange={setOverview}
+          readOnly={!canEdit}
+        />
+        <HashtagInput value={hashtags} onChange={setHashtags} />
+        <div className="flex flex-col gap-2">
+          <span className="text-[12px] font-bold">{t('thumbnail')}</span>
+          <div className="flex flex-wrap items-start gap-4">
+            <div className="w-56 rule">
+              <Thumb course={{ ...course, thumbnailUrl: publicImage(course.thumbnailMediaId) }} />
+            </div>
+            <div className="min-w-64 flex-1">
+              <Can perm="studio.media.upload">
+                <ThumbnailUpload
+                  courseId={course.id}
+                  onDone={(a) => save.mutate({ thumbnailMediaId: a.id })}
+                />
+              </Can>
+            </div>
           </div>
         </div>
-      </div>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <TextField
-          label={t('slug')}
-          value={slug}
-          onChange={(e) => setSlug(e.target.value.toLowerCase())}
-          pattern="[a-z0-9]+(-[a-z0-9]+)*"
-          maxLength={160}
-          hint={t('slugHint')}
-          error={
-            isApiError(save.error) && save.error.code === 'SLUG_TAKEN'
-              ? errorMessage(save.error)
-              : f.slug && t('slugInvalid')
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <TextField
+            label={t('slug')}
+            value={slug}
+            onChange={(e) => setSlug(e.target.value.toLowerCase())}
+            pattern="[a-z0-9]+(-[a-z0-9]+)*"
+            maxLength={160}
+            hint={t('slugHint')}
+            error={
+              isApiError(save.error) && save.error.code === 'SLUG_TAKEN'
+                ? errorMessage(save.error)
+                : f.slug && t('slugInvalid')
+            }
+          />
+        </div>
+        {save.isError &&
+          !stale &&
+          !f.slug &&
+          !(isApiError(save.error) && save.error.code === 'SLUG_TAKEN') && (
+            <Banner tone="error">{errorMessage(save.error)}</Banner>
+          )}
+        <div>
+          <Can perm="studio.courses.update">
+            <Button type="submit" variant="primary" pending={save.isPending}>
+              {t('save')}
+            </Button>
+          </Can>
+        </div>
+        <Dialog
+          open={stale}
+          onClose={() => save.reset()}
+          title={t('staleTitle')}
+          actions={
+            <Button variant="primary" onClick={() => location.reload()}>
+              {t('reload')}
+            </Button>
           }
-        />
-      </div>
-      {save.isError &&
-        !stale &&
-        !f.slug &&
-        !(isApiError(save.error) && save.error.code === 'SLUG_TAKEN') && (
-          <Banner tone="error">{errorMessage(save.error)}</Banner>
-        )}
-      <div>
-        <Button type="submit" variant="primary" pending={save.isPending}>
-          {t('save')}
-        </Button>
-      </div>
-      <Dialog
-        open={stale}
-        onClose={() => save.reset()}
-        title={t('staleTitle')}
-        actions={
-          <Button variant="primary" onClick={() => location.reload()}>
-            {t('reload')}
-          </Button>
-        }
-      >
-        <p className="text-sm">{t('staleBody')}</p>
-      </Dialog>
+        >
+          <p className="text-sm">{t('staleBody')}</p>
+        </Dialog>
+      </fieldset>
     </form>
   )
 }

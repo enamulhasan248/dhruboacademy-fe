@@ -19,15 +19,19 @@ export function RichEditor({
   value,
   onChange,
   minHeight = 140,
+  readOnly,
 }: {
   label: string
   value: RichText | null | undefined
   onChange: (doc: RichText) => void
   minHeight?: number
+  /** Shown but not editable (no toolbar), e.g. without the edit permission. */
+  readOnly?: boolean
 }) {
   const id = useId()
   const editor = useEditor({
     immediatelyRender: false,
+    editable: !readOnly,
     extensions: [
       StarterKit.configure({
         heading: { levels: [2, 3] },
@@ -56,7 +60,7 @@ export function RichEditor({
         {label}
       </span>
       <div className="rule bg-white focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ink">
-        {editor && <Toolbar editor={editor} />}
+        {editor && !readOnly && <Toolbar editor={editor} />}
         <EditorContent editor={editor} />
       </div>
     </div>
