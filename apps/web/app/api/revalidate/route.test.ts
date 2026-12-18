@@ -38,7 +38,10 @@ it('rejects unknown tags', async () => {
 })
 
 it('revalidates the editable site pages, nothing else under site:', async () => {
-  expect((await call({ tags: ['site:about', 'site:contact'] }, 's3cret')).status).toBe(200)
+  expect((await call({ tags: ['site:about', 'site:contact', 'site:home'] }, 's3cret')).status).toBe(
+    200,
+  )
+  expect(revalidateTag).toHaveBeenCalledWith('site:home', { expire: 0 })
   expect(revalidateTag).toHaveBeenCalledWith('site:contact', { expire: 0 })
   expect((await call({ tags: ['site:terms'] }, 's3cret')).status).toBe(422)
 })
