@@ -232,7 +232,7 @@ export function EmptyState({
       >
         <Icon name="book" size={26} />
       </div>
-      <h3 className="text-lg sm:text-[21px]">{title}</h3>
+      <h3 className="text-lg sm:text-[19px]">{title}</h3>
       {body && <p className="max-w-[420px] text-sm text-muted">{body}</p>}
       {action}
     </div>
@@ -253,7 +253,7 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
       >
         <Icon name="alert" size={26} />
       </div>
-      <h3 className="text-lg sm:text-[21px]">{t('errorTitle')}</h3>
+      <h3 className="text-lg sm:text-[19px]">{t('errorTitle')}</h3>
       <p className="max-w-[420px] text-sm text-muted">{message}</p>
       {onRetry && (
         <Button size="sm" onClick={onRetry}>
@@ -277,7 +277,7 @@ export function PageHeader({
   return (
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div className="flex flex-col gap-1">
-        <h1 className="text-2xl sm:text-[30px]">{title}</h1>
+        <h1 className="text-2xl sm:text-[28px]">{title}</h1>
         {sub && <p className="text-sm text-muted">{sub}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
@@ -304,7 +304,7 @@ export function Kpi({
   return (
     <div className="flex min-w-0 flex-col gap-1.5 glass p-[18px]">
       <Label>{label}</Label>
-      <div className="text-[26px] leading-tight font-bold tracking-tight sm:text-[32px]">
+      <div className="text-[24px] leading-tight font-bold tracking-tight sm:text-[30px]">
         {value}
       </div>
       {delta != null && (

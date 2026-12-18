@@ -25,7 +25,7 @@ const VARIANTS: Record<Variant, string> = {
 export function buttonClass({ variant = 'outline', size = 'md', full }: Look = {}) {
   return [
     'inline-flex items-center justify-center gap-2 border text-center font-semibold duration-150 disabled:hover:shadow-none',
-    size === 'sm' ? 'rounded-[9px] px-3.5 py-2 text-[13px]' : 'rounded-[10px] px-5 py-3 text-sm',
+    size === 'sm' ? 'rounded-[9px] px-3.5 py-2 text-[12px]' : 'rounded-[10px] px-5 py-3 text-sm',
     VARIANTS[variant],
     full ? 'w-full' : '',
   ].join(' ')

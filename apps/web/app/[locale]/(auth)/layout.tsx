@@ -1,7 +1,6 @@
 import { useTranslations } from 'next-intl'
 import { Suspense } from 'react'
 import { PageSkeleton } from '@/components/ui/display'
-import { LanguageSwitcher } from '@/components/kit/language-switcher'
 import { Logo } from '@/components/kit/course-bits'
 import { Equations, PageTransition } from '@/components/kit/motion'
 import { ThemeToggle } from '@/components/kit/theme-toggle'
@@ -44,9 +43,7 @@ export default function AuthLayout({ children }: LayoutProps<'/[locale]'>) {
             ))}
           </nav>
           <div className="flex-1" />
-          <div className="hidden sm:block">
-            <LanguageSwitcher />
-          </div>
+          <div className="hidden sm:block"></div>
           <ThemeToggle />
           <Suspense fallback={null}>
             <AuthSwitchLink />
@@ -54,7 +51,7 @@ export default function AuthLayout({ children }: LayoutProps<'/[locale]'>) {
         </div>
       </header>
       <div className="relative flex min-h-[560px] flex-1 items-center justify-center px-3.5 py-7 sm:px-6 sm:py-12">
-        <Equations items={EQUATIONS} className="text-[26px]" />
+        <Equations items={EQUATIONS} className="text-[24px]" />
         <main
           id="main"
           className="relative flex w-full max-w-[440px] animate-fade-in flex-col gap-4 glass bg-glass-hover! p-6 shadow-[0_20px_60px_rgb(15_23_42/0.14)]! sm:p-[34px]"

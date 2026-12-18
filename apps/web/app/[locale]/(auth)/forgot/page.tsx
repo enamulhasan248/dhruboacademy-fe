@@ -24,7 +24,7 @@ export default function ForgotPage() {
     )
   return (
     <>
-      <h1 className="text-[30px]">{t('forgotTitle')}</h1>
+      <h1 className="text-[28px]">{t('forgotTitle')}</h1>
       <p className="text-sm text-muted">{t('forgotBody')}</p>
       {m.isError && <Banner tone="error">{errorMessage(m.error)}</Banner>}
       <form

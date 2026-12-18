@@ -17,6 +17,9 @@ export const listCourses = (query: CourseQuery = {}) =>
 export const searchCourses = (q: string, query: Omit<CourseQuery, 'q'> = {}) =>
   request<Page<CourseSummary>>('/search', { query: { ...query, q } })
 
+/** Hashtags on published courses, most used first. */
+export const listHashtags = () => request<{ tag: string; courses: number }[]>('/hashtags')
+
 export const getCourse = (slug: string) => request<CourseDetail>(`/courses/${enc(slug)}`)
 
 export const getCourseOutline = (slug: string) =>

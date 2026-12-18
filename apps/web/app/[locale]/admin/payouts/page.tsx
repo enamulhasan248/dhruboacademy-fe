@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
+import { toast } from 'sonner'
 import { useRef, useState } from 'react'
 import { newIdempotencyKey } from '@/lib/api/client'
 import {
@@ -93,7 +94,7 @@ function TeacherMoney({ id }: { id: string }) {
         key.current,
       )
     },
-    onSuccess: () => ((key.current = null), refresh()),
+    onSuccess: () => ((key.current = null), toast.success(t('recorded')), refresh()),
     onError: () => (key.current = null),
   })
   const adjust = useMutation({
@@ -104,7 +105,7 @@ function TeacherMoney({ id }: { id: string }) {
         amount: Number(v.amount),
         note: v.note,
       }),
-    onSuccess: refresh,
+    onSuccess: () => (toast.success(t('adjusted')), refresh()),
   })
   return (
     <QueryView query={q}>

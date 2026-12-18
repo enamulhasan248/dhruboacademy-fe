@@ -29,12 +29,12 @@ export function ErrorPage({
       >
         <div className="mx-auto flex w-full max-w-[700px] flex-col items-start gap-4">
           <div
-            className="animate-fade-in bg-[linear-gradient(135deg,#7dd3fc,#1e1b4b)] bg-clip-text text-[90px] leading-none font-bold tracking-[-.04em] text-transparent sm:text-[160px]"
+            className="animate-fade-in bg-[linear-gradient(135deg,#7dd3fc,#1e1b4b)] bg-clip-text text-[88px] leading-none font-bold tracking-[-.04em] text-transparent sm:text-[158px]"
             aria-hidden
           >
             {code}
           </div>
-          <h1 className="text-2xl sm:text-[30px]">{title}</h1>
+          <h1 className="text-2xl sm:text-[28px]">{title}</h1>
           <p className="max-w-xl text-body">{body}</p>
           <div className="flex flex-wrap gap-2.5">
             {action}

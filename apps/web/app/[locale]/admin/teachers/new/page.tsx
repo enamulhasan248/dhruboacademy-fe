@@ -2,20 +2,19 @@
 
 import { useMutation } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
+import { toast } from 'sonner'
 import { useState } from 'react'
 import { createTeacher } from '@/lib/api/endpoints/admin'
 import { isApiError } from '@/lib/api/errors'
 import { useErrorMessage } from '@/lib/api/use-error-message'
-import type { Locale } from '@/lib/api/types'
 import { Button, ButtonLink } from '@/components/ui/button'
 import { Banner, Card, PageHeader } from '@/components/ui/display'
-import { Segmented, Switch, TextArea, TextField, formValues } from '@/components/ui/form'
+import { Switch, TextArea, TextField, formValues } from '@/components/ui/form'
 
 /** W3-04: create a teacher; the temporary password is shown once (72 h, changed at first login). */
 export default function CreateTeacherPage() {
   const t = useTranslations('admin.newTeacher')
   const errorMessage = useErrorMessage()
-  const [language, setLanguage] = useState<Locale>('bn')
   const [welcome, setWelcome] = useState(true)
   const [copied, setCopied] = useState(false)
   const m = useMutation({
@@ -23,11 +22,11 @@ export default function CreateTeacherPage() {
       createTeacher({
         email: v.email,
         fullName: v.fullName,
-        preferredLocale: language,
         headline: v.headline || undefined,
         bio: v.bio || undefined,
         sendWelcome: welcome,
       }),
+    onSuccess: (r) => toast.success(t('createdToast', { name: r.user.fullName })),
   })
   if (m.data)
     return (
@@ -81,18 +80,6 @@ export default function CreateTeacherPage() {
           maxLength={254}
           error={taken ? errorMessage(m.error) : null}
         />
-        <div className="flex flex-col gap-1.5">
-          <span className="text-[13px] font-bold">{t('language')}</span>
-          <Segmented
-            label={t('language')}
-            value={language}
-            onChange={setLanguage}
-            options={[
-              ['en', 'English'],
-              ['bn', 'বাংলা'],
-            ]}
-          />
-        </div>
         <TextField name="headline" label={t('headline')} maxLength={160} />
         <TextArea name="bio" label={t('bio')} maxLength={5000} rows={4} />
         <Switch

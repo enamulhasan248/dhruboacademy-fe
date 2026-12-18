@@ -115,23 +115,28 @@ function Editor({
     setForm((x) => ({ ...x, ...patch }))
     setState('dirty')
   }
-  const save = useCallback(async () => {
-    if (form.contentKind !== 'TEXT' && !form.mediaAssetId) return // the API needs the main file first
-    setState('saving')
-    try {
-      const r = await saveDraft(node.id, { ...form, lockVersion: lockVersion.current })
-      lockVersion.current = r.lockVersion
-      setState('saved')
-      qc.invalidateQueries({ queryKey: ['studio', 'nodes', id] })
-    } catch (e) {
-      if (isApiError(e) && e.code === 'STALE_WRITE') setStale(true)
-      else toast.error(errorMessage(e))
-      setState('error')
-    }
-  }, [form, node.id, qc, id, errorMessage])
+  // Autosave stays quiet (the Saved label shows it); the Save draft button confirms with a toast.
+  const save = useCallback(
+    async (manual?: boolean) => {
+      if (form.contentKind !== 'TEXT' && !form.mediaAssetId) return // the API needs the main file first
+      setState('saving')
+      try {
+        const r = await saveDraft(node.id, { ...form, lockVersion: lockVersion.current })
+        lockVersion.current = r.lockVersion
+        setState('saved')
+        if (manual) toast.success(t('draftSavedToast'))
+        qc.invalidateQueries({ queryKey: ['studio', 'nodes', id] })
+      } catch (e) {
+        if (isApiError(e) && e.code === 'STALE_WRITE') setStale(true)
+        else toast.error(errorMessage(e))
+        setState('error')
+      }
+    },
+    [form, node.id, qc, id, errorMessage, t],
+  )
   useEffect(() => {
     if (state !== 'dirty') return
-    const timer = setTimeout(save, AUTOSAVE_MS)
+    const timer = setTimeout(() => save(), AUTOSAVE_MS)
     return () => clearTimeout(timer)
   }, [state, save])
   useEffect(() => {
@@ -154,7 +159,10 @@ function Editor({
   const freePreview = useMutation({
     mutationFn: (v: boolean) =>
       updateNode(node.id, { lockVersion: node.lockVersion, isFreePreview: v }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['studio', 'nodes', id] }),
+    onSuccess: (_, on) => (
+      toast.success(t(on ? 'freePreviewOn' : 'freePreviewOff')),
+      qc.invalidateQueries({ queryKey: ['studio', 'nodes', id] })
+    ),
     onError: (e) => toast.error(errorMessage(e)),
   })
   const mainKind = form.contentKind === 'TEXT' ? null : (form.contentKind as MediaKind)
@@ -178,7 +186,7 @@ function Editor({
             : t('neverPublished')}
         </b>
         <SaveState state={state} />
-        <Button size="sm" onClick={save} disabled={state === 'saving'}>
+        <Button size="sm" onClick={() => save(true)} disabled={state === 'saving'}>
           {t('save')}
         </Button>
         {course && (
@@ -199,7 +207,7 @@ function Editor({
         <Banner
           tone="error"
           actions={
-            <Button size="sm" variant="dark" onClick={save}>
+            <Button size="sm" variant="dark" onClick={() => save(true)}>
               {t('retry')}
             </Button>
           }
@@ -240,7 +248,7 @@ function Editor({
                 <b>{main.originalFilename}</b>
               </div>
             ) : (
-              <p className="text-[13px] text-muted">{t('needsFile')}</p>
+              <p className="text-[12px] text-muted">{t('needsFile')}</p>
             )}
             <MediaUpload
               compact
@@ -325,6 +333,7 @@ function Editor({
         body={t('publishBody')}
         confirmLabel={t('publish')}
         onConfirm={() => publish.mutateAsync()}
+        done={false}
       />
       <Dialog
         open={stale}

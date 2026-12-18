@@ -9,6 +9,7 @@ import {
 import { isApiError } from './errors'
 import { listReviews } from './endpoints/community'
 import { getSitePage, type SiteContent, type SitePageId } from './endpoints/site'
+import { getCarousel, shownSlides } from '@/features/site/carousel'
 
 // Server-side reads for public pages (Arch §5 ISR): cached, tagged `catalog` / `course:<id>`; the API calls
 // POST /api/revalidate on publish, price change or outline edits. Anonymous only (no token on the server).
@@ -92,6 +93,25 @@ export async function sitePage<P extends SitePageId>(page: P): Promise<SiteConte
   cacheTag(`site:${page}`)
   try {
     return (await getSitePage(page)).content
+  } catch (e) {
+    if (isApiError(e) && e.status === 404) return null
+    return buildFallback(e, null)
+  }
+}
+
+/**
+ * Home carousel slides as visitors see them; null until first publish (the home page then shows its
+ * built-in hero). Tagged `site:home` (publish) and `catalog` (a course was unpublished or changed).
+ */
+export async function homeCarousel() {
+  'use cache'
+  cacheLife(LIFE)
+  cacheTag('site:home')
+  cacheTag('catalog')
+  try {
+    const live = await getCarousel()
+    const slides = shownSlides(live.content, live.courses)
+    return slides.length ? { slides, interval: live.content.interval } : null
   } catch (e) {
     if (isApiError(e) && e.status === 404) return null
     return buildFallback(e, null)

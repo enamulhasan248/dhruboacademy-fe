@@ -44,13 +44,13 @@ export function ContactBody({
               {L(c.kicker)}
             </Kicker>
             <h1
-              className="animate-fade-in text-[38px] sm:text-[54px]"
+              className="animate-fade-in text-[36px] sm:text-[52px]"
               style={{ animationDelay: '60ms' }}
             >
               {L(c.title)}
             </h1>
             <p
-              className="max-w-[470px] animate-fade-in text-[15px] text-body sm:text-[17px]"
+              className="max-w-[470px] animate-fade-in text-[14px] text-body sm:text-[16px]"
               style={{ animationDelay: '120ms' }}
             >
               {L(c.intro)}
@@ -63,7 +63,7 @@ export function ContactBody({
                     <Icon name={icon} size={20} />
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col gap-[3px]">
-                    <span className="text-[13px] text-body dark:text-[15px] dark:font-semibold dark:text-ink">
+                    <span className="text-[12px] text-body dark:text-[14px] dark:font-semibold dark:text-ink">
                       {label}
                     </span>
                     <span className="text-lg font-semibold break-words text-ink dark:text-sm dark:font-normal dark:text-body">

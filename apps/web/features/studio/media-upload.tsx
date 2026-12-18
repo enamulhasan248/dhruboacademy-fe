@@ -1,6 +1,7 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
+import { toast } from 'sonner'
 import { useRef, useState } from 'react'
 import { putToStorage } from '@/lib/api/endpoints/community'
 import { completeUpload, createUpload, type MediaAsset } from '@/lib/api/endpoints/studio'
@@ -46,29 +47,21 @@ export function checkFile(kind: MediaKind, file: File): 'FILE_TYPE' | 'FILE_TOO_
   return null
 }
 
-type Phase =
+export type Phase =
   | { s: 'idle' }
   | { s: 'up'; p: number }
   | { s: 'done'; asset: MediaAsset }
   | { s: 'fail'; msg: string }
 
-/** W2-09: limits first, drop or choose, progress, then Processing (video) / Ready / Failed. */
-export function MediaUpload({
-  courseId,
-  kind,
-  onDone,
-  compact,
-}: {
-  courseId: string
-  kind: MediaKind
-  onDone: (asset: MediaAsset) => void
-  compact?: boolean
-}) {
+/** Checks limits, uploads to storage with progress, completes; shared by MediaUpload and ThumbnailUpload. */
+export function useMediaUpload(
+  courseId: string,
+  kind: MediaKind,
+  onDone: (asset: MediaAsset) => void,
+) {
   const t = useTranslations('upload')
   const errorMessage = useErrorMessage()
-  const input = useRef<HTMLInputElement>(null)
   const [phase, setPhase] = useState<Phase>({ s: 'idle' })
-  const [over, setOver] = useState(false)
 
   async function start(file: File) {
     const bad = checkFile(kind, file)
@@ -85,6 +78,7 @@ export function MediaUpload({
       await putToStorage(upload, file, (p) => setPhase({ s: 'up', p }))
       const asset = await completeUpload(assetId)
       setPhase({ s: 'done', asset })
+      toast.success(t('uploadedToast', { name: file.name }))
       onDone(asset)
     } catch (e) {
       const f = fieldErrors(e)
@@ -101,6 +95,25 @@ export function MediaUpload({
       })
     }
   }
+  return { phase, setPhase, start }
+}
+
+/** W2-09: limits first, drop or choose, progress, then Processing (video) / Ready / Failed. */
+export function MediaUpload({
+  courseId,
+  kind,
+  onDone,
+  compact,
+}: {
+  courseId: string
+  kind: MediaKind
+  onDone: (asset: MediaAsset) => void
+  compact?: boolean
+}) {
+  const t = useTranslations('upload')
+  const input = useRef<HTMLInputElement>(null)
+  const { phase, start } = useMediaUpload(courseId, kind, onDone)
+  const [over, setOver] = useState(false)
 
   return (
     <div className="flex flex-col gap-2.5">
@@ -138,7 +151,7 @@ export function MediaUpload({
         >
           {phase.s === 'done' ? t('replace') : t('choose')}
         </Button>
-        <span className="text-[13px] text-muted">
+        <span className="text-[12px] text-muted">
           {t('dropHint')} · {LIMITS[kind].label}
         </span>
       </div>

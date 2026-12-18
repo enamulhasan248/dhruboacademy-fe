@@ -13,7 +13,7 @@ export function TeacherCard({ teacher: x }: { teacher: TeacherSummary }) {
       <Avatar name={x.fullName} url={x.avatarUrl} size={72} />
       <Link
         href={`/teachers/${x.id}`}
-        className="mt-2 text-[15px] font-semibold text-ink after:absolute after:inset-0 after:rounded-[18px]"
+        className="mt-2 text-[14px] font-semibold text-ink after:absolute after:inset-0 after:rounded-[18px]"
       >
         {x.fullName}
       </Link>
@@ -32,12 +32,12 @@ export function MentorCard({ teacher: x }: { teacher: TeacherProfile }) {
       <div className="flex items-start gap-4">
         <div className="flex min-w-0 flex-1 flex-col gap-2.5">
           {subject && (
-            <span className="inline-flex items-center gap-1.5 self-start rounded-full border border-glass-edge bg-[#e0f2fe] px-3 py-1 text-[13px] font-semibold text-[#0c4a6e] dark:border-[rgb(52_211_153/0.3)] dark:bg-[rgb(16_185_129/0.1)] dark:text-[#34d399]">
+            <span className="inline-flex items-center gap-1.5 self-start rounded-full border border-glass-edge bg-[#e0f2fe] px-3 py-1 text-[12px] font-semibold text-[#0c4a6e] dark:border-[rgb(52_211_153/0.3)] dark:bg-[rgb(16_185_129/0.1)] dark:text-[#34d399]">
               <Icon name={subject.icon} size={13} />
               {s(subject.id)}
             </span>
           )}
-          <h3 className="text-[21px] sm:text-[26px]">
+          <h3 className="text-[19px] sm:text-[24px]">
             <Link
               href={`/teachers/${x.id}`}
               className="after:absolute after:inset-0 after:rounded-[18px]"
@@ -45,7 +45,7 @@ export function MentorCard({ teacher: x }: { teacher: TeacherProfile }) {
               {x.fullName}
             </Link>
           </h3>
-          <p className="flex flex-wrap items-center gap-1.5 text-[13.5px] text-body">
+          <p className="flex flex-wrap items-center gap-1.5 text-[12.5px] text-body">
             {x.headline && <span>{x.headline}</span>}
             {x.headline && <span aria-hidden>·</span>}
             <Icon name="book" size={14} />
@@ -55,7 +55,7 @@ export function MentorCard({ teacher: x }: { teacher: TeacherProfile }) {
         <Avatar name={x.fullName} url={x.avatarUrl} size={100} />
       </div>
       <div className="mt-auto flex items-end gap-4">
-        <p className="line-clamp-3 flex-1 text-[14.5px] text-ink/85 dark:text-body">
+        <p className="line-clamp-3 flex-1 text-[13.5px] text-ink/85 dark:text-body">
           {x.bio ?? ''}
         </p>
         <span

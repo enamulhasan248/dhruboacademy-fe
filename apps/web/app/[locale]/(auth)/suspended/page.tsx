@@ -16,7 +16,7 @@ export default function SuspendedPage() {
       <div className="flex size-16 items-center justify-center rule bg-orange">
         <Icon name="ban" size={30} />
       </div>
-      <h1 className="text-[30px]">{t('suspendedTitle')}</h1>
+      <h1 className="text-[28px]">{t('suspendedTitle')}</h1>
       <p>
         {t('suspendedBody')}{' '}
         <a href="mailto:support@dhruboacademy.com" className="font-bold text-link underline">

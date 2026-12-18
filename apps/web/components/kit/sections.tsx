@@ -54,7 +54,7 @@ export function Steps({ steps }: { steps: [string, string][] }) {
         >
           <div className="flex items-start justify-between">
             <div
-              className="text-[30px] leading-none font-bold tracking-tight text-muted"
+              className="text-[28px] leading-none font-bold tracking-tight text-muted"
               aria-hidden
             >
               0{i + 1}
@@ -63,8 +63,8 @@ export function Steps({ steps }: { steps: [string, string][] }) {
               <Icon name={STEP_ICONS[i % 3]} size={17} />
             </span>
           </div>
-          <h3 className="text-[19px]">{title}</h3>
-          <p className="text-[13px] text-muted">{body}</p>
+          <h3 className="text-[17px]">{title}</h3>
+          <p className="text-[12px] text-muted">{body}</p>
         </li>
       ))}
     </ol>
@@ -84,7 +84,7 @@ export function Faq({ items }: { items: [string, ReactNode][] }) {
               className="transition-transform duration-300 ease-out-soft group-open:rotate-180"
             />
           </summary>
-          <div className="pb-4 text-[15px] text-body">{a}</div>
+          <div className="pb-4 text-[14px] text-body">{a}</div>
         </details>
       ))}
     </div>
@@ -95,7 +95,7 @@ export function Faq({ items }: { items: [string, ReactNode][] }) {
 export function CtaBar({ title, action }: { title: ReactNode; action: ReactNode }) {
   return (
     <div className="flex animate-fade-in flex-wrap items-center justify-between gap-4 glass bg-[linear-gradient(100deg,rgb(255_255_255/.72),rgb(186_230_253/.5))]! dark:bg-[linear-gradient(100deg,rgb(14_22_20/.8),rgb(16_185_129/.14))]! p-[18px] sm:pl-[26px]">
-      <div className="text-lg font-semibold tracking-[-.01em] sm:text-[22px]">{title}</div>
+      <div className="text-lg font-semibold tracking-[-.01em] sm:text-[20px]">{title}</div>
       {action}
     </div>
   )
@@ -144,8 +144,8 @@ export function SectionHead({
           {kicker}
         </Kicker>
       )}
-      <h2 className="text-[26px] sm:text-[34px]">{title}</h2>
-      {sub && <p className="text-[15px] text-body">{sub}</p>}
+      <h2 className="text-[24px] sm:text-[32px]">{title}</h2>
+      {sub && <p className="text-[14px] text-body">{sub}</p>}
     </div>
   )
 }
@@ -155,7 +155,7 @@ export function Watermark({ children, className }: { children: ReactNode; classN
   return (
     <div
       aria-hidden
-      className={`pointer-events-none absolute inset-x-0 z-0 animate-fade-in overflow-hidden font-[family-name:var(--font-heading)] text-[84px] leading-[.9] font-extrabold tracking-[-.02em] whitespace-nowrap text-ink/[.045] select-none sm:text-[210px] dark:text-transparent dark:[-webkit-text-stroke:2px_rgb(52_211_153/0.26)] ${className ?? ''}`}
+      className={`pointer-events-none absolute inset-x-0 z-0 animate-fade-in overflow-hidden font-[family-name:var(--font-heading)] text-[82px] leading-[.9] font-extrabold tracking-[-.02em] whitespace-nowrap text-ink/[.045] select-none sm:text-[208px] dark:text-transparent dark:[-webkit-text-stroke:2px_rgb(52_211_153/0.26)] ${className ?? ''}`}
     >
       {children}
     </div>

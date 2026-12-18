@@ -29,6 +29,7 @@ export interface StudioCourse {
   currency: 'BDT'
   status: CourseStatus
   thumbnailMediaId: Id | null
+  hashtags: string[]
   courseAdminId: Id
   publishedAt: IsoDate | null
   deletedAt: IsoDate | null
@@ -43,10 +44,10 @@ export const myStudioCourses = () => request<StudioCourse[]>('/studio/courses')
 export const studioCourse = (id: Id) => request<StudioCourse>(`/studio/courses/${id}`)
 export const createCourse = (body: {
   title: string
-  language: Locale
   slug?: string
   subtitle?: string
   overview?: RichText
+  hashtags?: string[]
 }) => request<StudioCourse>('/courses', { method: 'POST', body })
 export const updateCourse = (
   id: Id,
@@ -57,7 +58,7 @@ export const updateCourse = (
     overview?: RichText
     thumbnailMediaId?: Id
     slug?: string
-    language?: Locale
+    hashtags?: string[]
     price?: number
   },
 ) => request<StudioCourse>(`/courses/${id}`, { method: 'PATCH', body })

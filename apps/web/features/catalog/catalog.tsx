@@ -4,7 +4,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import { useSearchParams } from 'next/navigation'
 import { useState } from 'react'
-import { listCourses } from '@/lib/api/endpoints/catalog'
+import { listCourses, listHashtags } from '@/lib/api/endpoints/catalog'
 import type { CourseQuery } from '@/lib/api/types'
 import { subjectOf, SUBJECTS, type SubjectId } from '@/lib/subjects'
 import { usePathname, useRouter } from '@/i18n/navigation'
@@ -37,6 +37,7 @@ export function Catalog() {
     q: sp.get('q') || undefined,
     price: sp.get('price') === 'free' ? 'free' : undefined,
     teacherId: sp.get('teacher') || undefined,
+    tag: sp.get('tag') || undefined,
     page: Number(sp.get('page')) || 1,
     pageSize: PAGE_SIZE,
   }
@@ -62,7 +63,12 @@ export function Catalog() {
     queryFn: () => listCourses(query),
     placeholderData: keepPreviousData,
   })
-  const filtered = !!(query.q || query.price || query.teacherId || subject)
+  const tags = useQuery({
+    queryKey: ['catalog', 'hashtags'],
+    queryFn: listHashtags,
+    staleTime: 300_000,
+  })
+  const filtered = !!(query.q || query.price || query.teacherId || query.tag || subject)
 
   const search = (
     <form
@@ -83,7 +89,7 @@ export function Catalog() {
         value={q}
         onChange={(e) => setQ(e.target.value)}
         placeholder={t('searchPlaceholder')}
-        className="min-w-0 flex-1 bg-transparent px-1 py-2.5 text-[15px] text-ink outline-none placeholder:text-muted focus-visible:shadow-none!"
+        className="min-w-0 flex-1 bg-transparent px-1 py-2.5 text-[14px] text-ink outline-none placeholder:text-muted focus-visible:shadow-none!"
       />
       <Button type="submit" size="sm" className="rounded-[10px]! dark:hidden">
         {t('explore')}
@@ -98,7 +104,7 @@ export function Catalog() {
         <span className="rounded-full border border-glass-edge bg-chip px-3 py-[5px] text-xs font-medium">
           {t('hub')}
         </span>
-        <h1 className="text-[32px] sm:text-[46px]">
+        <h1 className="text-[30px] sm:text-[44px]">
           {t('titleA')}{' '}
           <span className="bg-[linear-gradient(90deg,#4f46e5,#8b5cf6)] bg-clip-text text-transparent">
             {t('titleB')}
@@ -111,7 +117,7 @@ export function Catalog() {
       <div className="hidden flex-wrap items-end justify-between gap-5 dark:flex">
         <div className="flex flex-col gap-3">
           <Kicker>{t('kicker')}</Kicker>
-          <h1 className="text-[32px] sm:text-[44px]">
+          <h1 className="text-[30px] sm:text-[42px]">
             {t('titleA')} {t('titleB')} <span className="text-highlight">{t('titleC')}</span>
           </h1>
         </div>
@@ -124,6 +130,33 @@ export function Catalog() {
         free
         className="dark:justify-start dark:[&_svg]:hidden"
       />
+      {!!tags.data?.length && (
+        <div className="flex flex-wrap items-center justify-center gap-2 dark:justify-start">
+          <span className="text-xs font-semibold text-muted">{t('popularTags')}</span>
+          {tags.data.slice(0, 12).map(({ tag }) => (
+            <button
+              key={tag}
+              type="button"
+              aria-pressed={query.tag === tag}
+              onClick={() => replace({ tag: query.tag === tag ? null : tag })}
+              className={`rounded-full border px-3 py-1 text-xs font-semibold ${query.tag === tag ? 'border-transparent bg-cta text-white' : 'border-line bg-chip text-accent hover:bg-hover'}`}
+            >
+              #{tag}
+            </button>
+          ))}
+        </div>
+      )}
+      {query.tag && (
+        <div className="flex animate-fade-in items-center justify-between gap-3 glass rounded-[14px]! py-2.5 pr-3 pl-4 shadow-none!">
+          <span className="flex items-center gap-2 text-[13px]">
+            <Icon name="search" size={16} />
+            {t.rich('taggedWith', { tag: query.tag, b: (x) => <b>#{x}</b> })}
+          </span>
+          <Button size="sm" variant="ghost" onClick={() => replace({ tag: null })}>
+            {t('clearTag')}
+          </Button>
+        </div>
+      )}
       <QueryView query={courses}>
         {(page) => {
           const list = subject
@@ -136,7 +169,7 @@ export function Catalog() {
                   {list.map((x, i) => (
                     <div
                       // Re-keyed per filter so the cards replay their entrance.
-                      key={`${chip}-${query.q}-${query.page}-${x.id}`}
+                      key={`${chip}-${query.q}-${query.tag}-${query.page}-${x.id}`}
                       className="flex animate-fade-in"
                       style={{ animationDelay: `${i * 60}ms` }}
                     >

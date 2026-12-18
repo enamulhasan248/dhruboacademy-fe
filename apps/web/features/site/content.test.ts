@@ -3,7 +3,6 @@ import {
   DEFAULT_ABOUT,
   DEFAULT_CONTACT,
   diffCount,
-  missingBangla,
   pick,
   setPath,
   validate,
@@ -14,14 +13,10 @@ test('the built-in content is publishable', () => {
   expect(validate('contact', DEFAULT_CONTACT, true)).toEqual({})
 })
 
-test('drafts need English, publishing also needs Bangla', () => {
+test('English is required; Bangla is not (removed)', () => {
   const d = setPath(setPath(DEFAULT_ABOUT, 'title.bn', ''), 'stats.1.title.en', '')
   expect(validate('about', d, false)).toEqual({ 'stats.1.title|en': 'required' })
-  expect(validate('about', d, true)).toEqual({
-    'title|bn': 'requiredBn',
-    'stats.1.title|en': 'required',
-  })
-  expect(missingBangla('about', d)).toBe(1)
+  expect(validate('about', d, true)).toEqual({ 'stats.1.title|en': 'required' })
 })
 
 test('checks lengths, contact formats and the required image', () => {

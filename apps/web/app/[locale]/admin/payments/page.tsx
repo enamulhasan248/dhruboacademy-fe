@@ -55,7 +55,7 @@ function Queue({ tab }: { tab: PaymentTab }) {
   })
   return (
     <>
-      <p className="text-[13px] text-muted">{t(`hint.${tab}`)}</p>
+      <p className="text-[12px] text-muted">{t(`hint.${tab}`)}</p>
       <QueryView query={q}>
         {(p) => (
           <>

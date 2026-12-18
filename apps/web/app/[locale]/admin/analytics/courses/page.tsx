@@ -143,7 +143,7 @@ export default function CoursePerformancePage() {
                 </Card>
               </div>
             )}
-            {!courseId && <p className="text-[13px] text-muted">{t('pickCourse')}</p>}
+            {!courseId && <p className="text-[12px] text-muted">{t('pickCourse')}</p>}
           </>
         )}
       </QueryView>

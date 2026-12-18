@@ -2,6 +2,7 @@
 
 import { useMutation } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
+import { toast } from 'sonner'
 import { useRef, useState } from 'react'
 import { newIdempotencyKey } from '@/lib/api/client'
 import { createRefund, type AdminOrder } from '@/lib/api/endpoints/admin'
@@ -47,6 +48,7 @@ export function RefundForm({ order, onDone }: { order: AdminOrder; onDone: () =>
     },
     onSuccess: () => {
       key.current = null
+      toast.success(t('createdToast'))
       onDone()
     },
     onError: () => (key.current = null),
@@ -74,7 +76,7 @@ export function RefundForm({ order, onDone }: { order: AdminOrder; onDone: () =>
           required
         />
         <div className="flex flex-col gap-1.5">
-          <span className="text-[13px] font-bold">{t('method')}</span>
+          <span className="text-[12px] font-bold">{t('method')}</span>
           <Segmented
             label={t('method')}
             value={method}

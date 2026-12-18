@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import { useRef, useState } from 'react'
+import { toast } from 'sonner'
 import { putToStorage } from '@/lib/api/endpoints/community'
 import {
   discardSiteDraft,
@@ -33,7 +34,6 @@ import {
   clone,
   diffCount,
   getPath,
-  missingBangla,
   SCHEMA,
   setPath,
   validate,
@@ -82,7 +82,7 @@ function Editor({
   const errorMessage = useErrorMessage()
   const [d, setD] = useState<SiteContent>(() => clone(data.draft ?? data.content))
   const [savedDraft, setSavedDraft] = useState(data.draft)
-  const [lang, setLang] = useState<Lang>('en')
+  const lang: Lang = 'en' // Bangla was removed (2026-12-18)
   const [theme, setTheme] = useState<'light' | 'dark'>('light')
   const [device, setDevice] = useState<'desktop' | 'phone'>('desktop')
   const [errors, setErrors] = useState<Errors>({})
@@ -98,7 +98,6 @@ function Editor({
   const pub = data.content
   const dirty = diffCount(d, pub)
   const draftMatches = !!savedDraft && diffCount(d, savedDraft) === 0
-  const missBn = missingBangla(page, d)
   const name = t(`pages.${page}`)
   const refresh = () => qc.invalidateQueries({ queryKey: ['admin', 'site-pages'] })
 
@@ -125,6 +124,7 @@ function Editor({
     onSuccess: () => {
       setSavedDraft(clone(d))
       setMsg({ tone: 'info', text: t('draftSaved') })
+      toast.success(t('draftSaved'))
       refresh()
     },
     onError: (e) => setMsg({ tone: 'error', text: errorMessage(e) }),
@@ -138,6 +138,7 @@ function Editor({
       }),
     onSuccess: async (r) => {
       setDialog(null)
+      toast.success(t('publishedMsg', { v: r.version, page: name }))
       onPublished(r.version)
       // The refetch re-keys the editor on the new version, which shows the “Published” banner.
       await refresh()
@@ -159,6 +160,7 @@ function Editor({
       setErrors({})
       setDialog(null)
       setMsg({ tone: 'info', text: t('discarded') })
+      toast.success(t('discarded'))
       refresh()
     },
     onError: (e) => setMsg({ tone: 'error', text: errorMessage(e) }),
@@ -182,7 +184,6 @@ function Editor({
           value={v[lang]}
           maxLength={slot.max}
           rows={slot.area ? (slot.max > 250 ? 5 : 3) : undefined}
-          placeholder={lang === 'bn' ? v.en : undefined}
           lang={lang}
           hint={`${v[lang].length} / ${slot.max}`}
           error={errorText(slot.path, slot.max)}
@@ -239,7 +240,7 @@ function Editor({
         <div className="flex flex-col gap-2">
           <nav
             aria-label={t('breadcrumb')}
-            className="flex items-center gap-1.5 text-[13px] text-muted"
+            className="flex items-center gap-1.5 text-[12px] text-muted"
           >
             <Link href="/admin/site-pages" className="hover:text-ink">
               {t('title')}
@@ -248,7 +249,7 @@ function Editor({
             <span>{name}</span>
           </nav>
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-[22px] sm:text-[26px]">{t('editTitle', { page: name })}</h1>
+            <h1 className="text-[20px] sm:text-[24px]">{t('editTitle', { page: name })}</h1>
             <span key={`${dirty}-${draftMatches}`} className="inline-flex animate-pop">
               {status}
             </span>
@@ -364,47 +365,10 @@ function Editor({
 
       <div className="grid grid-cols-1 items-start gap-[22px] xl:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
         <div className="flex min-w-0 flex-col gap-4">
-          <div
-            role="tablist"
-            aria-label={t('language')}
-            className="inline-flex gap-1 self-start glass rounded-full! p-[5px] shadow-none!"
-          >
-            {(['en', 'bn'] as const).map((l) => {
-              const n = Object.keys(errors).filter((k) => k.endsWith(`|${l}`)).length
-              const missing = l === 'bn' ? missBn : 0
-              return (
-                <button
-                  key={l}
-                  type="button"
-                  role="tab"
-                  aria-selected={lang === l}
-                  lang={l}
-                  onClick={() => setLang(l)}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-4 py-[7px] text-[13px] font-semibold ${lang === l ? 'bg-cta text-white' : 'text-body'}`}
-                >
-                  {l === 'en' ? 'English' : 'বাংলা'}
-                  {(n || missing) > 0 && (
-                    <span
-                      title={n ? t('errorCount', { n }) : t('missingCount', { n: missing })}
-                      className={`inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[10.5px] font-bold text-[#fff] ${n ? 'bg-[#e11d48]' : 'bg-[#f59e0b]'}`}
-                    >
-                      {n || missing}
-                    </span>
-                  )}
-                </button>
-              )
-            })}
-          </div>
-          {lang === 'bn' && missBn > 0 && (
-            <Banner tone="warning">{t('missingBangla', { n: missBn })}</Banner>
-          )}
           {SCHEMA[page].map((sec) => (
             <Card key={sec.id}>
               <div className="flex items-center justify-between">
-                <h2 className="text-[15px]">{t(`sections.${sec.id}` as 'sections.heroText')}</h2>
-                {sec.text && (
-                  <span className="text-xs text-muted">{lang === 'en' ? 'English' : 'বাংলা'}</span>
-                )}
+                <h2 className="text-[14px]">{t(`sections.${sec.id}` as 'sections.heroText')}</h2>
               </div>
               {sec.image && (
                 <>
@@ -437,7 +401,7 @@ function Editor({
 
         <div className="flex min-w-0 flex-col gap-2.5 xl:sticky xl:top-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="flex items-center gap-2 text-[13px] font-semibold">
+            <span className="flex items-center gap-2 text-[12px] font-semibold">
               {t('livePreview')}
               <span className="size-[7px] animate-pulse rounded-full bg-[#10b981]" aria-hidden />
             </span>
@@ -582,7 +546,7 @@ const MAX_BYTES = 2 * 1024 * 1024
 const TYPES = ['image/jpeg', 'image/png', 'image/webp']
 
 /** One image slot: drop or pick a JPG/PNG/WebP up to 2 MB; it goes to storage and the slot keeps its URL. */
-function ImageSlot({
+export function ImageSlot({
   label,
   src,
   original,
@@ -641,7 +605,7 @@ function ImageSlot({
   return (
     <div className="flex min-w-0 flex-col gap-2">
       <div className="flex items-center justify-between">
-        <span className="text-[13px] font-semibold">
+        <span className="text-[12px] font-semibold">
           {label}
           {required && <span className="text-error"> *</span>}
         </span>

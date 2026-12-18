@@ -63,7 +63,7 @@ export default function CourseHomePage() {
           <span aria-hidden>/</span>
           <span className="font-bold text-ink">{course.title}</span>
         </nav>
-        <h1 className="text-3xl sm:text-[42px]">{course.title}</h1>
+        <h1 className="text-3xl sm:text-[40px]">{course.title}</h1>
         {s.ended ? (
           <Banner
             tone="error"
@@ -77,7 +77,7 @@ export default function CourseHomePage() {
           </Banner>
         ) : done ? (
           <div className="flex flex-col gap-2 rule bg-mint p-5">
-            <h2 className="text-lg sm:text-[22px]">{t('finished')}</h2>
+            <h2 className="text-lg sm:text-[20px]">{t('finished')}</h2>
             <p className="text-sm">{t('finishedBody')}</p>
             <div className="flex flex-wrap gap-2">
               <ButtonLink size="sm" variant="dark" icon="cert" href={`/learn/${slug}/certificate`}>
@@ -105,7 +105,7 @@ export default function CourseHomePage() {
                 </ButtonLink>
               )}
               {progress && (
-                <span className="text-[13px] text-muted">
+                <span className="text-[12px] text-muted">
                   {t('doneOf', { done: progress.lessonsDone, total: progress.lessonsTotal })}
                 </span>
               )}
@@ -139,7 +139,7 @@ export default function CourseHomePage() {
                       <Avatar name={x.fullName} url={x.avatarUrl} size={48} />
                       <div>
                         <TextLink href={`/teachers/${x.id}`}>{x.fullName}</TextLink>
-                        {x.headline && <p className="text-[13px] text-muted">{x.headline}</p>}
+                        {x.headline && <p className="text-[12px] text-muted">{x.headline}</p>}
                       </div>
                     </div>
                   ))}

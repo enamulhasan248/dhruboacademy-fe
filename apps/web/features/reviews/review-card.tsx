@@ -35,7 +35,7 @@ export function ReviewCard({ review, showCourse }: { review: Review; showCourse?
       {review.body && <blockquote className="text-sm text-body">{review.body}</blockquote>}
       <figcaption className="flex items-center gap-2.5">
         <Avatar name={review.author.fullName} size={34} />
-        <span className="text-[13px]">
+        <span className="text-[12px]">
           <b className="font-semibold">{review.author.fullName}</b>
           {showCourse && (
             <>

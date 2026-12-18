@@ -1,6 +1,7 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
+import { toast } from 'sonner'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useErrorMessage } from '@/lib/api/use-error-message'
 import { Button } from './button'
@@ -41,7 +42,7 @@ export function Dialog({
     >
       {open && (
         <div className="flex flex-col gap-3.5">
-          <h2 className="text-lg sm:text-[22px]">{title}</h2>
+          <h2 className="text-lg sm:text-[20px]">{title}</h2>
           {children}
           {actions && <div className="mt-1 flex flex-wrap gap-2">{actions}</div>}
         </div>
@@ -52,7 +53,9 @@ export function Dialog({
 
 /**
  * Prototype `act`: confirm an action, optionally with a required reason (audit trail).
- * `onConfirm` may throw; the dialog stays open and shows the message.
+ * `onConfirm` may throw; the dialog stays open and shows the message. On success a toast confirms it
+ * (client update 2026-12-18: every admin / studio action says it was registered); `done` sets its text,
+ * `done={false}` when `onConfirm` already shows its own.
  */
 export function ConfirmDialog({
   open,
@@ -63,6 +66,7 @@ export function ConfirmDialog({
   danger,
   reason,
   onConfirm,
+  done,
   children,
 }: {
   open: boolean
@@ -74,6 +78,7 @@ export function ConfirmDialog({
   /** true = required reason textarea (label from common.reason). */
   reason?: boolean
   onConfirm: (reason: string) => Promise<unknown> | unknown
+  done?: string | false
   children?: ReactNode
 }) {
   const t = useTranslations('common')
@@ -103,6 +108,7 @@ export function ConfirmDialog({
               setError(null)
               try {
                 await onConfirm(text.trim())
+                if (done !== false) toast.success(done ?? t('actionDone'))
                 close()
               } catch (e) {
                 setError(errorMessage(e))

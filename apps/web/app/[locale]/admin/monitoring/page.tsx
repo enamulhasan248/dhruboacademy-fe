@@ -2,6 +2,7 @@
 
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
+import { toast } from 'sonner'
 import { useState } from 'react'
 import { contactMessages, emails, handleContact, sharing, signIns } from '@/lib/api/endpoints/admin'
 import { useFormat } from '@/lib/format/use-format'
@@ -82,9 +83,10 @@ function Contact() {
                         <Button
                           size="sm"
                           onClick={() =>
-                            handleContact(m.id).then(() =>
-                              qc.invalidateQueries({ queryKey: ['admin', 'contact'] }),
-                            )
+                            handleContact(m.id).then(() => {
+                              toast.success(t('handledToast'))
+                              return qc.invalidateQueries({ queryKey: ['admin', 'contact'] })
+                            })
                           }
                         >
                           {t('markHandled')}
@@ -112,7 +114,7 @@ function Sharing() {
   const q = useQuery({ queryKey: ['admin', 'sharing'], queryFn: sharing })
   return (
     <>
-      <p className="text-[13px] text-muted">{t('sharingHint')}</p>
+      <p className="text-[12px] text-muted">{t('sharingHint')}</p>
       <QueryView query={q}>
         {(rows) => (
           <DataTable

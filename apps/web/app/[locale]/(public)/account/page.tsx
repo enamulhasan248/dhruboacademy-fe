@@ -42,7 +42,7 @@ export default function MyLearningPage() {
         return (
           <>
             <div className="flex flex-col gap-1.5">
-              <h1 className="animate-fade-in text-3xl sm:text-[40px]">
+              <h1 className="animate-fade-in text-3xl sm:text-[38px]">
                 {t('welcome', { name: first })}
               </h1>
               <p className="animate-fade-in text-base text-body" style={stagger(1)}>
@@ -88,13 +88,13 @@ export default function MyLearningPage() {
                     style={stagger(3)}
                   >
                     <div className="relative shrink-0 sm:w-[230px]">
-                      <Thumb course={last.course} height={132} showLanguage={false} />
+                      <Thumb course={last.course} />
                       <span className="absolute bottom-2.5 left-3">
                         <Tag color="bg-white/85">{last.course.title}</Tag>
                       </span>
                     </div>
                     <div className="flex min-w-0 flex-1 flex-col gap-2.5">
-                      <h2 className="text-[22px]">{t('continueLearning')}</h2>
+                      <h2 className="text-[20px]">{t('continueLearning')}</h2>
                       <span className="text-sm text-body">
                         {t('progressLine', { done: last.lessonsDone, total: last.lessonsTotal })}
                       </span>
@@ -115,7 +115,7 @@ export default function MyLearningPage() {
                     </div>
                   </div>
                 )}
-                <h2 className="text-[22px]">{t('yourCourses')}</h2>
+                <h2 className="text-[20px]">{t('yourCourses')}</h2>
                 <CardGrid>
                   {active.map((e, i) => (
                     <div key={e.courseId} className="flex animate-fade-in" style={stagger(i)}>
@@ -129,7 +129,7 @@ export default function MyLearningPage() {
                       </div>
                       <h3 className="text-base">{e.course!.title}</h3>
                       <TeacherLine teachers={e.course!.teachers} />
-                      <p className="text-[13px] text-muted">{t('endedBody')}</p>
+                      <p className="text-[12px] text-muted">{t('endedBody')}</p>
                       <TextLink href="/account/orders">{t('viewOrders')}</TextLink>
                     </div>
                   ))}
@@ -138,7 +138,7 @@ export default function MyLearningPage() {
             )}
             {recommended.length > 0 && (
               <>
-                <h2 className="text-[22px]">{t('recommended')}</h2>
+                <h2 className="text-[20px]">{t('recommended')}</h2>
                 <CardGrid>
                   {recommended.map((c, i) => (
                     <div key={c.id} className="flex animate-fade-in" style={stagger(i)}>

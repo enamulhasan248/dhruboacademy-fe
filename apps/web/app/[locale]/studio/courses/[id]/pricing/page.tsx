@@ -49,7 +49,7 @@ function Pricing() {
   })
   const toggle = useMutation({
     mutationFn: (c: Coupon) => updateCoupon(c.id, { isActive: !c.isActive }),
-    onSuccess: refresh,
+    onSuccess: (_, c) => (toast.success(t(c.isActive ? 'pausedToast' : 'resumedToast')), refresh()),
     onError: (e) => toast.error(errorMessage(e)),
   })
   const n = Number(price)
@@ -81,10 +81,10 @@ function Pricing() {
             {t('savePrice')}
           </Button>
         </form>
-        <p className="text-[13px] text-muted">{t('hint')}</p>
+        <p className="text-[12px] text-muted">{t('hint')}</p>
         {savePrice.isError && <Banner tone="error">{errorMessage(savePrice.error)}</Banner>}
       </Card>
-      <h2 className="text-lg sm:text-[22px]">{t('coupons')}</h2>
+      <h2 className="text-lg sm:text-[20px]">{t('coupons')}</h2>
       <QueryView query={coupons}>
         {(rows) => (
           <CouponTable

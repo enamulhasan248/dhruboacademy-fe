@@ -105,7 +105,7 @@ function Preview({
         ) : node.data ? (
           <>
             <TrackEvent name="lesson_view" courseId={course.id} nodeId={nodeId} />
-            <h1 className="text-[22px] sm:text-[30px]">
+            <h1 className="text-[20px] sm:text-[28px]">
               {node.data.revision?.title ?? node.data.node.title}
             </h1>
             <LessonContent data={node.data} trackProgress={false} />

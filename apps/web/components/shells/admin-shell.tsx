@@ -9,7 +9,6 @@ import { Link, usePathname, useRouter } from '@/i18n/navigation'
 import { Avatar } from '@/components/ui/display'
 import { inputClass } from '@/components/ui/form'
 import { Icon, type IconName } from '@/components/ui/icon'
-import { LanguageSwitcher } from '@/components/kit/language-switcher'
 import { ThemeToggle } from '@/components/kit/theme-toggle'
 import { LogoMark } from '@/components/kit/course-bits'
 import { PageTransition } from '@/components/kit/motion'
@@ -54,7 +53,13 @@ const GROUPS: [string, Item[]][] = [
       ['/admin/analytics/engagement', 'engagement', 'users'],
     ],
   ],
-  ['content', [['/admin/site-pages', 'sitePages', 'layers']]],
+  [
+    'content',
+    [
+      ['/admin/site-pages', 'sitePages', 'layers'],
+      ['/admin/site-pages/home', 'carousel', 'img'],
+    ],
+  ],
   [
     'system',
     [
@@ -172,7 +177,6 @@ export function AdminShell({ children }: { children: ReactNode }) {
               </span>
             )}
           </Link>
-          <LanguageSwitcher />
           <ThemeToggle />
           {user && (
             <Link href="/admin/account" aria-label={t('account')}>

@@ -41,7 +41,7 @@ export function SubjectChips({
           type="button"
           aria-pressed={value === id}
           onClick={() => onChange(id)}
-          className={`inline-flex items-center gap-[7px] rounded-full border px-4 py-2 text-[13px] font-semibold whitespace-nowrap backdrop-blur-md transition-colors duration-200 hover:shadow-[0_4px_12px_rgb(15_23_42/0.1)] ${value === id ? 'border-transparent bg-cta text-white dark:shadow-[0_0_16px_rgb(25_201_143/0.35)]' : 'border-line bg-chip text-body'}`}
+          className={`inline-flex items-center gap-[7px] rounded-full border px-4 py-2 text-[12px] font-semibold whitespace-nowrap backdrop-blur-md transition-colors duration-200 hover:shadow-[0_4px_12px_rgb(15_23_42/0.1)] ${value === id ? 'border-transparent bg-cta text-white dark:shadow-[0_0_16px_rgb(25_201_143/0.35)]' : 'border-line bg-chip text-body'}`}
         >
           {icons && <Icon name={icon} size={15} />}
           {label}

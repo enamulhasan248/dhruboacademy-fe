@@ -82,7 +82,10 @@ export default function JobsPage() {
                       size="sm"
                       onClick={() =>
                         retryJob(x.queue, x.id).then(
-                          () => qc.invalidateQueries({ queryKey: ['admin', 'jobs'] }),
+                          () => (
+                            toast.success(t('retried')),
+                            qc.invalidateQueries({ queryKey: ['admin', 'jobs'] })
+                          ),
                           (e) => toast.error(errorMessage(e)),
                         )
                       }

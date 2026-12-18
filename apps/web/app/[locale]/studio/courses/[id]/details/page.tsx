@@ -7,17 +7,18 @@ import { toast } from 'sonner'
 import { publicImage, updateCourse, type StudioCourse } from '@/lib/api/endpoints/studio'
 import { fieldErrors, isApiError } from '@/lib/api/errors'
 import { useErrorMessage } from '@/lib/api/use-error-message'
-import type { Locale, RichText } from '@/lib/api/types'
+import type { RichText } from '@/lib/api/types'
 import { Button } from '@/components/ui/button'
 import { Banner } from '@/components/ui/display'
 import { Dialog } from '@/components/ui/dialog'
-import { Segmented, TextField } from '@/components/ui/form'
+import { TextField } from '@/components/ui/form'
 import { RichEditor } from '@/components/kit/rich-editor'
 import { Thumb } from '@/components/kit/course-bits'
-import { MediaUpload } from '@/features/studio/media-upload'
+import { HashtagInput } from '@/features/studio/hashtag-input'
+import { ThumbnailUpload } from '@/features/studio/thumbnail-upload'
 import { useWorkspace } from '@/features/studio/use-workspace'
 
-/** W2-06: title, subtitle, overview, thumbnail, language, slug (old link keeps redirecting). */
+/** W2-06: title, subtitle, overview, hashtags, 16:9 thumbnail, slug (old link keeps redirecting). */
 export default function DetailsPage() {
   const { course } = useWorkspace()
   return <Details key={course!.lockVersion} course={course!} />
@@ -30,8 +31,8 @@ function Details({ course }: { course: StudioCourse }) {
   const [title, setTitle] = useState(course.title)
   const [subtitle, setSubtitle] = useState(course.subtitle ?? '')
   const [slug, setSlug] = useState(course.slug)
-  const [language, setLanguage] = useState<Locale>(course.language)
   const [overview, setOverview] = useState<RichText | null>(course.overview)
+  const [hashtags, setHashtags] = useState<string[]>(course.hashtags ?? [])
   const save = useMutation({
     mutationFn: (extra: { thumbnailMediaId?: string } = {}) =>
       updateCourse(course.id, {
@@ -43,7 +44,7 @@ function Details({ course }: { course: StudioCourse }) {
               subtitle: subtitle.trim(),
               overview: overview ?? undefined,
               ...(slug !== course.slug && { slug }),
-              ...(language !== course.language && { language }),
+              hashtags,
             }),
       }),
     onSuccess: (c) => {
@@ -76,40 +77,22 @@ function Details({ course }: { course: StudioCourse }) {
         maxLength={500}
       />
       <RichEditor label={t('overview')} value={overview} onChange={setOverview} />
+      <HashtagInput value={hashtags} onChange={setHashtags} />
       <div className="flex flex-col gap-2">
-        <span className="text-[13px] font-bold">{t('thumbnail')}</span>
+        <span className="text-[12px] font-bold">{t('thumbnail')}</span>
         <div className="flex flex-wrap items-start gap-4">
-          <div className="w-40 rule">
-            <Thumb
-              course={{ ...course, thumbnailUrl: publicImage(course.thumbnailMediaId) }}
-              height={90}
-              showLanguage={false}
-            />
+          <div className="w-56 rule">
+            <Thumb course={{ ...course, thumbnailUrl: publicImage(course.thumbnailMediaId) }} />
           </div>
           <div className="min-w-64 flex-1">
-            <MediaUpload
-              compact
+            <ThumbnailUpload
               courseId={course.id}
-              kind="IMAGE"
               onDone={(a) => save.mutate({ thumbnailMediaId: a.id })}
             />
           </div>
         </div>
       </div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div className="flex flex-col gap-1.5">
-          <span className="text-[13px] font-bold">{t('language')}</span>
-          <Segmented
-            label={t('language')}
-            value={language}
-            onChange={setLanguage}
-            options={[
-              ['en', 'English'],
-              ['bn', 'বাংলা'],
-            ]}
-          />
-          <span className="text-xs text-muted">{t('languageHint')}</span>
-        </div>
         <TextField
           label={t('slug')}
           value={slug}

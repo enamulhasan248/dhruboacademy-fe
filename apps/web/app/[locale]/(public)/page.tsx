@@ -1,7 +1,7 @@
 import { useTranslations } from 'next-intl'
 import { getTranslations } from 'next-intl/server'
 import { Suspense } from 'react'
-import { catalog, homeReviews, teachers } from '@/lib/api/public'
+import { catalog, homeCarousel, homeReviews, teachers } from '@/lib/api/public'
 import type { Review } from '@/lib/api/endpoints/community'
 import { ButtonLink } from '@/components/ui/button'
 import { Avatar, EmptyState, Skeleton } from '@/components/ui/display'
@@ -13,18 +13,21 @@ import { ContinueBar } from '@/features/learn/continue-bar'
 import { PopularCourses } from '@/features/catalog/popular-courses'
 import { TeacherCard } from '@/features/catalog/teacher-card'
 import { Stars } from '@/features/reviews/review-card'
+import { HeroCarousel } from '@/features/site/hero-carousel'
 
 export async function generateMetadata() {
   const t = await getTranslations('home')
   return { title: { absolute: t('metaTitle') }, description: t('heroBody') }
 }
 
-/** W1-01 Home board (light + dark): hero, popular courses, why us, mentors, testimonials. */
+/** W1-01 Home board (light + dark): hero carousel, popular courses, why us, mentors, testimonials. */
 export default function Home() {
   return (
     <>
       <ContinueBar />
-      <Hero />
+      <Suspense fallback={<Hero />}>
+        <HomeHero />
+      </Suspense>
       <Suspense fallback={<GridFallback />}>
         <Courses />
       </Suspense>
@@ -43,13 +46,26 @@ export default function Home() {
 const stagger = (i: number, step = 90) => ({ animationDelay: `${i * step}ms` })
 
 const EQUATIONS = [
-  ['E = mc²', 'left-[12%] top-[14%] text-[22px]'],
+  ['E = mc²', 'left-[12%] top-[14%] text-[20px]'],
   ['F = ma', 'left-[8%] top-[34%] text-xl'],
   ['v = u + at', 'left-[10%] top-[62%] text-xl'],
   ['a² + b² = c²', 'left-[80%] top-[30%] text-xl'],
-  ['∫ f(x)dx', 'left-[83%] top-[52%] text-[22px]'],
-  ['π', 'left-[74%] top-[46%] text-[34px]'],
+  ['∫ f(x)dx', 'left-[83%] top-[52%] text-[20px]'],
+  ['π', 'left-[74%] top-[46%] text-[32px]'],
 ] as const
+
+/** The admin's carousel (W3-31), same width as the navbar; the built-in hero until one is published. */
+async function HomeHero() {
+  const c = await homeCarousel()
+  if (!c) return <Hero />
+  return (
+    <div className="relative z-10 px-2.5 pt-4 sm:px-7 sm:pt-5">
+      <div className="mx-auto max-w-[1180px]">
+        <HeroCarousel slides={c.slides} interval={c.interval} />
+      </div>
+    </div>
+  )
+}
 
 function Hero() {
   const t = useTranslations('home')
@@ -69,7 +85,7 @@ function Hero() {
           ).map(([icon, label]) => (
             <span
               key={icon}
-              className="flex items-center gap-1.5 rounded-lg bg-white px-2.5 py-1.5 text-[11.5px] text-ink"
+              className="flex items-center gap-1.5 rounded-lg bg-white px-2.5 py-1.5 text-[10.5px] text-ink"
             >
               <Icon name={icon} size={12} />
               {label}
@@ -86,7 +102,7 @@ function Hero() {
           {t('kicker')}
         </Kicker>
         <h1
-          className="animate-fade-in text-[34px] leading-[1.08] sm:text-[56px]"
+          className="animate-fade-in text-[32px] leading-[1.08] sm:text-[54px]"
           style={stagger(1, 70)}
         >
           {t('heroTitle1')}
@@ -96,7 +112,7 @@ function Hero() {
           </span>
         </h1>
         <p
-          className="max-w-[520px] animate-fade-in text-[17px] text-ink/85 dark:text-body"
+          className="max-w-[520px] animate-fade-in text-[16px] text-ink/85 dark:text-body"
           style={stagger(2, 70)}
         >
           {t('heroBody')}
@@ -197,7 +213,7 @@ function WhyUs() {
             <Icon name={icon} size={20} />
           </span>
           <span className="flex min-w-0 flex-col gap-[3px]">
-            <b className="text-[15px] font-semibold">{t(`why${i + 1}` as 'why1')}</b>
+            <b className="text-[14px] font-semibold">{t(`why${i + 1}` as 'why1')}</b>
             <span className="text-xs text-muted">{t(`why${i + 1}Body` as 'why1Body')}</span>
           </span>
         </li>
@@ -226,7 +242,7 @@ function WhyUs() {
       <div className="hidden items-center gap-6 dark:grid lg:grid-cols-[minmax(0,.8fr)_minmax(0,.5fr)_minmax(0,1.2fr)]">
         <div className="flex flex-col gap-3">
           <Kicker>{t('whyKicker')}</Kicker>
-          <h2 className="text-[28px]">{t('whyTitle')}</h2>
+          <h2 className="text-[26px]">{t('whyTitle')}</h2>
           <p className="text-body">{t('whyAbout')}</p>
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element -- decorative static art */}
@@ -294,7 +310,7 @@ function Testimonial({ review: r }: { review: Review }) {
     <div className="flex items-center gap-3">
       <Avatar name={r.author.fullName} size={size} />
       <div className="flex min-w-0 flex-col gap-0.5">
-        <b className="text-[15px] font-semibold dark:text-[13px]">{r.author.fullName}</b>
+        <b className="text-[14px] font-semibold dark:text-[12px]">{r.author.fullName}</b>
         <span className="truncate text-xs text-muted">{r.course.title}</span>
       </div>
     </div>
@@ -305,7 +321,7 @@ function Testimonial({ review: r }: { review: Review }) {
         <Stars value={r.rating} label={t('stars', { n: r.rating })} className="text-[#34d399]" />
       </div>
       <div className="dark:hidden">{who(40)}</div>
-      <blockquote className="text-[14.5px] text-ink/85">{r.body}</blockquote>
+      <blockquote className="text-[13.5px] text-ink/85">{r.body}</blockquote>
       <figcaption className="mt-auto hidden dark:block">{who(32)}</figcaption>
     </figure>
   )

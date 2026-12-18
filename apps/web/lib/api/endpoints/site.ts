@@ -74,7 +74,8 @@ export interface SitePageAdmin<P extends SitePageId = SitePageId> {
 }
 
 export interface SitePageRow {
-  page: SitePageId
+  /** 'home' = the home carousel (W3-31), edited by its own editor. */
+  page: SitePageId | 'home'
   version: number
   publishedAt: IsoDate | null
   publishedBy: { fullName: string } | null

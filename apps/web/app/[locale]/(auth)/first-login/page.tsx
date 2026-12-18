@@ -2,6 +2,7 @@
 
 import { useMutation } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
+import { toast } from 'sonner'
 import { useEffect, useState } from 'react'
 import { changePassword } from '@/lib/api/endpoints/auth'
 import { fieldErrors, isApiError } from '@/lib/api/errors'
@@ -27,6 +28,7 @@ export default function FirstLoginPage() {
   const m = useMutation({
     mutationFn: (v: { current: string; next: string }) => changePassword(v.current, v.next),
     onSuccess: (tokens) => {
+      toast.success(t('passwordChangedToast'))
       signIn(tokens)
       router.replace(homePath(tokens.user))
     },
@@ -57,7 +59,7 @@ export default function FirstLoginPage() {
   const pw = fieldErrors(m.error).newPassword ?? fieldErrors(m.error).password
   return (
     <>
-      <h1 className="text-[30px]">{t('welcome', { name: user.fullName.split(' ')[0] })}</h1>
+      <h1 className="text-[28px]">{t('welcome', { name: user.fullName.split(' ')[0] })}</h1>
       <p>{t('tempNote')}</p>
       {m.isError && !pw && <Banner tone="error">{errorMessage(m.error)}</Banner>}
       <form

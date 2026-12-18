@@ -29,7 +29,7 @@ export function HeroSearch({ initial = '', large }: { initial?: string; large?: 
         type="search"
         defaultValue={initial}
         placeholder={large ? t('heroPlaceholder') : t('search')}
-        className={`min-w-0 flex-1 bg-transparent px-1 py-2 outline-none focus-visible:shadow-none! ${large ? 'text-[15px]' : 'text-sm'}`}
+        className={`min-w-0 flex-1 bg-transparent px-1 py-2 outline-none focus-visible:shadow-none! ${large ? 'text-[14px]' : 'text-sm'}`}
       />
       <Button type="submit" variant="primary" size="sm">
         {t('search')}

@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
+import { toast } from 'sonner'
 import { useState } from 'react'
 import { adminCourse, adminCourses, setShare, shares } from '@/lib/api/endpoints/admin'
 import { useErrorMessage } from '@/lib/api/use-error-message'
@@ -37,7 +38,11 @@ export default function RevenueSharesPage() {
   })
   const m = useMutation({
     mutationFn: () => setShare({ courseId, teacherId, sharePercent: Number(percent) }),
-    onSuccess: () => (setPercent(''), qc.invalidateQueries({ queryKey: ['admin', 'shares'] })),
+    onSuccess: () => (
+      setPercent(''),
+      toast.success(t('saved')),
+      qc.invalidateQueries({ queryKey: ['admin', 'shares'] })
+    ),
   })
   const currentTotal = (list.data ?? [])
     .filter((s) => s.current && s.courseId === courseId && s.teacherId !== teacherId)

@@ -27,7 +27,7 @@ export function StudioCourseCard({ course }: { course: StudioCourse }) {
           </Link>
         </h3>
         <div className="flex-1" />
-        <div className="flex justify-between text-[13px] text-muted">
+        <div className="flex justify-between text-[12px] text-muted">
           <span>{t('studentCount', { n: course.students ?? 0 })}</span>
           <span>{t('edited', { date: f.date(course.updatedAt) })}</span>
         </div>

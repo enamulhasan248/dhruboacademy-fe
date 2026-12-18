@@ -118,7 +118,7 @@ function Player() {
         ) : (
           <>
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h1 className="text-[22px] sm:text-[30px]">{d.revision?.title ?? d.node.title}</h1>
+              <h1 className="text-[20px] sm:text-[28px]">{d.revision?.title ?? d.node.title}</h1>
               {status === 'COMPLETED' && (
                 <span className="flex items-center gap-1.5 text-xs text-muted">
                   <Icon name="check" size={14} /> {t('completed')}

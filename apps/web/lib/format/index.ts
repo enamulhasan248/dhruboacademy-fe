@@ -2,16 +2,17 @@ import type { AppLocale } from '@/i18n/routing'
 
 export const TIME_ZONE = 'Asia/Dhaka'
 
-// Western digits and en-US grouping in both locales (Brief Q11 default; prototype `M()`).
+// Western digits and en-US grouping (Brief Q11 default; prototype `M()`). English only since 2026-12-18;
+// `locale` stays in the signatures so a language can come back without touching every caller.
 const numberFormat = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 })
-const intlLocale = (locale: AppLocale) => (locale === 'bn' ? 'bn-BD-u-nu-latn' : 'en-GB')
 
-/** API money is a DECIMAL string ("1500.00"); show "BDT 1,500" (en) or "৳ 1,500" (bn). */
+/** API money is a DECIMAL string ("1500.00"); show "BDT 1,500". */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 export function formatMoney(amount: string | number, locale: AppLocale): string {
   const value = typeof amount === 'string' ? Number(amount) : amount
   if (!Number.isFinite(value)) throw new RangeError(`Invalid money amount: ${amount}`)
   const sign = value < 0 ? '-' : ''
-  return `${sign}${locale === 'bn' ? '৳' : 'BDT'} ${numberFormat.format(Math.abs(value))}`
+  return `${sign}BDT ${numberFormat.format(Math.abs(value))}`
 }
 
 export function formatNumber(value: number): string {
@@ -37,7 +38,7 @@ export function formatDate(
 ): string {
   const date = typeof iso === 'string' ? new Date(iso) : iso
   if (Number.isNaN(date.getTime())) throw new RangeError(`Invalid date: ${iso}`)
-  return new Intl.DateTimeFormat(intlLocale(locale), {
+  return new Intl.DateTimeFormat('en-GB', {
     ...DATE_OPTIONS[style],
     timeZone: TIME_ZONE,
   }).format(date)

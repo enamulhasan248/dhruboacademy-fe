@@ -2,6 +2,7 @@
 
 import { useMutation } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
+import { toast } from 'sonner'
 import { useSearchParams } from 'next/navigation'
 import { useState } from 'react'
 import { resetPassword } from '@/lib/api/endpoints/auth'
@@ -19,7 +20,10 @@ export default function ResetPage() {
   const passwordError = usePasswordError()
   const token = useSearchParams().get('token') ?? ''
   const [mismatch, setMismatch] = useState(false)
-  const m = useMutation({ mutationFn: (pw: string) => resetPassword(token, pw) })
+  const m = useMutation({
+    mutationFn: (pw: string) => resetPassword(token, pw),
+    onSuccess: () => toast.success(t('passwordChangedToast')),
+  })
   const dead = !token || (isApiError(m.error) && m.error.code.startsWith('TOKEN_'))
   const pw = fieldErrors(m.error).password
   if (m.isSuccess)
@@ -42,7 +46,7 @@ export default function ResetPage() {
     )
   return (
     <>
-      <h1 className="text-[30px]">{t('resetTitle')}</h1>
+      <h1 className="text-[28px]">{t('resetTitle')}</h1>
       {m.isError && !pw && <Banner tone="error">{errorMessage(m.error)}</Banner>}
       <form
         className="flex flex-col gap-4"

@@ -5,7 +5,7 @@ import { Link } from '@/i18n/navigation'
 import { Avatar, StatusBadge, Tag } from '@/components/ui/display'
 import { Icon } from '@/components/ui/icon'
 import { Breadcrumb } from '@/components/kit/breadcrumb'
-import { CardGrid, CourseCard } from '@/components/kit/course-bits'
+import { CardGrid, CourseCard, Hashtags } from '@/components/kit/course-bits'
 import { flatItems, OutlineTree } from '@/components/kit/outline-tree'
 import { RichText } from '@/components/kit/rich-text'
 import { Faq } from '@/components/kit/sections'
@@ -47,10 +47,11 @@ export function CourseView({
           />
           <div className="flex flex-col gap-2.5">
             <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="text-[30px] sm:text-[42px]">{course.title}</h1>
+              <h1 className="text-[28px] sm:text-[40px]">{course.title}</h1>
               {course.status !== 'PUBLISHED' && <StatusBadge status={course.status} />}
             </div>
-            {course.subtitle && <p className="text-[17px] text-body">{course.subtitle}</p>}
+            {course.subtitle && <p className="text-[16px] text-body">{course.subtitle}</p>}
+            <Hashtags tags={course.hashtags} />
             <div className="flex flex-wrap items-center gap-2.5">
               {course.teachers.map((x) => (
                 <Link
@@ -77,8 +78,8 @@ export function CourseView({
           <PreviewFrame course={course} firstFree={firstFree} />
           <section className="flex flex-col gap-1.5 glass p-2.5">
             <div className="px-2.5 pt-2 pb-1.5">
-              <h2 className="text-[19px]">{t('outline')}</h2>
-              <p className="text-[13px] text-muted">{t('outlineHint')}</p>
+              <h2 className="text-[17px]">{t('outline')}</h2>
+              <p className="text-[12px] text-muted">{t('outlineHint')}</p>
             </div>
             {outline.length ? (
               <OutlineTree nodes={outline} mode="public" slug={course.slug} />
@@ -87,7 +88,7 @@ export function CourseView({
             )}
           </section>
           <section className="flex flex-col gap-2.5 glass p-[22px]">
-            <h2 className="text-[19px]">{t('includes')}</h2>
+            <h2 className="text-[17px]">{t('includes')}</h2>
             <dl className="grid grid-cols-2 gap-3 sm:grid-cols-5">
               {counts.map(([label, n]) => (
                 <div key={label} className="flex flex-col-reverse">
@@ -99,12 +100,12 @@ export function CourseView({
           </section>
           {course.overview && (
             <section className="flex flex-col gap-2">
-              <h2 className="text-lg sm:text-[22px]">{t('overview')}</h2>
+              <h2 className="text-lg sm:text-[20px]">{t('overview')}</h2>
               <RichText doc={course.overview} />
             </section>
           )}
           <section className="flex flex-col gap-3">
-            <h2 className="text-[19px]">{t('teachers')}</h2>
+            <h2 className="text-[17px]">{t('teachers')}</h2>
             {course.teachers.map((x) => (
               <Link
                 key={x.id}
@@ -114,14 +115,14 @@ export function CourseView({
                 <Avatar name={x.fullName} url={x.avatarUrl} size={64} />
                 <div className="flex flex-col gap-1">
                   <b className="font-semibold">{x.fullName}</b>
-                  {x.headline && <p className="text-[13px] text-muted">{x.headline}</p>}
+                  {x.headline && <p className="text-[12px] text-muted">{x.headline}</p>}
                 </div>
               </Link>
             ))}
           </section>
           <section id="reviews" className="flex scroll-mt-20 flex-col gap-3">
             <div className="flex flex-wrap items-center gap-3">
-              <h2 className="text-[19px]">{t('reviews')}</h2>
+              <h2 className="text-[17px]">{t('reviews')}</h2>
               {course.rating && (
                 <>
                   <Stars
@@ -156,7 +157,7 @@ export function CourseView({
           />
           {related.length > 0 && (
             <section className="flex flex-col gap-3">
-              <h2 className="text-[19px]">{t('related')}</h2>
+              <h2 className="text-[17px]">{t('related')}</h2>
               <CardGrid>
                 {related.map((r) => (
                   <CourseCard key={r.id} course={r} />
@@ -209,7 +210,7 @@ function PreviewFrame({
         {/* eslint-enable @next/next/no-img-element */}
         {firstFree && (
           <>
-            <span className="absolute bottom-4 left-4 inline-flex max-w-[calc(100%-2rem)] items-center gap-2 rounded-[10px] bg-[rgb(15_23_42/0.55)] px-3 py-[7px] text-[13.5px] font-medium text-[#fff] backdrop-blur-md dark:bg-transparent dark:font-semibold">
+            <span className="absolute bottom-4 left-4 inline-flex max-w-[calc(100%-2rem)] items-center gap-2 rounded-[10px] bg-[rgb(15_23_42/0.55)] px-3 py-[7px] text-[12.5px] font-medium text-[#fff] backdrop-blur-md dark:bg-transparent dark:font-semibold">
               <Icon name="video" size={15} className="dark:hidden" />
               <span className="truncate">{t('previewOf', { title: firstFree.title })}</span>
             </span>

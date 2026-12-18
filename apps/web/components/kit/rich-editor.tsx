@@ -52,7 +52,7 @@ export function RichEditor({
   })
   return (
     <div className="flex flex-col gap-1.5">
-      <span id={id} className="text-[13px] font-bold">
+      <span id={id} className="text-[12px] font-bold">
         {label}
       </span>
       <div className="rule bg-white focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ink">
@@ -118,7 +118,7 @@ function Toolbar({ editor }: { editor: Editor }) {
           type="button"
           aria-pressed={active}
           onClick={run}
-          className={`border-r border-hairline px-3 py-[7px] text-[13px] font-bold ${active ? 'bg-cta text-white' : 'hover:bg-hover'} ${cls ?? ''}`}
+          className={`border-r border-hairline px-3 py-[7px] text-[12px] font-bold ${active ? 'bg-cta text-white' : 'hover:bg-hover'} ${cls ?? ''}`}
         >
           {label}
         </button>

@@ -47,14 +47,14 @@ export function DataTable<T>({
             {columns.map((c) => (
               <div key={c.key} className="flex items-start justify-between gap-3">
                 <Label>{c.header}</Label>
-                <div className="text-right text-[13px]">{c.cell(r)}</div>
+                <div className="text-right text-[12px]">{c.cell(r)}</div>
               </div>
             ))}
           </li>
         ))}
       </ul>
       <div className="hidden overflow-x-auto glass sm:block">
-        <table className="w-full border-collapse text-[13px]">
+        <table className="w-full border-collapse text-[12px]">
           {caption && <caption className="sr-only">{caption}</caption>}
           <thead>
             <tr>
@@ -124,7 +124,7 @@ export function Pager({
   const from = (page - 1) * pageSize + 1
   return (
     <nav aria-label={t('pagination')} className="flex flex-wrap items-center justify-between gap-3">
-      <p className="text-[13px] text-muted">
+      <p className="text-[12px] text-muted">
         {t('range', { from, to: Math.min(total, page * pageSize), total })}
       </p>
       <div className="flex gap-1.5">
@@ -132,7 +132,7 @@ export function Pager({
           {t('prev')}
         </Button>
         <span
-          className="rounded-[9px] bg-cta px-3.5 py-2 text-[13px] font-semibold text-white"
+          className="rounded-[9px] bg-cta px-3.5 py-2 text-[12px] font-semibold text-white"
           aria-current="page"
         >
           {page} / {pages}

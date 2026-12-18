@@ -8,7 +8,6 @@ import { ButtonLink } from '@/components/ui/button'
 import { Avatar } from '@/components/ui/display'
 import { Icon } from '@/components/ui/icon'
 import { Menu, menuItemClass } from '@/components/ui/menu'
-import { LanguageSwitcher } from '@/components/kit/language-switcher'
 import { Logo } from '@/components/kit/course-bits'
 import { ThemeToggle } from '@/components/kit/theme-toggle'
 
@@ -90,9 +89,7 @@ export function PublicHeader() {
           ))}
         </nav>
         <div className="flex-1" />
-        <div className="hidden lg:block">
-          <LanguageSwitcher />
-        </div>
+        <div className="hidden lg:block"></div>
         <ThemeToggle className="max-sm:hidden" />
         {status === 'authenticated' ? (
           <AvatarMenu />
@@ -130,7 +127,6 @@ export function PublicHeader() {
               </Link>
             ))}
             <div className="flex items-center gap-2 px-3 py-2">
-              <LanguageSwitcher />
               <ThemeToggle className="sm:hidden" />
             </div>
           </Menu>
@@ -160,11 +156,11 @@ export function Footer() {
         <div className="flex flex-wrap items-start justify-between gap-6">
           <div className="flex max-w-[260px] flex-col gap-2.5">
             <Logo />
-            <p className="text-[13px] text-muted">{t('tagline')}</p>
+            <p className="text-[12px] text-muted">{t('tagline')}</p>
           </div>
           <nav aria-label={t('legal')} className="flex flex-wrap gap-x-[22px] gap-y-2 pt-1.5">
             {links.map(([href, label]) => (
-              <Link key={href} href={href} className="text-[13px] text-body hover:text-ink">
+              <Link key={href} href={href} className="text-[12px] text-body hover:text-ink">
                 {label}
               </Link>
             ))}
