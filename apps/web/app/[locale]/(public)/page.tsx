@@ -25,7 +25,8 @@ export default function Home() {
   return (
     <>
       <ContinueBar />
-      <Suspense fallback={<Hero />}>
+      {/* A carousel-sized blank frame while it loads, so the old hero never flashes first. */}
+      <Suspense fallback={<CarouselFrame />}>
         <HomeHero />
       </Suspense>
       <Suspense fallback={<GridFallback />}>
@@ -59,9 +60,22 @@ async function HomeHero() {
   const c = await homeCarousel()
   if (!c) return <Hero />
   return (
+    <CarouselFrame>
+      <HeroCarousel slides={c.slides} interval={c.interval} />
+    </CarouselFrame>
+  )
+}
+
+function CarouselFrame({ children }: { children?: React.ReactNode }) {
+  return (
     <div className="relative z-10 px-2.5 pt-4 sm:px-7 sm:pt-5">
       <div className="mx-auto max-w-[1180px]">
-        <HeroCarousel slides={c.slides} interval={c.interval} />
+        {children ?? (
+          <div
+            aria-hidden
+            className="aspect-video w-full animate-pulse rounded-[18px] bg-surface sm:rounded-3xl"
+          />
+        )}
       </div>
     </div>
   )
