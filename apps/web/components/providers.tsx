@@ -31,6 +31,8 @@ export function Providers({ children }: { children: ReactNode }) {
       </Suspense>
       <Toaster
         position="bottom-center"
+        // Every action confirms with a toast that stays 2 seconds (client update 2026-12-19).
+        duration={2000}
         toastOptions={{
           unstyled: true,
           classNames: {

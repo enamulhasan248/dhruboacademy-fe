@@ -2,6 +2,7 @@
 
 import { useMutation } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
+import { toast } from 'sonner'
 import { resendVerification } from '@/lib/api/endpoints/auth'
 import { useSession } from '@/lib/auth/session'
 import { Button } from '@/components/ui/button'
@@ -11,7 +12,10 @@ import { Banner } from '@/components/ui/display'
 export function VerifyBanner() {
   const t = useTranslations('account')
   const { user } = useSession()
-  const m = useMutation({ mutationFn: resendVerification })
+  const m = useMutation({
+    mutationFn: resendVerification,
+    onSuccess: () => toast.success(t('verifySentToast')),
+  })
   if (!user || user.emailVerifiedAt) return null
   return (
     <Banner

@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
+import { toast } from 'sonner'
 import { useState } from 'react'
 import { myReview, saveReview, type Review } from '@/lib/api/endpoints/community'
 import { useErrorMessage } from '@/lib/api/use-error-message'
@@ -24,7 +25,10 @@ function Form({ courseId, existing }: { courseId: string; existing: Review | nul
   const [body, setBody] = useState(existing?.body ?? '')
   const m = useMutation({
     mutationFn: () => saveReview(courseId, { rating, body: body.trim() || undefined }),
-    onSuccess: (r) => qc.setQueryData(['reviews', 'mine', courseId], r),
+    onSuccess: (r) => (
+      toast.success(t('savedToast')),
+      qc.setQueryData(['reviews', 'mine', courseId], r)
+    ),
   })
   return (
     <Card as="section">

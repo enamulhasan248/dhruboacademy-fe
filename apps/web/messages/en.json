@@ -284,7 +284,8 @@
     "bodyLabel": "What did you think? (optional)",
     "submit": "Save review",
     "saved": "Thanks! Your review is saved.",
-    "more": "Show more reviews"
+    "more": "Show more reviews",
+    "savedToast": "Review saved"
   },
   "home": {
     "metaTitle": "Dhrubo Academy — Master HSC Science",
@@ -629,7 +630,8 @@
       "badBody": "Check that you opened the whole link from the email, or request a new one."
     },
     "show": "Show",
-    "hide": "Hide"
+    "hide": "Hide",
+    "passwordChangedToast": "Password changed"
   },
   "account": {
     "myLearning": "My learning",
@@ -653,7 +655,8 @@
     "continueLearning": "Continue Learning",
     "yourCourses": "Your courses",
     "recommended": "Recommended for You",
-    "resumeLesson": "Resume Lesson"
+    "resumeLesson": "Resume Lesson",
+    "verifySentToast": "Verification email sent"
   },
   "profile": {
     "title": "Profile",
@@ -881,13 +884,14 @@
     "uploading": "Uploading…",
     "processing": "Processing — students see it when it is ready.",
     "thumbRuleTitle": "The thumbnail must be in a 16:9 aspect ratio (landscape).",
-    "thumbRuleBody": "Use 1280 × 720 or 1920 × 1080 px · {types}. Images in another shape are not accepted, but you can crop them to 16:9 here.",
+    "thumbRuleBody": "Use 1280 × 720 or 1920 × 1080 px · JPG, PNG or WebP · up to 5 MB. Images in another shape are not accepted, but you can crop them to 16:9 here.",
     "thumbChoose": "Choose a 16:9 image",
     "thumbShown": "Shown on course cards, the course page and checkout, always at 16:9.",
     "thumbWrongRatio": "This image is {ratio} ({w} × {h} px), not 16:9.",
     "thumbWrongRatioBody": "Course thumbnails must be 16:9. Crop it to 16:9 (the centre is kept) or choose another image.",
     "thumbCrop": "Crop to 16:9 and upload",
-    "uploadedToast": "{name} uploaded"
+    "uploadedToast": "{name} uploaded",
+    "thumbTooBig": "This image is {mb} MB. Course thumbnails can be up to 5 MB."
   },
   "coupons": {
     "invalid": "Please check this field.",
@@ -1164,7 +1168,7 @@
       "outline": "Outline",
       "editingDraft": "Editing draft. Live version published {date}.",
       "neverPublished": "Draft — students cannot see this lesson until you publish it.",
-      "save": "Save",
+      "save": "Save draft",
       "preview": "Preview as student",
       "publish": "Publish lesson",
       "published": "Lesson published. Students see it now.",
@@ -1196,7 +1200,8 @@
       "reload": "Reload",
       "file": "File",
       "freePreviewOn": "Marked as a free preview",
-      "freePreviewOff": "No longer a free preview"
+      "freePreviewOff": "No longer a free preview",
+      "draftSavedToast": "Draft saved"
     },
     "quiz": {
       "outline": "Outline",
