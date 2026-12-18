@@ -68,7 +68,7 @@ export default function StudioDashboard() {
                   value={list.filter((c) => c.status === 'PUBLISHED').length}
                 />
               </div>
-              <h2 className="text-lg sm:text-[22px]">{t('myCourses')}</h2>
+              <h2 className="text-lg sm:text-[20px]">{t('myCourses')}</h2>
               <CardGrid>
                 {list.map((c) => (
                   <StudioCourseCard key={c.id} course={c} />

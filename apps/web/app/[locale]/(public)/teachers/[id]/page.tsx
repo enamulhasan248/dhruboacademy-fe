@@ -29,7 +29,7 @@ async function Profile({ params }: PageProps<'/[locale]/teachers/[id]'>) {
       <div className="flex animate-fade-in flex-col items-start gap-7 glass p-[22px] sm:flex-row sm:items-center sm:p-8">
         <Avatar name={x.fullName} url={x.avatarUrl} size={136} />
         <div className="flex flex-col gap-2.5">
-          <h1 className="text-3xl sm:text-[40px]">{x.fullName}</h1>
+          <h1 className="text-3xl sm:text-[38px]">{x.fullName}</h1>
           {x.headline && (
             <div>
               <Tag color="bg-glow/60">{x.headline}</Tag>
@@ -38,7 +38,7 @@ async function Profile({ params }: PageProps<'/[locale]/teachers/[id]'>) {
           {x.bio && <p className="max-w-[620px] whitespace-pre-line text-body">{x.bio}</p>}
         </div>
       </div>
-      <h2 className="text-2xl sm:text-[30px]">{t('coursesTaught')}</h2>
+      <h2 className="text-2xl sm:text-[28px]">{t('coursesTaught')}</h2>
       <CardGrid>
         {data.courses.map((c, i) => (
           <div

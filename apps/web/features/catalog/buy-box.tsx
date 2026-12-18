@@ -60,7 +60,7 @@ export function BuyBox({ course, outline }: { course: CourseDetail; outline: Out
     return (
       <div className="flex flex-col gap-2.5">
         <Price amount={course.price} className="text-3xl font-bold" />
-        <p className="text-[13px] text-muted">{t('ownCourse')}</p>
+        <p className="text-[12px] text-muted">{t('ownCourse')}</p>
         <ButtonLink full href={`/studio/courses/${course.id}`}>
           {t('openStudio')}
         </ButtonLink>
@@ -79,7 +79,7 @@ export function BuyBox({ course, outline }: { course: CourseDetail; outline: Out
     <div className="flex flex-col gap-3.5">
       <div className="flex flex-col items-stretch gap-3 text-center">
         <span className="text-sm text-body">{t('pricing')}</span>
-        <Price amount={course.price} className="text-[32px] font-bold tracking-tight" />
+        <Price amount={course.price} className="text-[30px] font-bold tracking-tight" />
         <ButtonLink
           variant="primary"
           full
@@ -95,7 +95,7 @@ export function BuyBox({ course, outline }: { course: CourseDetail; outline: Out
           </ButtonLink>
         )}
         {!free && (
-          <TextLink href={checkoutHref(course.slug, v.anonymous, true)} className="text-[13px]">
+          <TextLink href={checkoutHref(course.slug, v.anonymous, true)} className="text-[12px]">
             {t('haveCoupon')}
           </TextLink>
         )}
@@ -103,7 +103,7 @@ export function BuyBox({ course, outline }: { course: CourseDetail; outline: Out
       <div className="h-px bg-line" />
       <ul className="flex flex-col gap-2.5">
         {features.map(([icon, text]) => (
-          <li key={icon} className="flex items-center gap-2.5 text-[13px] text-body">
+          <li key={icon} className="flex items-center gap-2.5 text-[12px] text-body">
             <Icon name={icon} size={16} className="text-ink" />
             {text}
           </li>

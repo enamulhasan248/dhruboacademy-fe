@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
+import { toast } from 'sonner'
 import { acquisition, adSpend, addAdSpend, deleteAdSpend } from '@/lib/api/endpoints/admin'
 import { useErrorMessage } from '@/lib/api/use-error-message'
 import { useFormat } from '@/lib/format/use-format'
@@ -52,7 +53,7 @@ export default function AcquisitionPage() {
         amount: Number(v.amount),
         note: v.note || undefined,
       }),
-    onSuccess: refresh,
+    onSuccess: () => (toast.success(t('saved')), refresh()),
   })
   return (
     <>
@@ -146,7 +147,9 @@ export default function AcquisitionPage() {
                     <Button
                       size="sm"
                       variant="ghost"
-                      onClick={() => deleteAdSpend(r.id).then(refresh)}
+                      onClick={() =>
+                        deleteAdSpend(r.id).then(() => (toast.success(t('removed')), refresh()))
+                      }
                     >
                       {t('remove')}
                     </Button>

@@ -42,7 +42,7 @@ export default function OrderPage() {
               </p>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h1 className="text-2xl sm:text-[34px]">{o.orderNo}</h1>
+              <h1 className="text-2xl sm:text-[32px]">{o.orderNo}</h1>
               <div className="flex flex-wrap gap-2">
                 <StatusBadge status={o.status} />
                 <Button size="sm" icon="dl" className="print:hidden" onClick={() => window.print()}>
@@ -54,7 +54,7 @@ export default function OrderPage() {
               <Card>
                 <Label>{t('course')}</Label>
                 <h2 className="text-base">{o.courseTitle}</h2>
-                <p className="text-[13px] text-muted">
+                <p className="text-[12px] text-muted">
                   {f.dateTime(o.paidAt ?? o.createdAt)} (Asia/Dhaka)
                 </p>
                 <div className="flex flex-wrap gap-2 print:hidden">
@@ -95,7 +95,7 @@ export default function OrderPage() {
                 </dl>
               </Card>
             </div>
-            <h2 className="text-lg sm:text-[22px]">{t('attempts')}</h2>
+            <h2 className="text-lg sm:text-[20px]">{t('attempts')}</h2>
             <DataTable
               rows={o.payments}
               rowKey={(p) => p.id}
@@ -118,7 +118,7 @@ export default function OrderPage() {
             />
             {o.refunds.length > 0 && (
               <>
-                <h2 className="text-lg sm:text-[22px]">{t('refunds')}</h2>
+                <h2 className="text-lg sm:text-[20px]">{t('refunds')}</h2>
                 <DataTable
                   rows={o.refunds}
                   rowKey={(r) => r.id}

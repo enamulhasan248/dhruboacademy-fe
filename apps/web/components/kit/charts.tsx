@@ -96,7 +96,7 @@ export function Bars({
     <ul className="flex flex-col gap-2.5">
       {items.map((it, i) => (
         <li key={i} className="grid grid-cols-[minmax(0,140px)_1fr_auto] items-center gap-3">
-          <span className="truncate text-[13px] font-semibold">{it.label}</span>
+          <span className="truncate text-[12px] font-semibold">{it.label}</span>
           <span className="h-2.5 border border-hairline bg-white">
             <span
               className={`block h-full ${PALETTE[i % PALETTE.length]}`}

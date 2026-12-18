@@ -48,13 +48,13 @@ function Team() {
   const set = (rows: CourseTeacher[]) => qc.setQueryData(['studio', 'team', id], rows)
   const add = useMutation({
     mutationFn: (userId: string) => addTeacher(id, userId),
-    onSuccess: (r) => (set(r), setAdding(false), setQ('')),
+    onSuccess: (r) => (set(r), setAdding(false), setQ(''), toast.success(t('added'))),
     onError: (e) => toast.error(errorMessage(e)),
   })
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg sm:text-[22px]">{t('title')}</h2>
+        <h2 className="text-lg sm:text-[20px]">{t('title')}</h2>
         <Button size="sm" variant="primary" icon="plus" onClick={() => setAdding(true)}>
           {t('add')}
         </Button>
@@ -96,7 +96,7 @@ function Team() {
           />
         )}
       </QueryView>
-      <p className="text-[13px] text-muted">{t('adminNote')}</p>
+      <p className="text-[12px] text-muted">{t('adminNote')}</p>
       <Dialog open={adding} onClose={() => (setAdding(false), setQ(''))} title={t('add')}>
         <p className="text-sm">{t('addBody')}</p>
         <TextField

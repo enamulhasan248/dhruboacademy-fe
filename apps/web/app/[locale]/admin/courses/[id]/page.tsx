@@ -2,6 +2,7 @@
 
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
+import { toast } from 'sonner'
 import { useParams } from 'next/navigation'
 import { useState } from 'react'
 import {
@@ -47,7 +48,7 @@ export default function AdminCoursePage() {
           <>
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="flex flex-col gap-1.5">
-                <h1 className="text-2xl sm:text-[30px]">{course.title}</h1>
+                <h1 className="text-2xl sm:text-[28px]">{course.title}</h1>
                 <div className="flex flex-wrap items-center gap-2 text-sm">
                   <StatusBadge status={course.deletedAt ? 'DELETED' : course.status} />
                   <span>{Number(course.price) ? f.money(course.price) : c('free')}</span>
@@ -222,6 +223,7 @@ function Orders({ courseId }: { courseId: string }) {
 }
 
 function Coupons({ courseId }: { courseId: string }) {
+  const c = useTranslations('common')
   const q = useQuery({
     queryKey: ['admin', 'coupons', { courseId }],
     queryFn: () => adminCoupons({ courseId, pageSize: 100 }),
@@ -235,9 +237,10 @@ function Coupons({ courseId }: { courseId: string }) {
           <CouponTable
             coupons={p.items}
             onToggle={(x) =>
-              updateAdminCoupon(x.id, { isActive: !x.isActive }).then(() =>
-                qc.invalidateQueries({ queryKey: ['admin', 'coupons'] }),
-              )
+              updateAdminCoupon(x.id, { isActive: !x.isActive }).then(() => {
+                toast.success(c('actionDone'))
+                return qc.invalidateQueries({ queryKey: ['admin', 'coupons'] })
+              })
             }
           />
         )}
@@ -248,6 +251,7 @@ function Coupons({ courseId }: { courseId: string }) {
 }
 
 function Reviews({ courseId }: { courseId: string }) {
+  const c = useTranslations('common')
   const t = useTranslations('admin.course')
   const f = useFormat()
   const qc = useQueryClient()
@@ -279,7 +283,12 @@ function Reviews({ courseId }: { courseId: string }) {
                         {t('hide')}
                       </Button>
                     ) : (
-                      <Button size="sm" onClick={() => showReview(r.id).then(refresh)}>
+                      <Button
+                        size="sm"
+                        onClick={() =>
+                          showReview(r.id).then(() => (toast.success(c('actionDone')), refresh()))
+                        }
+                      >
                         {t('show')}
                       </Button>
                     )}

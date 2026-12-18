@@ -34,7 +34,7 @@ export function AboutBody({ c, locale }: { c: AboutContent; locale: string }) {
               {L(c.kicker)}
             </Kicker>
             <h1
-              className="max-w-[560px] animate-fade-in text-4xl leading-[1.06] sm:text-[58px]"
+              className="max-w-[560px] animate-fade-in text-4xl leading-[1.06] sm:text-[56px]"
               style={{ animationDelay: '60ms' }}
             >
               {L(c.title)} <span className="text-highlight">{L(c.highlight)}</span>
@@ -44,7 +44,7 @@ export function AboutBody({ c, locale }: { c: AboutContent; locale: string }) {
                 L(p) && (
                   <p
                     key={i}
-                    className="max-w-[600px] animate-fade-in text-[15px] text-ink/85 sm:text-[17px] dark:text-body"
+                    className="max-w-[600px] animate-fade-in text-[14px] text-ink/85 sm:text-[16px] dark:text-body"
                     style={{ animationDelay: `${120 + i * 40}ms` }}
                   >
                     {L(p)}
@@ -125,8 +125,8 @@ export function AboutBody({ c, locale }: { c: AboutContent; locale: string }) {
               <span className="hidden text-[#34d399] drop-shadow-[0_0_8px_rgb(52_211_153/0.5)] dark:inline-flex">
                 <Icon name={STAT_ICONS[i]} size={38} />
               </span>
-              <h3 className="text-[17px]">{L(s.title)}</h3>
-              <p className="text-[13.5px] text-body">{L(s.text)}</p>
+              <h3 className="text-[16px]">{L(s.title)}</h3>
+              <p className="text-[12.5px] text-body">{L(s.text)}</p>
             </li>
           ))}
         </ul>

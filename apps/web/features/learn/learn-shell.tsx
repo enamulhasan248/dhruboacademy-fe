@@ -53,7 +53,7 @@ export function LearnShell({
         <header className="flex items-center gap-4 glass px-4 py-2.5">
           <Link
             href={backHref}
-            className="flex items-center gap-1.5 text-[13px] font-semibold whitespace-nowrap text-body hover:text-cta"
+            className="flex items-center gap-1.5 text-[12px] font-semibold whitespace-nowrap text-body hover:text-cta"
           >
             <Icon name="back" size={16} />
             <span className="hidden sm:inline">{backLabel}</span>

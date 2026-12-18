@@ -154,7 +154,7 @@ export default function ContentPage() {
               <Card>
                 <h2 className="text-base">{t('checklist')}</h2>
                 {checklist.map(([ok, label]) => (
-                  <div key={label} className="flex items-start gap-2 text-[13px]">
+                  <div key={label} className="flex items-start gap-2 text-[12px]">
                     <span
                       className={`mt-0.5 size-4 shrink-0 rounded-[5px] border border-glass-edge ${ok ? 'bg-mint' : 'bg-yellow'}`}
                       aria-hidden
@@ -176,6 +176,7 @@ export default function ContentPage() {
                   title,
                   sortKey: keyAfterLast(parent ? parent.children : nodes),
                 })
+                toast.success(t('createdToast', { title }))
                 await refresh()
                 if (nodeType === 'LESSON')
                   router.push(`/studio/courses/${id}/lessons/${created.id}`)
@@ -183,6 +184,7 @@ export default function ContentPage() {
               }}
               onRename={async (n, title) => {
                 await updateNode(n.id, { lockVersion: n.lockVersion, title })
+                toast.success(t('renamedToast'))
                 await refresh()
               }}
               onMove={async (n, parent) => {
@@ -401,6 +403,7 @@ function NodeDialogs({
         body={extra ? t('deleteBodyMany', { n: extra }) : t('deleteBody')}
         confirmLabel={t('delete')}
         onConfirm={() => onDelete(dialog.node)}
+        done={false}
       />
     )
   }

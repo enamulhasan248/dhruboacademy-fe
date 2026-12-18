@@ -66,7 +66,7 @@ function QuizIntro({
         const pass = Number(q.passPercent)
         return (
           <div className="flex flex-col gap-5">
-            <h1 className="text-[28px] sm:text-[38px]">{q.title}</h1>
+            <h1 className="text-[26px] sm:text-[36px]">{q.title}</h1>
             <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
               {[
                 [t('questions'), q.questionCount],
@@ -84,7 +84,7 @@ function QuizIntro({
               ].map(([label, value]) => (
                 <div key={String(label)} className="flex flex-col gap-0.5 rule bg-white p-3.5">
                   <Label>{label}</Label>
-                  <b className="text-[22px]">{value}</b>
+                  <b className="text-[20px]">{value}</b>
                 </div>
               ))}
             </div>
@@ -113,7 +113,7 @@ function QuizIntro({
             )}
             {q.inProgressAttemptId && <Banner tone="info">{t('unfinished')}</Banner>}
             {usedUp && (
-              <p className="text-[13px] text-muted">{t('usedUp', { max: q.maxAttempts ?? 0 })}</p>
+              <p className="text-[12px] text-muted">{t('usedUp', { max: q.maxAttempts ?? 0 })}</p>
             )}
             {start.isError && <Banner tone="error">{errorMessage(start.error)}</Banner>}
             <div className="flex flex-wrap gap-3">
@@ -262,7 +262,7 @@ function AttemptForm({
             {t('questionOf', { n: i + 1, total: attempt.questions.length })} ·{' '}
             {multi ? t('chooseAll') : t('chooseOne')}
           </Label>
-          <div className="mt-2 text-[22px] font-bold sm:text-[28px]">
+          <div className="mt-2 text-[20px] font-bold sm:text-[26px]">
             <RichText doc={q.prompt} />
           </div>
         </div>
@@ -330,9 +330,9 @@ function QuizResult({
   const passed = attempt.result?.passed
   return (
     <div className="flex flex-col gap-5">
-      <h1 className="text-[28px] sm:text-[38px]">{t('resultTitle')}</h1>
+      <h1 className="text-[26px] sm:text-[36px]">{t('resultTitle')}</h1>
       <Card>
-        <div className="text-[56px] font-bold">{pct}%</div>
+        <div className="text-[54px] font-bold">{pct}%</div>
         <ProgressBar percent={pct} color={pass && !passed ? 'bg-red' : 'bg-mint'} />
         {pass > 0 && (
           <div>
@@ -342,7 +342,7 @@ function QuizResult({
           </div>
         )}
       </Card>
-      <h2 className="text-lg sm:text-[22px]">{t('review')}</h2>
+      <h2 className="text-lg sm:text-[20px]">{t('review')}</h2>
       {attempt.questions.map((q, k) => {
         const chosen = q.options
           .filter((o) => q.selectedOptionIds.includes(o.id))

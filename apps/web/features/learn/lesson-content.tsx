@@ -80,7 +80,7 @@ export function LessonContent({
           <div>
             <StatusBadge status="PROCESSING" />
           </div>
-          <p className="text-[13px] text-muted">{t('processing')}</p>
+          <p className="text-[12px] text-muted">{t('processing')}</p>
           <div>
             <Button size="sm" onClick={() => media.refetch()}>
               {t('checkAgain')}

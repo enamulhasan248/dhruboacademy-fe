@@ -69,7 +69,6 @@ export const resetUserPassword = (id: Id, mode: 'email' | 'temp') =>
 export const createTeacher = (body: {
   email: string
   fullName: string
-  preferredLocale: Locale
   bio?: string
   headline?: string
   sendWelcome: boolean

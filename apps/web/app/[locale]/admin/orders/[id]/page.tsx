@@ -24,7 +24,7 @@ export default function AdminOrderPage() {
       {(o) => (
         <>
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl sm:text-[30px]">{o.orderNo}</h1>
+            <h1 className="text-2xl sm:text-[28px]">{o.orderNo}</h1>
             <StatusBadge status={o.status} />
           </div>
           <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">

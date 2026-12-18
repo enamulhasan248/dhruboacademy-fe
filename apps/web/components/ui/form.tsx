@@ -25,7 +25,7 @@ function FieldWrap({
   return (
     <div className={`flex min-w-0 flex-col gap-1.5 ${wrap ?? ''}`}>
       {label && (
-        <label htmlFor={id} className="text-[13px] font-semibold">
+        <label htmlFor={id} className="text-[12px] font-semibold">
           {label}
         </label>
       )}
@@ -199,7 +199,7 @@ export function Segmented<T extends string>({
       {options.map(([v, l]) => (
         <label
           key={v}
-          className={`cursor-pointer rounded-full px-4 py-[7px] text-[13px] font-semibold transition-colors duration-200 has-focus-visible:outline-3 has-focus-visible:outline-[#7dd3fc] ${value === v ? 'bg-cta text-white' : 'text-body hover:bg-white'}`}
+          className={`cursor-pointer rounded-full px-4 py-[7px] text-[12px] font-semibold transition-colors duration-200 has-focus-visible:outline-3 has-focus-visible:outline-[#7dd3fc] ${value === v ? 'bg-cta text-white' : 'text-body hover:bg-white'}`}
         >
           <input
             type="radio"

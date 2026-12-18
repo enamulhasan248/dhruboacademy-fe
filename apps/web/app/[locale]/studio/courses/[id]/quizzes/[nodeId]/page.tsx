@@ -80,7 +80,7 @@ function QuizEditor({ quiz, nodeLock }: { quiz: StudioQuiz; nodeLock: number }) 
   })
   const rename = useMutation({
     mutationFn: (title: string) => updateNode(quiz.nodeId, { lockVersion: nodeLock, title }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['studio'] }),
+    onSuccess: () => (toast.success(t('renamed')), qc.invalidateQueries({ queryKey: ['studio'] })),
     onError,
   })
   const add = useMutation({
@@ -94,7 +94,7 @@ function QuizEditor({ quiz, nodeLock }: { quiz: StudioQuiz; nodeLock: number }) 
           { label: t('optionN', { n: 2 }), isCorrect: false, sortKey: 'a1' },
         ],
       }),
-    onSuccess: set,
+    onSuccess: (q) => (set(q), toast.success(t('questionAdded'))),
     onError,
   })
   const publish = useMutation({
@@ -204,7 +204,10 @@ function QuizEditor({ quiz, nodeLock }: { quiz: StudioQuiz; nodeLock: number }) 
           onMove={(dir) => {
             const rest = sorted.filter((x) => x.id !== q.id)
             const target = Math.max(0, Math.min(rest.length, i + dir))
-            updateQuestion(q.id, toInput(q, keyAt(rest, target))).then(set, onError)
+            updateQuestion(q.id, toInput(q, keyAt(rest, target))).then(
+              (r) => (set(r), toast.success(t('reordered'))),
+              onError,
+            )
           }}
           first={i === 0}
           last={i === sorted.length - 1}
@@ -313,7 +316,7 @@ function QuestionCard({
         })),
       })
     },
-    onSuccess: (quiz) => (onSaved(quiz), setDirty(false)),
+    onSuccess: (quiz) => (onSaved(quiz), setDirty(false), toast.success(t('questionSaved'))),
     onError: (e) => toast.error(errorMessage(e)),
   })
   const single = type !== 'MULTIPLE_CHOICE'
@@ -389,7 +392,7 @@ function QuestionCard({
         />
       </div>
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1.5 text-[13px] font-bold">
+        <legend className="mb-1.5 text-[12px] font-bold">
           {single ? t('optionsOne') : t('optionsMany')}
         </legend>
         {options.map((o, i) => (

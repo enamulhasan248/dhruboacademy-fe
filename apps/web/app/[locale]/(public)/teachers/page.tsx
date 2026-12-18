@@ -27,7 +27,7 @@ export default async function TeachersPage() {
         <Kicker darkOnly className="self-center!">
           {t('kickerDark')}
         </Kicker>
-        <h1 className="text-[32px] sm:text-[50px]">
+        <h1 className="text-[30px] sm:text-[48px]">
           {t('titleA')} <span className="dark:text-highlight">{t('titleB')}</span>
         </h1>
         <p className="text-base text-body">{t('sub')}</p>

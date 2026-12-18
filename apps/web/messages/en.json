@@ -72,7 +72,8 @@
     "pdfCount": "{n, plural, one {# PDF Note} other {# PDF Notes}}",
     "classesCount": "{n, plural, one {# Class} other {# Classes}}",
     "quizCount": "{n, plural, one {# MCQ Test} other {# MCQ Tests}}",
-    "enrollNow": "Enroll Now"
+    "enrollNow": "Enroll Now",
+    "actionDone": "Done. Your change has been saved."
   },
   "errors": {
     "generic": "Something went wrong. Please try again.",
@@ -357,7 +358,14 @@
     "mentorsSub": "Learn from Bangladesh's top university graduates and educators",
     "mentorsSubDark": "Learn from the best in Bangladesh",
     "reviewsKicker": "Testimonials",
-    "reviewsSub": "Success stories from board examinees and university aspirants"
+    "reviewsSub": "Success stories from board examinees and university aspirants",
+    "carousel": {
+      "label": "Featured",
+      "choose": "Choose slide",
+      "slideOf": "{n} of {total}: {alt}",
+      "previous": "Previous slide",
+      "next": "Next slide"
+    }
   },
   "catalog": {
     "title": "All HSC Science Courses",
@@ -383,10 +391,13 @@
     "titleC": "Courses",
     "sub": "Master your HSC syllabus with Bangladesh's top educators, live classes, and structured notes.",
     "searchLabel": "Search courses",
-    "searchPlaceholder": "Search courses, topics, or mentors…",
+    "searchPlaceholder": "Search courses, mentors or #hashtags…",
     "explore": "Explore",
     "showing": "Showing {n} of {total} courses",
-    "footnote": "Designed for HSC Science · Dhrubo Academy"
+    "footnote": "Designed for HSC Science · Dhrubo Academy",
+    "popularTags": "Popular hashtags",
+    "taggedWith": "Courses tagged <b>{tag}</b>",
+    "clearTag": "Clear hashtag"
   },
   "search": {
     "title": "Search",
@@ -868,7 +879,15 @@
     "choose": "Choose file",
     "dropHint": "or drop it here",
     "uploading": "Uploading…",
-    "processing": "Processing — students see it when it is ready."
+    "processing": "Processing — students see it when it is ready.",
+    "thumbRuleTitle": "The thumbnail must be in a 16:9 aspect ratio (landscape).",
+    "thumbRuleBody": "Use 1280 × 720 or 1920 × 1080 px · {types}. Images in another shape are not accepted, but you can crop them to 16:9 here.",
+    "thumbChoose": "Choose a 16:9 image",
+    "thumbShown": "Shown on course cards, the course page and checkout, always at 16:9.",
+    "thumbWrongRatio": "This image is {ratio} ({w} × {h} px), not 16:9.",
+    "thumbWrongRatioBody": "Course thumbnails must be 16:9. Crop it to 16:9 (the centre is kept) or choose another image.",
+    "thumbCrop": "Crop to 16:9 and upload",
+    "uploadedToast": "{name} uploaded"
   },
   "coupons": {
     "invalid": "Please check this field.",
@@ -895,7 +914,10 @@
     "resume": "Resume",
     "raise": "Raise limit",
     "course": "Course",
-    "platformWide": "All courses"
+    "platformWide": "All courses",
+    "pausedToast": "Coupon paused",
+    "resumedToast": "Coupon resumed",
+    "createdToast": "Coupon created"
   },
   "audit": {
     "none": "No changes recorded yet.",
@@ -1059,11 +1081,10 @@
       "slugHint": "Made from the title. Lowercase letters, numbers and dashes. Leave empty for a Bangla title.",
       "slugInvalid": "Use lowercase letters, numbers and dashes only.",
       "subtitle": "One-line summary",
-      "language": "Language (one only)",
-      "languageHint": "The language the course is taught in. It locks once a lesson is published.",
       "overview": "Overview (shown free to visitors)",
       "youAreAdmin": "You will be the course admin of this course. It stays a private draft until you publish it.",
-      "save": "Save and start building"
+      "save": "Save and start building",
+      "created": "Course created. It stays a private draft until you publish it."
     },
     "ws": {
       "myCourses": "My courses",
@@ -1135,7 +1156,9 @@
       "noTargets": "There is no other place this item can go.",
       "titleLabel": "Title",
       "save": "Save",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "createdToast": "“{title}” added",
+      "renamedToast": "Renamed"
     },
     "lesson": {
       "outline": "Outline",
@@ -1171,7 +1194,9 @@
       "staleTitle": "This lesson changed",
       "staleBody": "Someone else saved this lesson. Reload to see the latest version.",
       "reload": "Reload",
-      "file": "File"
+      "file": "File",
+      "freePreviewOn": "Marked as a free preview",
+      "freePreviewOff": "No longer a free preview"
     },
     "quiz": {
       "outline": "Outline",
@@ -1227,15 +1252,17 @@
       "explanationHint": "Why this answer is right",
       "saveQuestion": "Save question",
       "deleteTitle": "Delete question {n}?",
-      "deleteBody": "Past attempts keep their answers; the question disappears from new attempts."
+      "deleteBody": "Past attempts keep their answers; the question disappears from new attempts.",
+      "renamed": "Quiz renamed",
+      "questionAdded": "Question added",
+      "questionSaved": "Question saved",
+      "reordered": "Question moved"
     },
     "details": {
       "title": "Title",
       "subtitle": "One-line summary",
       "overview": "Overview",
       "thumbnail": "Thumbnail",
-      "language": "Language",
-      "languageHint": "Locked once a lesson is published.",
       "slug": "Web address (slug)",
       "slugHint": "Changing it keeps the old link working through a redirect.",
       "slugInvalid": "Use lowercase letters, numbers and dashes only.",
@@ -1304,7 +1331,8 @@
       "remove": "Remove",
       "removeTitle": "Remove {name}?",
       "removeBody": "They lose access to this course in the studio.",
-      "adminNote": "To make someone else the course admin, ask the platform administrator."
+      "adminNote": "To make someone else the course admin, ask the platform administrator.",
+      "added": "Teacher added to the course"
     },
     "pricing": {
       "price": "Price",
@@ -1315,7 +1343,9 @@
       "hint": "0 means free. A paid price below BDT 10 is refused (gateway minimum). The public page refreshes within minutes.",
       "coupons": "Coupons",
       "raiseTitle": "Raise the limit of {code}",
-      "newLimit": "New usage limit"
+      "newLimit": "New usage limit",
+      "pausedToast": "Coupon paused",
+      "resumedToast": "Coupon resumed"
     },
     "history": {
       "person": "Person",
@@ -1383,7 +1413,22 @@
       "pdfBody": "Export PDFs at A4 with embedded fonts. Keep images under 2000 px wide; use JPG for photos and PNG for diagrams.",
       "stuck": "Still stuck? Contact the platform administrator."
     },
-    "studentCount": "{n, plural, one {# student} other {# students}}"
+    "studentCount": "{n, plural, one {# student} other {# students}}",
+    "hashtags": {
+      "label": "Hashtags",
+      "placeholder": "e.g. physics, hsc_2027",
+      "remove": "Remove #{tag}",
+      "matching": "Matching hashtags:",
+      "used": "Used on other courses:",
+      "hint": "Press Enter, space or comma to add. Lowercase English letters, numbers or _. Students can tap a hashtag to see every course that has it.",
+      "err": {
+        "CHARS": "Use lowercase English letters, numbers or _ only. No spaces or symbols.",
+        "TOO_SHORT": "At least 2 characters.",
+        "TOO_LONG": "Up to 30 characters.",
+        "DUPLICATE": "This course already has that hashtag.",
+        "TOO_MANY": "Up to 10 hashtags per course."
+      }
+    }
   },
   "admin": {
     "nav": {
@@ -1425,7 +1470,8 @@
       "audit": "Audit log",
       "jobs": "Background jobs",
       "monitoring": "Monitoring",
-      "sitePages": "Site pages"
+      "sitePages": "Site pages",
+      "carousel": "Home carousel"
     },
     "period": {
       "label": "Period",
@@ -1530,7 +1576,8 @@
       "welcomeSent": "A welcome email is on its way to {email}.",
       "welcomeNotSent": "No email was sent.",
       "openUser": "Open the account",
-      "another": "Create another"
+      "another": "Create another",
+      "createdToast": "Teacher account created for {name}"
     },
     "courses": {
       "title": "Courses",
@@ -1658,7 +1705,8 @@
       "override": "Override the 7-day window",
       "overrideHint": "The order is older than the refund window.",
       "overrideReason": "Why the exception?",
-      "create": "Create refund"
+      "create": "Create refund",
+      "createdToast": "Refund started"
     },
     "payments": {
       "title": "Payment review",
@@ -1702,7 +1750,8 @@
       "when": "When",
       "complete": "Complete",
       "completeTitle": "Complete the refund for {no}",
-      "completeBody": "Enter the bKash or bank reference of the money you sent."
+      "completeBody": "Enter the bKash or bank reference of the money you sent.",
+      "cancelledToast": "Refund cancelled"
     },
     "coupons": {
       "title": "Coupons",
@@ -1721,7 +1770,8 @@
       "to": "Until",
       "setTitle": "Set a share",
       "save": "Save",
-      "totalNote": "Other teachers on this course already have {n}%."
+      "totalNote": "Other teachers on this course already have {n}%.",
+      "saved": "Revenue share saved"
     },
     "payouts": {
       "title": "Payouts",
@@ -1743,7 +1793,9 @@
       "adjustHint": "Positive adds to what is owed, negative takes away.",
       "adjustButton": "Save adjustment",
       "payouts": "Payout history",
-      "cancelTitle": "Cancel this payout?"
+      "cancelTitle": "Cancel this payout?",
+      "recorded": "Payout recorded",
+      "adjusted": "Adjustment added"
     },
     "ledger": {
       "title": "Ledger",
@@ -1799,7 +1851,9 @@
       "amount": "Amount (BDT)",
       "add": "Add",
       "noSpend": "No ad spend entered.",
-      "remove": "Remove"
+      "remove": "Remove",
+      "saved": "Ad spend saved",
+      "removed": "Ad spend removed"
     },
     "coursePerf": {
       "title": "Course performance",
@@ -1894,7 +1948,8 @@
       "when": "When",
       "retry": "Retry",
       "backup": "Last backup",
-      "ledgerCheck": "Last ledger check"
+      "ledgerCheck": "Last ledger check",
+      "retried": "Job sent to run again"
     },
     "monitoring": {
       "title": "Monitoring",
@@ -1918,7 +1973,8 @@
       "noProblems": "No delivery problems in the last 7 days.",
       "template": "Email",
       "attempts": "Attempts",
-      "error": "Error"
+      "error": "Error",
+      "handledToast": "Message marked as handled"
     },
     "site": {
       "title": "Site pages",
@@ -1932,11 +1988,13 @@
       "builtIn": "Built-in text (never published)",
       "pages": {
         "about": "About",
-        "contact": "Contact"
+        "contact": "Contact",
+        "home": "Home carousel"
       },
       "slotsSummary": {
         "about": "Hero text, hero image, 4 highlight cards",
-        "contact": "Header text, contact details, notes"
+        "contact": "Header text, contact details, notes",
+        "home": "Which images slide on the home page and where each links"
       },
       "rules": {
         "canChange": "What you can change",
@@ -2056,7 +2114,98 @@
         "stats_2_text": "Card 3 text",
         "stats_3_title": "Card 4 title",
         "stats_3_text": "Card 4 text"
-      }
+      },
+      "homeAddress": "/en (top of the home page)"
+    },
+    "carousel": {
+      "crumb": "Site content",
+      "title": "Home carousel",
+      "unpublished": "Unpublished changes",
+      "publishedV": "Published · v{v}",
+      "never": "Not published yet",
+      "sub": "Choose the images that slide on the home page, their order, and where each one links. {shown} of {total} shown",
+      "lastPublished": "last published {at} by {by}",
+      "history": "History",
+      "viewHome": "View home",
+      "discard": "Discard",
+      "publish": "Publish",
+      "versionHistory": "Version history",
+      "close": "Close",
+      "noNote": "Carousel update",
+      "loadVersion": "Load into editor",
+      "liveNow": "Live now",
+      "versionLoaded": "Version {v} loaded. Review it, then publish.",
+      "versionLoadedToast": "Version {v} loaded into the editor",
+      "timing": "Slide timing",
+      "every": "Move to the next slide every",
+      "seconds": "{n} sec",
+      "timingHint": "Sliding pauses while a visitor points at the carousel. Visitors can also swipe on phones.",
+      "slides": "Slides ({n})",
+      "reorderHint": "Drag rows or use the arrows to reorder",
+      "add": "Add a slide",
+      "addPromo": "+ Promo image",
+      "addHint": "Course slides use the course thumbnail unless you upload another image. Promo images need their own image. JPG, PNG or WebP, up to 2 MB, shown at 16:9 (1920×1080). Unpublished courses never show.",
+      "notPublished": "not published",
+      "preview": "Live preview",
+      "light": "Light",
+      "dark": "Dark",
+      "desktop": "Desktop",
+      "phone": "Phone",
+      "noneShown": "No slides shown. Turn on at least one slide.",
+      "previewNote": "Use the dots in the preview to switch slides. Clicking a slide in the preview does nothing; on the site it opens the link you set.",
+      "publishTitle": "Publish the home carousel?",
+      "publishBody": "{n, plural, one {# slide} other {# slides}} will show on the home page right away, moving every {s} seconds. The current version stays in history.",
+      "noteLabel": "What changed? (optional, saved in the audit log)",
+      "publishNow": "Publish now",
+      "cancel": "Cancel",
+      "publishedToast": "Published version {v}. Visitors see it now.",
+      "conflict": "Someone else published the carousel while you were editing. Reload to see their version.",
+      "discardTitle": "Discard your changes?",
+      "discardBody": "The carousel goes back to the published version.",
+      "discardNow": "Discard changes",
+      "keepEditing": "Keep editing",
+      "discardedToast": "Changes discarded",
+      "fixFirst": "Fix before publishing:",
+      "problemOn": "Slide {n}: {problem}",
+      "problems": {
+        "tooFew": "turn on at least one slide",
+        "tooMany": "show at most 6 slides",
+        "course": "choose a course that still exists",
+        "image": "needs an image",
+        "alt": "needs an image description",
+        "url": "needs a full https:// link"
+      },
+      "drag": "Drag to reorder",
+      "promoSlide": "Promo slide",
+      "course": "Course",
+      "promo": "Promo",
+      "hiddenUnpublished": "Course not published — hidden",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "show": "Show slide {n}",
+      "delete": "Delete slide {n}",
+      "shownToast": "Slide {n} shown — publish to make it live",
+      "hiddenToast": "Slide {n} hidden — publish to make it live",
+      "imgLight": "Light mode image",
+      "imgDark": "Dark mode image",
+      "usesThumbnail": "Uses the course thumbnail",
+      "optional": "Optional",
+      "required": "Required",
+      "opens": "Clicking the image opens",
+      "linkType": "Link type",
+      "linkCourse": "Course page",
+      "linkPage": "Site page",
+      "linkUrl": "Web address",
+      "pages": {
+        "courses": "Courses page",
+        "teachers": "Mentors page",
+        "about": "About page",
+        "contact": "Contact page",
+        "register": "Sign up page"
+      },
+      "alt": "Image description for screen readers",
+      "altOptional": "Image description for screen readers — optional",
+      "altPlaceholder": "Describe what the image shows"
     }
   },
   "subjects": {

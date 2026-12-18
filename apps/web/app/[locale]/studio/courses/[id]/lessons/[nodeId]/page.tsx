@@ -154,7 +154,10 @@ function Editor({
   const freePreview = useMutation({
     mutationFn: (v: boolean) =>
       updateNode(node.id, { lockVersion: node.lockVersion, isFreePreview: v }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['studio', 'nodes', id] }),
+    onSuccess: (_, on) => (
+      toast.success(t(on ? 'freePreviewOn' : 'freePreviewOff')),
+      qc.invalidateQueries({ queryKey: ['studio', 'nodes', id] })
+    ),
     onError: (e) => toast.error(errorMessage(e)),
   })
   const mainKind = form.contentKind === 'TEXT' ? null : (form.contentKind as MediaKind)
@@ -240,7 +243,7 @@ function Editor({
                 <b>{main.originalFilename}</b>
               </div>
             ) : (
-              <p className="text-[13px] text-muted">{t('needsFile')}</p>
+              <p className="text-[12px] text-muted">{t('needsFile')}</p>
             )}
             <MediaUpload
               compact
@@ -325,6 +328,7 @@ function Editor({
         body={t('publishBody')}
         confirmLabel={t('publish')}
         onConfirm={() => publish.mutateAsync()}
+        done={false}
       />
       <Dialog
         open={stale}

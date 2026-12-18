@@ -61,8 +61,9 @@ export default function AdminCouponsPage() {
               coupons={p.items}
               extraColumn={{ header: k('course'), cell: (x) => titleOf(x.courseId) }}
               onToggle={(x) =>
-                updateAdminCoupon(x.id, { isActive: !x.isActive }).then(refresh, (e) =>
-                  toast.error(errorMessage(e)),
+                updateAdminCoupon(x.id, { isActive: !x.isActive }).then(
+                  () => (toast.success(k(x.isActive ? 'pausedToast' : 'resumedToast')), refresh()),
+                  (e) => toast.error(errorMessage(e)),
                 )
               }
               onRaise={(x) => (setRaise(x), setLimit(String((x.maxRedemptions ?? 0) + 10)))}

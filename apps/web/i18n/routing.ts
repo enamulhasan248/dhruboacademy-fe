@@ -1,8 +1,8 @@
 import { defineRouting } from 'next-intl/routing'
 
 export const routing = defineRouting({
-  locales: ['en', 'bn'],
-  // Prototype default; proxy still negotiates Accept-Language on first visit.
+  // Bangla was removed (client update 2026-12-18); old /bn links redirect to /en (next.config.ts).
+  locales: ['en'],
   defaultLocale: 'en',
   localePrefix: 'always',
 })

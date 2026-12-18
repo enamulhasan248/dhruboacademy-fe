@@ -2,6 +2,7 @@
 
 import { useMutation } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
+import { toast } from 'sonner'
 import { useState } from 'react'
 import type { Coupon, CouponInput } from '@/lib/api/endpoints/studio'
 import { fieldErrors } from '@/lib/api/errors'
@@ -21,7 +22,10 @@ export function CouponForm({ onCreate }: { onCreate: (c: CouponInput) => Promise
   const t = useTranslations('coupons')
   const errorMessage = useErrorMessage()
   const [key, setKey] = useState(0)
-  const m = useMutation({ mutationFn: onCreate, onSuccess: () => setKey((k) => k + 1) })
+  const m = useMutation({
+    mutationFn: onCreate,
+    onSuccess: () => (setKey((k) => k + 1), toast.success(t('createdToast'))),
+  })
   const f = fieldErrors(m.error)
   const err = (k: string) => (f[k] ? t('invalid') : null)
   return (

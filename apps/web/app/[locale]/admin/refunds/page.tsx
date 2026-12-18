@@ -93,8 +93,9 @@ export default function RefundsPage() {
                         <Button
                           size="sm"
                           onClick={() =>
-                            cancelRefund(r.id, newIdempotencyKey()).then(refresh, (e) =>
-                              toast.error(errorMessage(e)),
+                            cancelRefund(r.id, newIdempotencyKey()).then(
+                              () => (toast.success(t('cancelledToast')), refresh()),
+                              (e) => toast.error(errorMessage(e)),
                             )
                           }
                         >

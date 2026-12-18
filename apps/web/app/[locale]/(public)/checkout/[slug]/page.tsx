@@ -173,7 +173,7 @@ function Checkout({ course, reload }: { course: CourseDetail; reload: () => void
         <span aria-hidden>/</span>
         <span className="font-bold text-ink">{t('title')}</span>
       </nav>
-      <h1 className="text-3xl sm:text-[42px]">{t('title')}</h1>
+      <h1 className="text-3xl sm:text-[40px]">{t('title')}</h1>
       {blocked && (
         <Banner tone={blocked.tone} actions={blocked.action}>
           {blocked.text}
@@ -204,7 +204,7 @@ function Checkout({ course, reload }: { course: CourseDetail; reload: () => void
       )}
       <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-2">
         <Card className="!p-0">
-          <Thumb course={course} height={120} />
+          <Thumb course={course} />
           <div className="flex flex-col gap-3 px-5 pb-5">
             <h2 className="text-lg">{course.title}</h2>
             <div className="flex flex-wrap items-center gap-2">
@@ -227,7 +227,7 @@ function Checkout({ course, reload }: { course: CourseDetail; reload: () => void
                 } else if (code.trim()) coupon.mutate()
               }}
             >
-              <label htmlFor="coupon" className="text-[13px] font-bold">
+              <label htmlFor="coupon" className="text-[12px] font-bold">
                 {t('coupon')}
               </label>
               <div className="flex gap-2">
@@ -247,12 +247,12 @@ function Checkout({ course, reload }: { course: CourseDetail; reload: () => void
                 </Button>
               </div>
               {coupon.isError && (
-                <p role="alert" className="text-[13px] font-bold text-error">
+                <p role="alert" className="text-[12px] font-bold text-error">
                   {errorMessage(coupon.error)}
                 </p>
               )}
               {quote && (
-                <p className="text-[13px] font-bold text-ok">
+                <p className="text-[12px] font-bold text-ok">
                   {t('couponApplied', { code: quote.couponCode ?? '' })}
                 </p>
               )}
@@ -315,7 +315,7 @@ function RedirectScreen() {
         aria-hidden
       />
       <h1 className="text-xl">{t('redirecting')}</h1>
-      <p className="text-[13px] text-muted">{t('dontClose')}</p>
+      <p className="text-[12px] text-muted">{t('dontClose')}</p>
     </div>
   )
 }

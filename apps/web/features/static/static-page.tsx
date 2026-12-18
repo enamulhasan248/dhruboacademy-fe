@@ -15,7 +15,7 @@ export function StaticPage({
   const sections = (t.raw('sections') as [string, string][]) ?? []
   return (
     <Section narrow>
-      <h1 className="text-[32px] sm:text-[44px]">{t('title')}</h1>
+      <h1 className="text-[30px] sm:text-[42px]">{t('title')}</h1>
       <p className="text-lg">{t('lead')}</p>
       <p className="text-xs text-muted">{s('updated')}</p>
       {sections.map(([heading, body], i) => (

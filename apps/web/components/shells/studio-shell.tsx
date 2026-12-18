@@ -9,7 +9,6 @@ import { useSession } from '@/lib/auth/session'
 import { Link, usePathname, useRouter } from '@/i18n/navigation'
 import { Avatar, Tag } from '@/components/ui/display'
 import { Icon, type IconName } from '@/components/ui/icon'
-import { LanguageSwitcher } from '@/components/kit/language-switcher'
 import { ThemeToggle } from '@/components/kit/theme-toggle'
 import { LogoMark } from '@/components/kit/course-bits'
 import { PageTransition } from '@/components/kit/motion'
@@ -94,7 +93,6 @@ export function StudioShell({ children }: { children: ReactNode }) {
             <span className="hidden sm:inline">
               <Tag color={role === 'TEACHER' ? 'bg-mint' : 'bg-yellow'}>{t(`role.${role}`)}</Tag>
             </span>
-            <LanguageSwitcher />
             <ThemeToggle />
             {user && (
               <Link href="/studio/account" aria-label={t('account')}>
