@@ -3,7 +3,7 @@
 import { notFound } from 'next/navigation'
 import { useEffect, type ReactNode } from 'react'
 import { usePathname, useRouter } from '@/i18n/navigation'
-import { canAccess, isHiddenArea, type Area } from '@/lib/auth/permissions'
+import { canAccess, canOpen, isHiddenArea, type Area } from '@/lib/auth/permissions'
 import { useSession } from '@/lib/auth/session'
 
 /**
@@ -31,6 +31,7 @@ export function RequireArea({
   }, [toLogin, router, pathname])
 
   if (status === 'loading' || toLogin) return fallback
-  if (!allowed) notFound()
+  // Menu permissions (W3-32…35): a page whose menu is not allowed is the same 404 as any hidden page.
+  if (!allowed || !canOpen(user, pathname)) notFound()
   return children
 }

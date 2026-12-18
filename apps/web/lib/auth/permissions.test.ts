@@ -1,5 +1,13 @@
 import type { AuthUser } from '@/lib/api/types'
-import { afterLoginPath, canAccess, courseRole, homePath, switcherViews } from './permissions'
+import {
+  afterLoginPath,
+  can,
+  canAccess,
+  canOpen,
+  courseRole,
+  homePath,
+  switcherViews,
+} from './permissions'
 
 const base: AuthUser = {
   id: 'u',
@@ -15,6 +23,8 @@ const base: AuthUser = {
   bio: null,
   headline: null,
   courseRoles: [],
+  isSuperAdmin: false,
+  permissions: [],
 }
 const student = base
 const teacher: AuthUser = {
@@ -25,7 +35,7 @@ const teacher: AuthUser = {
     { courseId: 'c2', role: 'COURSE_ADMIN' },
   ],
 }
-const admin: AuthUser = { ...base, role: 'PLATFORM_ADMIN' }
+const admin: AuthUser = { ...base, role: 'PLATFORM_ADMIN', permissions: ['admin.dashboard.view'] }
 
 it('lets higher roles see lower areas and never the reverse', () => {
   expect([null, student, teacher, admin].map((u) => canAccess(u, 'studio'))).toEqual([
@@ -51,6 +61,7 @@ it('resolves course roles', () => {
 
 it('sends each role home and forces the first-login password change', () => {
   expect([student, teacher, admin].map(homePath)).toEqual(['/account', '/studio', '/admin'])
+  expect(homePath({ ...admin, permissions: [] })).toBe('/admin/account')
   expect(homePath({ ...teacher, mustChangePassword: true })).toBe('/first-login')
   expect(afterLoginPath({ ...teacher, mustChangePassword: true }, '/checkout/x')).toBe(
     '/first-login',
@@ -71,4 +82,21 @@ it('builds the view switcher per role', () => {
   expect(switcherViews(student)).toEqual([])
   expect(switcherViews(teacher)).toEqual(['studio', 'student'])
   expect(switcherViews(admin)).toEqual(['admin', 'studio', 'student'])
+})
+
+it('menu permissions open pages; admins in the studio use their admin course rights', () => {
+  const t: AuthUser = { ...teacher, permissions: ['studio.courses.view', 'studio.content.view'] }
+  expect(canOpen(t, '/studio/courses/c1/content')).toBe(true)
+  expect(canOpen(t, '/studio/courses/c1/media')).toBe(false)
+  expect(canOpen(t, '/studio/earnings')).toBe(false)
+  expect(canOpen(t, '/studio/account')).toBe(true)
+  const a: AuthUser = { ...admin, permissions: ['admin.courses.view', 'admin.carousel.view'] }
+  expect(canOpen(a, '/admin/site-pages')).toBe(true)
+  expect(canOpen(a, '/admin/site-pages/about')).toBe(false)
+  expect(canOpen(a, '/admin/permissions')).toBe(false)
+  expect(can(a, 'studio.content.view')).toBe(true)
+  expect(can(a, 'studio.content.delete')).toBe(false)
+  const sup: AuthUser = { ...admin, isSuperAdmin: true }
+  expect(canOpen(sup, '/admin/permissions/templates')).toBe(true)
+  expect(can(sup, 'admin.settings.update')).toBe(true)
 })
