@@ -1,5 +1,6 @@
 'use client'
 
+import { useCan } from '@/lib/auth/use-can'
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import { toast } from 'sonner'
@@ -32,6 +33,7 @@ import { AuditList } from '@/features/studio/audit-list'
 /** W3-06: course detail with Team / Students / Orders / Coupons / Reviews / History; change admin; unpublish. */
 export default function AdminCoursePage() {
   const t = useTranslations('admin.course')
+  const { can } = useCan()
   const c = useTranslations('common')
   const f = useFormat()
   const { id } = useParams<{ id: string }>()
@@ -64,10 +66,12 @@ export default function AdminCoursePage() {
                 <ButtonLink size="sm" href={`/studio/courses/${course.id}`}>
                   {t('studio')}
                 </ButtonLink>
-                <Button size="sm" onClick={() => setReassign(true)}>
-                  {t('changeAdmin')}
-                </Button>
-                {course.status === 'PUBLISHED' && (
+                {can('admin.courses.changeAdmin') && (
+                  <Button size="sm" onClick={() => setReassign(true)}>
+                    {t('changeAdmin')}
+                  </Button>
+                )}
+                {course.status === 'PUBLISHED' && can('admin.courses.unpublish') && (
                   <Button size="sm" variant="danger" onClick={() => setUnpub(true)}>
                     {t('unpublish')}
                   </Button>
@@ -101,10 +105,36 @@ export default function AdminCoursePage() {
                     />
                   ),
                 },
-                { id: 'students', label: t('students'), content: () => <Students courseId={id} /> },
-                { id: 'orders', label: t('orders'), content: () => <Orders courseId={id} /> },
-                { id: 'coupons', label: t('coupons'), content: () => <Coupons courseId={id} /> },
-                { id: 'reviews', label: t('reviews'), content: () => <Reviews courseId={id} /> },
+                ...(can('admin.enrollments.view')
+                  ? [
+                      {
+                        id: 'students',
+                        label: t('students'),
+                        content: () => <Students courseId={id} />,
+                      },
+                    ]
+                  : []),
+                ...(can('admin.orders.view')
+                  ? [{ id: 'orders', label: t('orders'), content: () => <Orders courseId={id} /> }]
+                  : []),
+                ...(can('admin.coupons.view')
+                  ? [
+                      {
+                        id: 'coupons',
+                        label: t('coupons'),
+                        content: () => <Coupons courseId={id} />,
+                      },
+                    ]
+                  : []),
+                ...(can('admin.reviews.view')
+                  ? [
+                      {
+                        id: 'reviews',
+                        label: t('reviews'),
+                        content: () => <Reviews courseId={id} />,
+                      },
+                    ]
+                  : []),
                 { id: 'history', label: t('history'), content: () => <History courseId={id} /> },
               ]}
             />
@@ -224,6 +254,7 @@ function Orders({ courseId }: { courseId: string }) {
 
 function Coupons({ courseId }: { courseId: string }) {
   const c = useTranslations('common')
+  const { can } = useCan()
   const q = useQuery({
     queryKey: ['admin', 'coupons', { courseId }],
     queryFn: () => adminCoupons({ courseId, pageSize: 100 }),
@@ -236,11 +267,14 @@ function Coupons({ courseId }: { courseId: string }) {
         {(p) => (
           <CouponTable
             coupons={p.items}
-            onToggle={(x) =>
-              updateAdminCoupon(x.id, { isActive: !x.isActive }).then(() => {
-                toast.success(c('actionDone'))
-                return qc.invalidateQueries({ queryKey: ['admin', 'coupons'] })
-              })
+            onToggle={
+              can('admin.coupons.update')
+                ? (x) =>
+                    updateAdminCoupon(x.id, { isActive: !x.isActive }).then(() => {
+                      toast.success(c('actionDone'))
+                      return qc.invalidateQueries({ queryKey: ['admin', 'coupons'] })
+                    })
+                : undefined
             }
           />
         )}
@@ -252,6 +286,7 @@ function Coupons({ courseId }: { courseId: string }) {
 
 function Reviews({ courseId }: { courseId: string }) {
   const c = useTranslations('common')
+  const { can } = useCan()
   const t = useTranslations('admin.course')
   const f = useFormat()
   const qc = useQueryClient()
@@ -278,20 +313,24 @@ function Reviews({ courseId }: { courseId: string }) {
                   </span>
                   <span className="flex items-center gap-2">
                     <StatusBadge status={r.status} />
-                    {r.status === 'VISIBLE' ? (
-                      <Button size="sm" onClick={() => setHide(r.id)}>
-                        {t('hide')}
-                      </Button>
-                    ) : (
-                      <Button
-                        size="sm"
-                        onClick={() =>
-                          showReview(r.id).then(() => (toast.success(c('actionDone')), refresh()))
-                        }
-                      >
-                        {t('show')}
-                      </Button>
-                    )}
+                    {r.status === 'VISIBLE'
+                      ? can('admin.reviews.hide') && (
+                          <Button size="sm" onClick={() => setHide(r.id)}>
+                            {t('hide')}
+                          </Button>
+                        )
+                      : can('admin.reviews.show') && (
+                          <Button
+                            size="sm"
+                            onClick={() =>
+                              showReview(r.id).then(
+                                () => (toast.success(c('actionDone')), refresh()),
+                              )
+                            }
+                          >
+                            {t('show')}
+                          </Button>
+                        )}
                   </span>
                 </div>
                 {r.body && <p className="text-sm">{r.body}</p>}

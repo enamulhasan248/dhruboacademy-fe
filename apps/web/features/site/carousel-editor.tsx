@@ -1,5 +1,6 @@
 'use client'
 
+import { useCan } from '@/lib/auth/use-can'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import { useMemo, useState } from 'react'
@@ -84,6 +85,8 @@ export function CarouselEditor() {
 
 function Editor({ data, courses }: { data: CarouselAdmin; courses: CourseRefs }) {
   const t = useTranslations('admin.carousel')
+  // Without the publish permission the carousel is shown read-only.
+  const canEdit = useCan().can('admin.carousel.publish')
   const f = useFormat()
   const qc = useQueryClient()
   const errorMessage = useErrorMessage()
@@ -184,17 +187,20 @@ function Editor({ data, courses }: { data: CarouselAdmin; courses: CourseRefs })
           <ButtonLink size="sm" icon="eye" href="/" target="_blank">
             {t('viewHome')}
           </ButtonLink>
-          {dirty && (
+          {dirty && canEdit && (
             <Button size="sm" onClick={() => setDialog('discard')}>
               {t('discard')}
             </Button>
           )}
-          <Button size="sm" variant="primary" icon="globe" disabled={!dirty} onClick={askPublish}>
-            {t('publish')}
-          </Button>
+          {canEdit && (
+            <Button size="sm" variant="primary" icon="globe" disabled={!dirty} onClick={askPublish}>
+              {t('publish')}
+            </Button>
+          )}
         </div>
       </div>
 
+      {!canEdit && <Banner tone="info">{t('readOnly')}</Banner>}
       {msg && <Banner tone={msg.tone}>{msg.text}</Banner>}
 
       {history && (
@@ -219,17 +225,19 @@ function Editor({ data, courses }: { data: CarouselAdmin; courses: CourseRefs })
                   </span>
                 </div>
                 {i ? (
-                  <Button
-                    size="sm"
-                    onClick={() => {
-                      setD(clone(h.content))
-                      setHistory(false)
-                      setMsg({ tone: 'warning', text: t('versionLoaded', { v: h.version }) })
-                      toast.success(t('versionLoadedToast', { v: h.version }))
-                    }}
-                  >
-                    {t('loadVersion')}
-                  </Button>
+                  canEdit && (
+                    <Button
+                      size="sm"
+                      onClick={() => {
+                        setD(clone(h.content))
+                        setHistory(false)
+                        setMsg({ tone: 'warning', text: t('versionLoaded', { v: h.version }) })
+                        toast.success(t('versionLoadedToast', { v: h.version }))
+                      }}
+                    >
+                      {t('loadVersion')}
+                    </Button>
+                  )
                 ) : (
                   <span className="text-xs text-muted">{t('liveNow')}</span>
                 )}
@@ -240,7 +248,7 @@ function Editor({ data, courses }: { data: CarouselAdmin; courses: CourseRefs })
       )}
 
       <div className="grid grid-cols-1 items-start gap-[22px] xl:grid-cols-2">
-        <div className="flex min-w-0 flex-col gap-3.5">
+        <fieldset disabled={!canEdit} className="flex min-w-0 flex-col gap-3.5">
           <Card>
             <h2 className="text-[15px]">{t('timing')}</h2>
             <div className="flex items-center gap-3">
@@ -334,7 +342,7 @@ function Editor({ data, courses }: { data: CarouselAdmin; courses: CourseRefs })
             </div>
             <p className="text-xs text-muted">{t('addHint')}</p>
           </Card>
-        </div>
+        </fieldset>
 
         <div className="flex min-w-0 flex-col gap-2.5 xl:sticky xl:top-3">
           <div className="flex flex-wrap items-center justify-between gap-2">

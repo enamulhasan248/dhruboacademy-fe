@@ -1,5 +1,6 @@
 'use client'
 
+import { Can } from '@/components/auth/can'
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
@@ -62,9 +63,11 @@ export default function EnrollmentsPage() {
       <PageHeader
         title={t('title')}
         actions={
-          <Button variant="primary" icon="plus" onClick={() => setGrant(true)}>
-            {t('grant')}
-          </Button>
+          <Can perm="admin.enrollments.grant">
+            <Button variant="primary" icon="plus" onClick={() => setGrant(true)}>
+              {t('grant')}
+            </Button>
+          </Can>
         }
       />
       <div className="flex flex-wrap items-end gap-3">
@@ -117,9 +120,11 @@ export default function EnrollmentsPage() {
                   header: '',
                   cell: (e) =>
                     e.status === 'ACTIVE' && (
-                      <Button size="sm" variant="ghost" onClick={() => setRevoke(e)}>
-                        {t('revoke')}
-                      </Button>
+                      <Can perm="admin.enrollments.revoke">
+                        <Button size="sm" variant="ghost" onClick={() => setRevoke(e)}>
+                          {t('revoke')}
+                        </Button>
+                      </Can>
                     ),
                 },
               ]}

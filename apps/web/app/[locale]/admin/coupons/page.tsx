@@ -1,5 +1,6 @@
 'use client'
 
+import { useCan } from '@/lib/auth/use-can'
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
@@ -24,6 +25,7 @@ export default function AdminCouponsPage() {
   const t = useTranslations('admin.coupons')
   const k = useTranslations('coupons')
   const c = useTranslations('common')
+  const { can } = useCan()
   const errorMessage = useErrorMessage()
   const qc = useQueryClient()
   const [filter, setFilter] = useState('')
@@ -60,31 +62,45 @@ export default function AdminCouponsPage() {
             <CouponTable
               coupons={p.items}
               extraColumn={{ header: k('course'), cell: (x) => titleOf(x.courseId) }}
-              onToggle={(x) =>
-                updateAdminCoupon(x.id, { isActive: !x.isActive }).then(
-                  () => (toast.success(k(x.isActive ? 'pausedToast' : 'resumedToast')), refresh()),
-                  (e) => toast.error(errorMessage(e)),
-                )
+              onToggle={
+                can('admin.coupons.update')
+                  ? (x) =>
+                      updateAdminCoupon(x.id, { isActive: !x.isActive }).then(
+                        () => (
+                          toast.success(k(x.isActive ? 'pausedToast' : 'resumedToast')),
+                          refresh()
+                        ),
+                        (e) => toast.error(errorMessage(e)),
+                      )
+                  : undefined
               }
-              onRaise={(x) => (setRaise(x), setLimit(String((x.maxRedemptions ?? 0) + 10)))}
+              onRaise={
+                can('admin.coupons.update')
+                  ? (x) => (setRaise(x), setLimit(String((x.maxRedemptions ?? 0) + 10)))
+                  : undefined
+              }
             />
             <Pager page={p.page} pageSize={p.pageSize} total={p.total} onPage={setPage} />
           </>
         )}
       </QueryView>
-      <SelectField
-        wrap="w-64"
-        label={t('createFor')}
-        value={target}
-        onChange={(e) => setTarget(e.target.value)}
-        options={[['', k('platformWide')], ...options]}
-      />
-      <CouponForm
-        onCreate={async (x) => (
-          await createAdminCoupon({ ...x, courseId: target || null }),
-          refresh()
-        )}
-      />
+      {can('admin.coupons.create') && (
+        <>
+          <SelectField
+            wrap="w-64"
+            label={t('createFor')}
+            value={target}
+            onChange={(e) => setTarget(e.target.value)}
+            options={[['', k('platformWide')], ...options]}
+          />
+          <CouponForm
+            onCreate={async (x) => (
+              await createAdminCoupon({ ...x, courseId: target || null }),
+              refresh()
+            )}
+          />
+        </>
+      )}
       <ConfirmDialog
         open={!!raise}
         onClose={() => setRaise(null)}

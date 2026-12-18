@@ -1,5 +1,6 @@
 'use client'
 
+import { Can } from '@/components/auth/can'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import { toast } from 'sonner'
@@ -87,46 +88,48 @@ export default function RevenueSharesPage() {
         )}
       </QueryView>
       {courseId && (
-        <Card as="section">
-          <h2 className="text-base">{t('setTitle')}</h2>
-          <form
-            className="flex flex-wrap items-end gap-3"
-            onSubmit={(e) => {
-              e.preventDefault()
-              m.mutate()
-            }}
-          >
-            <SelectField
-              wrap="w-60"
-              label={t('teacher')}
-              value={teacherId}
-              onChange={(e) => setTeacherId(e.target.value)}
-              required
-              options={[
-                ['', '—'],
-                ...(team.data?.teachers ?? [])
-                  .filter((x) => x.status === 'ACTIVE')
-                  .map((x) => [x.userId, x.fullName] as const),
-              ]}
-            />
-            <TextField
-              wrap="w-36"
-              type="number"
-              min={0}
-              max={100}
-              step="0.01"
-              label={t('share')}
-              value={percent}
-              onChange={(e) => setPercent(e.target.value)}
-              required
-            />
-            <Button type="submit" variant="primary" pending={m.isPending}>
-              {t('save')}
-            </Button>
-          </form>
-          <p className="text-xs text-muted">{t('totalNote', { n: currentTotal })}</p>
-          {m.isError && <Banner tone="error">{errorMessage(m.error)}</Banner>}
-        </Card>
+        <Can perm="admin.shares.create">
+          <Card as="section">
+            <h2 className="text-base">{t('setTitle')}</h2>
+            <form
+              className="flex flex-wrap items-end gap-3"
+              onSubmit={(e) => {
+                e.preventDefault()
+                m.mutate()
+              }}
+            >
+              <SelectField
+                wrap="w-60"
+                label={t('teacher')}
+                value={teacherId}
+                onChange={(e) => setTeacherId(e.target.value)}
+                required
+                options={[
+                  ['', '—'],
+                  ...(team.data?.teachers ?? [])
+                    .filter((x) => x.status === 'ACTIVE')
+                    .map((x) => [x.userId, x.fullName] as const),
+                ]}
+              />
+              <TextField
+                wrap="w-36"
+                type="number"
+                min={0}
+                max={100}
+                step="0.01"
+                label={t('share')}
+                value={percent}
+                onChange={(e) => setPercent(e.target.value)}
+                required
+              />
+              <Button type="submit" variant="primary" pending={m.isPending}>
+                {t('save')}
+              </Button>
+            </form>
+            <p className="text-xs text-muted">{t('totalNote', { n: currentTotal })}</p>
+            {m.isError && <Banner tone="error">{errorMessage(m.error)}</Banner>}
+          </Card>
+        </Can>
       )}
     </>
   )

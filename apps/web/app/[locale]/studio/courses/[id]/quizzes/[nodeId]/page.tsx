@@ -1,5 +1,7 @@
 'use client'
 
+import { Can } from '@/components/auth/can'
+import { useCan } from '@/lib/auth/use-can'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { generateNKeysBetween } from 'fractional-indexing'
 import { useTranslations } from 'next-intl'
@@ -59,6 +61,8 @@ export default function QuizEditorPage() {
 
 function QuizEditor({ quiz, nodeLock }: { quiz: StudioQuiz; nodeLock: number }) {
   const t = useTranslations('studio.quiz')
+  // Read-only parts for people without the matching permission (W3-33).
+  const { can } = useCan()
   const errorMessage = useErrorMessage()
   const qc = useQueryClient()
   const { id, course } = useWorkspace()
@@ -130,10 +134,13 @@ function QuizEditor({ quiz, nodeLock }: { quiz: StudioQuiz; nodeLock: number }) 
           defaultValue={quiz.title}
           maxLength={255}
           required
+          disabled={!can('studio.content.update')}
         />
-        <Button type="submit" size="sm" pending={rename.isPending}>
-          {t('rename')}
-        </Button>
+        <Can perm="studio.content.update">
+          <Button type="submit" size="sm" pending={rename.isPending}>
+            {t('rename')}
+          </Button>
+        </Can>
         <StatusBadge status={quiz.status} />
       </form>
       <Card as="section">
@@ -145,54 +152,58 @@ function QuizEditor({ quiz, nodeLock }: { quiz: StudioQuiz; nodeLock: number }) 
             settings.mutate(formValues(e))
           }}
         >
-          <TextField
-            name="maxAttempts"
-            type="number"
-            min={1}
-            max={100}
-            label={t('attempts')}
-            hint={t('attemptsHint')}
-            defaultValue={quiz.maxAttempts ?? ''}
-          />
-          <TextField
-            name="passPercent"
-            type="number"
-            min={0}
-            max={100}
-            step="0.01"
-            label={t('passMark')}
-            hint={t('passHint')}
-            defaultValue={Number(quiz.passPercent) || ''}
-          />
-          <TextField
-            name="timeLimit"
-            type="number"
-            min={1}
-            max={1440}
-            label={t('timeLimit')}
-            hint={t('timeHint')}
-            defaultValue={quiz.timeLimitSeconds ? quiz.timeLimitSeconds / 60 : ''}
-          />
-          <Checkbox
-            name="showCorrectAnswers"
-            label={t('showCorrect')}
-            defaultChecked={quiz.showCorrectAnswers}
-          />
-          <Checkbox
-            name="shuffleQuestions"
-            label={t('shuffleQuestions')}
-            defaultChecked={quiz.shuffleQuestions}
-          />
-          <Checkbox
-            name="shuffleOptions"
-            label={t('shuffleOptions')}
-            defaultChecked={quiz.shuffleOptions}
-          />
-          <div>
-            <Button type="submit" size="sm" variant="primary" pending={settings.isPending}>
-              {t('saveSettings')}
-            </Button>
-          </div>
+          <fieldset disabled={!can('studio.quizzes.update')} className="contents">
+            <TextField
+              name="maxAttempts"
+              type="number"
+              min={1}
+              max={100}
+              label={t('attempts')}
+              hint={t('attemptsHint')}
+              defaultValue={quiz.maxAttempts ?? ''}
+            />
+            <TextField
+              name="passPercent"
+              type="number"
+              min={0}
+              max={100}
+              step="0.01"
+              label={t('passMark')}
+              hint={t('passHint')}
+              defaultValue={Number(quiz.passPercent) || ''}
+            />
+            <TextField
+              name="timeLimit"
+              type="number"
+              min={1}
+              max={1440}
+              label={t('timeLimit')}
+              hint={t('timeHint')}
+              defaultValue={quiz.timeLimitSeconds ? quiz.timeLimitSeconds / 60 : ''}
+            />
+            <Checkbox
+              name="showCorrectAnswers"
+              label={t('showCorrect')}
+              defaultChecked={quiz.showCorrectAnswers}
+            />
+            <Checkbox
+              name="shuffleQuestions"
+              label={t('shuffleQuestions')}
+              defaultChecked={quiz.shuffleQuestions}
+            />
+            <Checkbox
+              name="shuffleOptions"
+              label={t('shuffleOptions')}
+              defaultChecked={quiz.shuffleOptions}
+            />
+            <div>
+              <Can perm="studio.quizzes.update">
+                <Button type="submit" size="sm" variant="primary" pending={settings.isPending}>
+                  {t('saveSettings')}
+                </Button>
+              </Can>
+            </div>
+          </fieldset>
         </form>
       </Card>
       {sorted.map((q, i) => (
@@ -213,15 +224,17 @@ function QuizEditor({ quiz, nodeLock }: { quiz: StudioQuiz; nodeLock: number }) 
           last={i === sorted.length - 1}
         />
       ))}
-      <Button
-        full
-        icon="plus"
-        className="justify-center"
-        pending={add.isPending}
-        onClick={() => add.mutate()}
-      >
-        {t('addQuestion')}
-      </Button>
+      <Can perm="studio.quizzes.create">
+        <Button
+          full
+          icon="plus"
+          className="justify-center"
+          pending={add.isPending}
+          onClick={() => add.mutate()}
+        >
+          {t('addQuestion')}
+        </Button>
+      </Can>
       {quiz.problems.length > 0 && (
         <Banner tone="warning">
           <ul>
@@ -245,14 +258,16 @@ function QuizEditor({ quiz, nodeLock }: { quiz: StudioQuiz; nodeLock: number }) 
             {t('preview')}
           </ButtonLink>
         )}
-        <Button
-          variant="primary"
-          disabled={quiz.problems.length > 0}
-          pending={publish.isPending}
-          onClick={() => publish.mutate()}
-        >
-          {t('publish')}
-        </Button>
+        <Can perm="studio.content.publish">
+          <Button
+            variant="primary"
+            disabled={quiz.problems.length > 0}
+            pending={publish.isPending}
+            onClick={() => publish.mutate()}
+          >
+            {t('publish')}
+          </Button>
+        </Can>
       </div>
     </div>
   )
@@ -296,6 +311,8 @@ function QuestionCard({
   const [options, setOptions] = useState(() => [...q.options].sort(byKey).map((o) => ({ ...o })))
   const [dirty, setDirty] = useState(false)
   const [del, setDel] = useState(false)
+  const { can } = useCan()
+  const canEdit = can('studio.quizzes.update')
   const change =
     <T,>(setter: (v: T) => void) =>
     (v: T) => (setter(v), setDirty(true))
@@ -329,140 +346,150 @@ function QuestionCard({
       <div className="flex flex-wrap items-center gap-2">
         <Label>{t('questionN', { n })}</Label>
         <div className="flex-1" />
-        <Button
-          size="sm"
-          variant="ghost"
-          disabled={first}
-          onClick={() => onMove(-1)}
-          aria-label={t('moveUp')}
-        >
-          ↑
-        </Button>
-        <Button
-          size="sm"
-          variant="ghost"
-          disabled={last}
-          onClick={() => onMove(1)}
-          aria-label={t('moveDown')}
-        >
-          ↓
-        </Button>
-        <Button size="sm" variant="ghost" icon="trash" onClick={() => setDel(true)}>
-          {t('delete')}
-        </Button>
+        <Can perm="studio.quizzes.update">
+          <Button
+            size="sm"
+            variant="ghost"
+            disabled={first}
+            onClick={() => onMove(-1)}
+            aria-label={t('moveUp')}
+          >
+            ↑
+          </Button>
+        </Can>
+        <Can perm="studio.quizzes.update">
+          <Button
+            size="sm"
+            variant="ghost"
+            disabled={last}
+            onClick={() => onMove(1)}
+            aria-label={t('moveDown')}
+          >
+            ↓
+          </Button>
+        </Can>
+        <Can perm="studio.quizzes.delete">
+          <Button size="sm" variant="ghost" icon="trash" onClick={() => setDel(true)}>
+            {t('delete')}
+          </Button>
+        </Can>
       </div>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_200px_100px]">
-        <TextArea
-          label={t('prompt')}
-          rows={2}
-          value={prompt}
-          onChange={(e) => change(setPrompt)(e.target.value)}
-        />
-        <SelectField
-          label={t('type')}
-          value={type}
-          onChange={(e) => {
-            const v = e.target.value as QuestionType
-            change(setType)(v)
-            if (v === 'TRUE_FALSE')
-              setOptions([
-                { id: '', label: t('true'), isCorrect: true, sortKey: 'a0' },
-                { id: '', label: t('false'), isCorrect: false, sortKey: 'a1' },
-              ])
-            else if (v === 'SINGLE_CHOICE')
-              setOptions(
-                options.map((o, i) => ({
-                  ...o,
-                  isCorrect: i === options.findIndex((x) => x.isCorrect),
-                })),
-              )
-          }}
-          options={(['SINGLE_CHOICE', 'MULTIPLE_CHOICE', 'TRUE_FALSE'] as const).map(
-            (x) => [x, t(`types.${x}`)] as const,
-          )}
-        />
-        <TextField
-          label={t('points')}
-          type="number"
-          min={0.01}
-          max={100}
-          step="0.01"
-          value={points}
-          onChange={(e) => change(setPoints)(Number(e.target.value))}
-        />
-      </div>
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1.5 text-[12px] font-bold">
-          {single ? t('optionsOne') : t('optionsMany')}
-        </legend>
-        {options.map((o, i) => (
-          <div key={o.id || `new-${i}`} className="flex items-center gap-2">
-            <input
-              type={single ? 'radio' : 'checkbox'}
-              name={`correct-${q.id}`}
-              checked={o.isCorrect}
-              onChange={(e) => setCorrect(i, e.target.checked)}
-              aria-label={t('markCorrect', { n: i + 1 })}
-              className="size-[18px] accent-cta"
-            />
-            <input
-              value={o.label}
-              onChange={(e) =>
-                change(setOptions)(
-                  options.map((x, k) => (k === i ? { ...x, label: e.target.value } : x)),
+      <fieldset disabled={!canEdit} className="flex min-w-0 flex-col gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_200px_100px]">
+          <TextArea
+            label={t('prompt')}
+            rows={2}
+            value={prompt}
+            onChange={(e) => change(setPrompt)(e.target.value)}
+          />
+          <SelectField
+            label={t('type')}
+            value={type}
+            onChange={(e) => {
+              const v = e.target.value as QuestionType
+              change(setType)(v)
+              if (v === 'TRUE_FALSE')
+                setOptions([
+                  { id: '', label: t('true'), isCorrect: true, sortKey: 'a0' },
+                  { id: '', label: t('false'), isCorrect: false, sortKey: 'a1' },
+                ])
+              else if (v === 'SINGLE_CHOICE')
+                setOptions(
+                  options.map((o, i) => ({
+                    ...o,
+                    isCorrect: i === options.findIndex((x) => x.isCorrect),
+                  })),
                 )
-              }
-              aria-label={t('optionN', { n: i + 1 })}
-              maxLength={1000}
-              className="min-w-0 flex-1 rounded-lg border border-field bg-white/85 px-2.5 py-1.5 text-sm"
-            />
-            {type !== 'TRUE_FALSE' && options.length > 2 && (
+            }}
+            options={(['SINGLE_CHOICE', 'MULTIPLE_CHOICE', 'TRUE_FALSE'] as const).map(
+              (x) => [x, t(`types.${x}`)] as const,
+            )}
+          />
+          <TextField
+            label={t('points')}
+            type="number"
+            min={0.01}
+            max={100}
+            step="0.01"
+            value={points}
+            onChange={(e) => change(setPoints)(Number(e.target.value))}
+          />
+        </div>
+        <fieldset className="flex flex-col gap-2">
+          <legend className="mb-1.5 text-[12px] font-bold">
+            {single ? t('optionsOne') : t('optionsMany')}
+          </legend>
+          {options.map((o, i) => (
+            <div key={o.id || `new-${i}`} className="flex items-center gap-2">
+              <input
+                type={single ? 'radio' : 'checkbox'}
+                name={`correct-${q.id}`}
+                checked={o.isCorrect}
+                onChange={(e) => setCorrect(i, e.target.checked)}
+                aria-label={t('markCorrect', { n: i + 1 })}
+                className="size-[18px] accent-cta"
+              />
+              <input
+                value={o.label}
+                onChange={(e) =>
+                  change(setOptions)(
+                    options.map((x, k) => (k === i ? { ...x, label: e.target.value } : x)),
+                  )
+                }
+                aria-label={t('optionN', { n: i + 1 })}
+                maxLength={1000}
+                className="min-w-0 flex-1 rounded-lg border border-field bg-white/85 px-2.5 py-1.5 text-sm"
+              />
+              {type !== 'TRUE_FALSE' && options.length > 2 && (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => change(setOptions)(options.filter((_, k) => k !== i))}
+                  aria-label={t('removeOption', { n: i + 1 })}
+                >
+                  ×
+                </Button>
+              )}
+            </div>
+          ))}
+          {type !== 'TRUE_FALSE' && options.length < 10 && (
+            <div>
               <Button
                 size="sm"
                 variant="ghost"
-                onClick={() => change(setOptions)(options.filter((_, k) => k !== i))}
-                aria-label={t('removeOption', { n: i + 1 })}
+                icon="plus"
+                onClick={() =>
+                  change(setOptions)([
+                    ...options,
+                    { id: '', label: '', isCorrect: false, sortKey: '' },
+                  ])
+                }
               >
-                ×
+                {t('addOption')}
               </Button>
-            )}
-          </div>
-        ))}
-        {type !== 'TRUE_FALSE' && options.length < 10 && (
-          <div>
-            <Button
-              size="sm"
-              variant="ghost"
-              icon="plus"
-              onClick={() =>
-                change(setOptions)([
-                  ...options,
-                  { id: '', label: '', isCorrect: false, sortKey: '' },
-                ])
-              }
-            >
-              {t('addOption')}
-            </Button>
-          </div>
-        )}
+            </div>
+          )}
+        </fieldset>
+        <TextArea
+          label={t('explanation')}
+          rows={2}
+          value={explanation}
+          placeholder={t('explanationHint')}
+          onChange={(e) => change(setExplanation)(e.target.value)}
+        />
       </fieldset>
-      <TextArea
-        label={t('explanation')}
-        rows={2}
-        value={explanation}
-        placeholder={t('explanationHint')}
-        onChange={(e) => change(setExplanation)(e.target.value)}
-      />
       <div>
-        <Button
-          size="sm"
-          variant={dirty ? 'primary' : 'outline'}
-          disabled={!dirty || !prompt.trim() || options.some((o) => !o.label.trim())}
-          pending={save.isPending}
-          onClick={() => save.mutate()}
-        >
-          {t('saveQuestion')}
-        </Button>
+        <Can perm="studio.quizzes.update">
+          <Button
+            size="sm"
+            variant={dirty ? 'primary' : 'outline'}
+            disabled={!dirty || !prompt.trim() || options.some((o) => !o.label.trim())}
+            pending={save.isPending}
+            onClick={() => save.mutate()}
+          >
+            {t('saveQuestion')}
+          </Button>
+        </Can>
       </div>
       <ConfirmDialog
         open={del}

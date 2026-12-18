@@ -1,5 +1,6 @@
 'use client'
 
+import { Can } from '@/components/auth/can'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
@@ -60,9 +61,11 @@ export default function SettingsPage() {
                 header: '',
                 cell: (s) =>
                   s.editable && (
-                    <Button size="sm" onClick={() => (setEdit(s), setValue(String(s.value)))}>
-                      {t('change')}
-                    </Button>
+                    <Can perm="admin.settings.update">
+                      <Button size="sm" onClick={() => (setEdit(s), setValue(String(s.value)))}>
+                        {t('change')}
+                      </Button>
+                    </Can>
                   ),
               },
             ]}

@@ -1,5 +1,6 @@
 'use client'
 
+import { Can } from '@/components/auth/can'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
@@ -58,13 +59,15 @@ export default function MediaPage() {
           )}
         />
         <div className="min-w-72 flex-1">
-          <MediaUpload
-            key={upKind}
-            compact
-            courseId={id}
-            kind={upKind}
-            onDone={() => qc.invalidateQueries({ queryKey: ['studio', 'media', id] })}
-          />
+          <Can perm="studio.media.upload">
+            <MediaUpload
+              key={upKind}
+              compact
+              courseId={id}
+              kind={upKind}
+              onDone={() => qc.invalidateQueries({ queryKey: ['studio', 'media', id] })}
+            />
+          </Can>
         </div>
       </div>
       <div className="flex flex-wrap items-end gap-3">
@@ -117,9 +120,11 @@ export default function MediaPage() {
                 key: 'act',
                 header: '',
                 cell: (a) => (
-                  <Button size="sm" variant="ghost" icon="trash" onClick={() => setDel(a)}>
-                    {c('delete')}
-                  </Button>
+                  <Can perm="studio.media.delete">
+                    <Button size="sm" variant="ghost" icon="trash" onClick={() => setDel(a)}>
+                      {c('delete')}
+                    </Button>
+                  </Can>
                 ),
               },
             ]}

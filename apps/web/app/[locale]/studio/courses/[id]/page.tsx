@@ -1,5 +1,6 @@
 'use client'
 
+import { Can } from '@/components/auth/can'
 import { useTranslations } from 'next-intl'
 import { ButtonLink } from '@/components/ui/button'
 import { Card, Kpi } from '@/components/ui/display'
@@ -23,15 +24,19 @@ export default function WorkspaceOverview() {
         <Checklist items={check.items} />
         <Card>
           <h2 className="text-base">{t('quickLinks')}</h2>
-          <ButtonLink trailing="arrow" href={`/studio/courses/${id}/content`}>
-            {t('openOutline')}
-          </ButtonLink>
+          <Can open="/studio/courses/x/content">
+            <ButtonLink trailing="arrow" href={`/studio/courses/${id}/content`}>
+              {t('openOutline')}
+            </ButtonLink>
+          </Can>
           <ButtonLink trailing="arrow" href={`/studio/courses/${id}/details`}>
             {t('details')}
           </ButtonLink>
-          <ButtonLink trailing="arrow" href={`/studio/courses/${id}/students`}>
-            {t('students')}
-          </ButtonLink>
+          <Can open="/studio/courses/x/students">
+            <ButtonLink trailing="arrow" href={`/studio/courses/${id}/students`}>
+              {t('students')}
+            </ButtonLink>
+          </Can>
         </Card>
       </div>
     </div>

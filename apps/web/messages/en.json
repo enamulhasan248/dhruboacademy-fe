@@ -73,7 +73,8 @@
     "classesCount": "{n, plural, one {# Class} other {# Classes}}",
     "quizCount": "{n, plural, one {# MCQ Test} other {# MCQ Tests}}",
     "enrollNow": "Enroll Now",
-    "actionDone": "Done. Your change has been saved."
+    "actionDone": "Done. Your change has been saved.",
+    "readOnly": "View only: you don't have permission to change this. Ask the Super Admin if you need it."
   },
   "errors": {
     "generic": "Something went wrong. Please try again.",
@@ -2125,7 +2126,8 @@
         "stats_3_title": "Card 4 title",
         "stats_3_text": "Card 4 text"
       },
-      "homeAddress": "/en (top of the home page)"
+      "homeAddress": "/en (top of the home page)",
+      "readOnly": "You can view this page but not change it. Ask the Super Admin for the edit permission."
     },
     "carousel": {
       "crumb": "Site content",
@@ -2215,7 +2217,8 @@
       },
       "alt": "Image description for screen readers",
       "altOptional": "Image description for screen readers — optional",
-      "altPlaceholder": "Describe what the image shows"
+      "altPlaceholder": "Describe what the image shows",
+      "readOnly": "You can view the carousel but not change it. Ask the Super Admin for the publish permission."
     },
     "perm": {
       "title": "Menu permissions",
@@ -2400,7 +2403,9 @@
         "request": "Request restore",
         "changeAdmin": "Change course admin",
         "adSpend": "Edit ad spend"
-      }
+      },
+      "sendWelcome": "Send welcome email",
+      "sendWelcomeHint": "A link to the normal sign-in page. The temporary password is shown here once and never emailed."
     }
   },
   "subjects": {

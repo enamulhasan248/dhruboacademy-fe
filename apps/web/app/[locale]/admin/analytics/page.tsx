@@ -1,5 +1,6 @@
 'use client'
 
+import { Can } from '@/components/auth/can'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import { overview } from '@/lib/api/endpoints/admin'
@@ -53,18 +54,26 @@ export default function AnalyticsOverview() {
                 <p className="text-sm text-muted">{t('lowData')}</p>
               )}
               <div className="flex flex-wrap gap-2.5">
-                <ButtonLink trailing="arrow" href="/admin/analytics/acquisition">
-                  {t('acquisition')}
-                </ButtonLink>
-                <ButtonLink trailing="arrow" href="/admin/analytics/courses">
-                  {t('courses')}
-                </ButtonLink>
-                <ButtonLink trailing="arrow" href="/admin/analytics/sales">
-                  {t('sales')}
-                </ButtonLink>
-                <ButtonLink trailing="arrow" href="/admin/analytics/engagement">
-                  {t('engagement')}
-                </ButtonLink>
+                <Can open="/admin/analytics/acquisition">
+                  <ButtonLink trailing="arrow" href="/admin/analytics/acquisition">
+                    {t('acquisition')}
+                  </ButtonLink>
+                </Can>
+                <Can open="/admin/analytics/courses">
+                  <ButtonLink trailing="arrow" href="/admin/analytics/courses">
+                    {t('courses')}
+                  </ButtonLink>
+                </Can>
+                <Can open="/admin/analytics/sales">
+                  <ButtonLink trailing="arrow" href="/admin/analytics/sales">
+                    {t('sales')}
+                  </ButtonLink>
+                </Can>
+                <Can open="/admin/analytics/engagement">
+                  <ButtonLink trailing="arrow" href="/admin/analytics/engagement">
+                    {t('engagement')}
+                  </ButtonLink>
+                </Can>
               </div>
             </>
           )

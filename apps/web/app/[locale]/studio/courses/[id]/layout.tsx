@@ -1,5 +1,6 @@
 'use client'
 
+import { Can } from '@/components/auth/can'
 import { useTranslations } from 'next-intl'
 import { ButtonLink } from '@/components/ui/button'
 import { PageSkeleton, StatusBadge } from '@/components/ui/display'
@@ -45,9 +46,11 @@ export default function WorkspaceLayout({ children }: { children: React.ReactNod
                   {t('preview')}
                 </ButtonLink>
                 {isAdmin && c.status !== 'PUBLISHED' && (
-                  <ButtonLink size="sm" variant="primary" href={`${base}/settings`}>
-                    {t('publish')}
-                  </ButtonLink>
+                  <Can perm="studio.courses.publish">
+                    <ButtonLink size="sm" variant="primary" href={`${base}/settings`}>
+                      {t('publish')}
+                    </ButtonLink>
+                  </Can>
                 )}
               </div>
             </div>

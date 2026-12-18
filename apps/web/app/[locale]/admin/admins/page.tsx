@@ -11,7 +11,7 @@ import { useErrorMessage } from '@/lib/api/use-error-message'
 import { useFormat } from '@/lib/format/use-format'
 import { Button, ButtonLink } from '@/components/ui/button'
 import { Avatar, Banner, Card, PageHeader, StatusBadge, Tag } from '@/components/ui/display'
-import { TextField, formValues } from '@/components/ui/form'
+import { Switch, TextField, formValues } from '@/components/ui/form'
 import { DataTable } from '@/components/ui/table'
 import { QueryView } from '@/components/ui/query-view'
 
@@ -23,10 +23,11 @@ export default function AdminAccountsPage() {
   const errorMessage = useErrorMessage()
   const [open, setOpen] = useState(false)
   const [copied, setCopied] = useState(false)
+  const [welcome, setWelcome] = useState(true)
   const list = useQuery({ queryKey: ['admin', 'admins'], queryFn: adminAccounts })
   const create = useMutation({
     mutationFn: (v: Record<string, string>) =>
-      createAdmin({ email: v.email, fullName: v.fullName }),
+      createAdmin({ email: v.email, fullName: v.fullName, sendWelcome: welcome }),
     onSuccess: (r) => {
       setOpen(false)
       setCopied(false)
@@ -77,6 +78,12 @@ export default function AdminAccountsPage() {
                 error={taken ? errorMessage(create.error) : fe.email && t('emailInvalid')}
               />
             </div>
+            <Switch
+              label={t('sendWelcome')}
+              sub={t('sendWelcomeHint')}
+              checked={welcome}
+              onChange={setWelcome}
+            />
             <p className="text-xs text-muted">
               {t('createAdminNote', { n: ALL_PERMISSIONS.admin.length })}
             </p>

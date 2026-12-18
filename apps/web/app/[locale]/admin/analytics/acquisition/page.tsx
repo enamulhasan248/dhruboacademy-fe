@@ -1,5 +1,6 @@
 'use client'
 
+import { Can } from '@/components/auth/can'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import { toast } from 'sonner'
@@ -101,65 +102,76 @@ export default function AcquisitionPage() {
           </>
         )}
       </QueryView>
-      <Card as="section">
-        <h2 className="text-base">{t('spendTitle')}</h2>
-        <form
-          className="grid grid-cols-1 items-end gap-3 sm:grid-cols-5"
-          onSubmit={(e) => {
-            e.preventDefault()
-            add.mutate(formValues(e))
-          }}
-        >
-          <TextField
-            name="spendDate"
-            type="date"
-            label={t('date')}
-            defaultValue={dhakaDay(new Date())}
-            required
-          />
-          <SelectField
-            name="channel"
-            label={t('source')}
-            options={CHANNELS.map((x) => [x, x] as const)}
-          />
-          <TextField name="campaign" label={t('campaign')} maxLength={150} />
-          <TextField name="amount" type="number" min={0} step="0.01" label={t('amount')} required />
-          <Button type="submit" variant="primary" pending={add.isPending}>
-            {t('add')}
-          </Button>
-        </form>
-        {add.isError && <Banner tone="error">{errorMessage(add.error)}</Banner>}
-        <QueryView query={spend}>
-          {(rows) => (
-            <DataTable
-              rows={rows}
-              rowKey={(r) => r.id}
-              empty={<p className="text-sm text-muted">{t('noSpend')}</p>}
-              columns={[
-                { key: 'd', header: t('date'), cell: (r) => r.spendDate },
-                { key: 'c', header: t('source'), cell: (r) => r.channel },
-                { key: 'cp', header: t('campaign'), cell: (r) => r.campaign || '—' },
-                { key: 'a', header: t('amount'), numeric: true, cell: (r) => f.money(r.amount) },
-                {
-                  key: 'x',
-                  header: '',
-                  cell: (r) => (
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      onClick={() =>
-                        deleteAdSpend(r.id).then(() => (toast.success(t('removed')), refresh()))
-                      }
-                    >
-                      {t('remove')}
-                    </Button>
-                  ),
-                },
-              ]}
+      <Can perm="admin.acquisition.adSpend">
+        <Card as="section">
+          <h2 className="text-base">{t('spendTitle')}</h2>
+          <form
+            className="grid grid-cols-1 items-end gap-3 sm:grid-cols-5"
+            onSubmit={(e) => {
+              e.preventDefault()
+              add.mutate(formValues(e))
+            }}
+          >
+            <TextField
+              name="spendDate"
+              type="date"
+              label={t('date')}
+              defaultValue={dhakaDay(new Date())}
+              required
             />
-          )}
-        </QueryView>
-      </Card>
+            <SelectField
+              name="channel"
+              label={t('source')}
+              options={CHANNELS.map((x) => [x, x] as const)}
+            />
+            <TextField name="campaign" label={t('campaign')} maxLength={150} />
+            <TextField
+              name="amount"
+              type="number"
+              min={0}
+              step="0.01"
+              label={t('amount')}
+              required
+            />
+            <Button type="submit" variant="primary" pending={add.isPending}>
+              {t('add')}
+            </Button>
+          </form>
+          {add.isError && <Banner tone="error">{errorMessage(add.error)}</Banner>}
+          <QueryView query={spend}>
+            {(rows) => (
+              <DataTable
+                rows={rows}
+                rowKey={(r) => r.id}
+                empty={<p className="text-sm text-muted">{t('noSpend')}</p>}
+                columns={[
+                  { key: 'd', header: t('date'), cell: (r) => r.spendDate },
+                  { key: 'c', header: t('source'), cell: (r) => r.channel },
+                  { key: 'cp', header: t('campaign'), cell: (r) => r.campaign || '—' },
+                  { key: 'a', header: t('amount'), numeric: true, cell: (r) => f.money(r.amount) },
+                  {
+                    key: 'x',
+                    header: '',
+                    cell: (r) => (
+                      <Can perm="admin.acquisition.adSpend">
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() =>
+                            deleteAdSpend(r.id).then(() => (toast.success(t('removed')), refresh()))
+                          }
+                        >
+                          {t('remove')}
+                        </Button>
+                      </Can>
+                    ),
+                  },
+                ]}
+              />
+            )}
+          </QueryView>
+        </Card>
+      </Can>
     </>
   )
 }

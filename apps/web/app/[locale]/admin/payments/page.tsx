@@ -1,5 +1,6 @@
 'use client'
 
+import { Can } from '@/components/auth/can'
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
@@ -88,21 +89,27 @@ function Queue({ tab }: { tab: PaymentTab }) {
                   cell: (x) =>
                     tab === 'review' ? (
                       <span className="flex gap-1.5">
-                        <Button
-                          size="sm"
-                          variant="primary"
-                          onClick={() => setDecide({ p: x, d: 'release' })}
-                        >
-                          {t('release')}
-                        </Button>
-                        <Button size="sm" onClick={() => setDecide({ p: x, d: 'refuse' })}>
-                          {t('refuse')}
-                        </Button>
+                        <Can perm="admin.payments.release">
+                          <Button
+                            size="sm"
+                            variant="primary"
+                            onClick={() => setDecide({ p: x, d: 'release' })}
+                          >
+                            {t('release')}
+                          </Button>
+                        </Can>
+                        <Can perm="admin.payments.refuse">
+                          <Button size="sm" onClick={() => setDecide({ p: x, d: 'refuse' })}>
+                            {t('refuse')}
+                          </Button>
+                        </Can>
                       </span>
                     ) : tab === 'duplicates' && Number(x.refunded) < Number(x.amount) ? (
-                      <ButtonLink size="sm" href={`/admin/orders/${x.orderId}`}>
-                        {t('refund')}
-                      </ButtonLink>
+                      <Can perm="admin.refunds.create">
+                        <ButtonLink size="sm" href={`/admin/orders/${x.orderId}`}>
+                          {t('refund')}
+                        </ButtonLink>
+                      </Can>
                     ) : null,
                 },
               ]}

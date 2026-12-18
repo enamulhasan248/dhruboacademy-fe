@@ -1,5 +1,6 @@
 'use client'
 
+import { Can } from '@/components/auth/can'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import { toast } from 'sonner'
@@ -117,84 +118,90 @@ function TeacherMoney({ id }: { id: string }) {
             <Kpi label={t('balance')} value={f.money(m.balance)} />
           </div>
           <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
-            <Card as="section">
-              <h2 className="text-base">{t('record')}</h2>
-              <form
-                className="grid grid-cols-1 gap-3 sm:grid-cols-2"
-                onSubmit={(ev) => {
-                  ev.preventDefault()
-                  pay.mutate(formValues(ev))
-                }}
-              >
-                <TextField
-                  name="amount"
-                  type="number"
-                  min={0.01}
-                  max={Number(m.balance)}
-                  step="0.01"
-                  label={t('amount')}
-                  required
-                />
-                <SelectField
-                  name="method"
-                  label={t('method')}
-                  options={METHODS.map((x) => [x, e(`methods.${x}`)] as const)}
-                />
-                <TextField name="reference" label={t('reference')} maxLength={150} />
-                <TextField name="note" label={t('note')} maxLength={500} />
-                {pay.isError && (
-                  <div className="sm:col-span-2">
-                    <Banner tone="error">{errorMessage(pay.error)}</Banner>
+            <Can perm="admin.payouts.record">
+              <Card as="section">
+                <h2 className="text-base">{t('record')}</h2>
+                <form
+                  className="grid grid-cols-1 gap-3 sm:grid-cols-2"
+                  onSubmit={(ev) => {
+                    ev.preventDefault()
+                    pay.mutate(formValues(ev))
+                  }}
+                >
+                  <TextField
+                    name="amount"
+                    type="number"
+                    min={0.01}
+                    max={Number(m.balance)}
+                    step="0.01"
+                    label={t('amount')}
+                    required
+                  />
+                  <SelectField
+                    name="method"
+                    label={t('method')}
+                    options={METHODS.map((x) => [x, e(`methods.${x}`)] as const)}
+                  />
+                  <TextField name="reference" label={t('reference')} maxLength={150} />
+                  <TextField name="note" label={t('note')} maxLength={500} />
+                  {pay.isError && (
+                    <div className="sm:col-span-2">
+                      <Banner tone="error">{errorMessage(pay.error)}</Banner>
+                    </div>
+                  )}
+                  <div>
+                    <Button type="submit" variant="primary" pending={pay.isPending}>
+                      {t('recordButton')}
+                    </Button>
                   </div>
-                )}
-                <div>
-                  <Button type="submit" variant="primary" pending={pay.isPending}>
-                    {t('recordButton')}
-                  </Button>
-                </div>
-              </form>
-            </Card>
-            <Card as="section">
-              <h2 className="text-base">{t('adjust')}</h2>
-              <form
-                className="grid grid-cols-1 gap-3 sm:grid-cols-2"
-                onSubmit={(ev) => {
-                  ev.preventDefault()
-                  adjust.mutate(formValues(ev))
-                }}
-              >
-                <SelectField
-                  name="courseId"
-                  label={t('course')}
-                  options={[...new Map(m.shares.map((s) => [s.courseId, s.courseTitle])).entries()]}
-                />
-                <TextField
-                  name="amount"
-                  type="number"
-                  step="0.01"
-                  label={t('adjustAmount')}
-                  hint={t('adjustHint')}
-                  required
-                />
-                <TextField
-                  wrap="sm:col-span-2"
-                  name="note"
-                  label={t('note')}
-                  required
-                  maxLength={500}
-                />
-                {adjust.isError && (
-                  <div className="sm:col-span-2">
-                    <Banner tone="error">{errorMessage(adjust.error)}</Banner>
+                </form>
+              </Card>
+            </Can>
+            <Can perm="admin.payouts.adjust">
+              <Card as="section">
+                <h2 className="text-base">{t('adjust')}</h2>
+                <form
+                  className="grid grid-cols-1 gap-3 sm:grid-cols-2"
+                  onSubmit={(ev) => {
+                    ev.preventDefault()
+                    adjust.mutate(formValues(ev))
+                  }}
+                >
+                  <SelectField
+                    name="courseId"
+                    label={t('course')}
+                    options={[
+                      ...new Map(m.shares.map((s) => [s.courseId, s.courseTitle])).entries(),
+                    ]}
+                  />
+                  <TextField
+                    name="amount"
+                    type="number"
+                    step="0.01"
+                    label={t('adjustAmount')}
+                    hint={t('adjustHint')}
+                    required
+                  />
+                  <TextField
+                    wrap="sm:col-span-2"
+                    name="note"
+                    label={t('note')}
+                    required
+                    maxLength={500}
+                  />
+                  {adjust.isError && (
+                    <div className="sm:col-span-2">
+                      <Banner tone="error">{errorMessage(adjust.error)}</Banner>
+                    </div>
+                  )}
+                  <div>
+                    <Button type="submit" pending={adjust.isPending}>
+                      {t('adjustButton')}
+                    </Button>
                   </div>
-                )}
-                <div>
-                  <Button type="submit" pending={adjust.isPending}>
-                    {t('adjustButton')}
-                  </Button>
-                </div>
-              </form>
-            </Card>
+                </form>
+              </Card>
+            </Can>
           </div>
           <h2 className="text-lg">{t('payouts')}</h2>
           <DataTable
@@ -212,9 +219,11 @@ function TeacherMoney({ id }: { id: string }) {
                 header: '',
                 cell: (p) =>
                   p.status === 'PAID' && (
-                    <Button size="sm" variant="ghost" onClick={() => setCancel(p.id)}>
-                      {c('cancel')}
-                    </Button>
+                    <Can perm="admin.payouts.cancel">
+                      <Button size="sm" variant="ghost" onClick={() => setCancel(p.id)}>
+                        {c('cancel')}
+                      </Button>
+                    </Can>
                   ),
               },
             ]}

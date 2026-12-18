@@ -55,5 +55,5 @@ export const copyRoleTemplate = (role: TemplateRole, userIds: Id[]) =>
     body: { userIds },
   })
 export const adminAccounts = () => request<AdminAccount[]>('/admin/admins')
-export const createAdmin = (body: { email: string; fullName: string }) =>
+export const createAdmin = (body: { email: string; fullName: string; sendWelcome: boolean }) =>
   request<{ user: UserDetail; tempPassword: string }>('/admin/admins', { method: 'POST', body })
