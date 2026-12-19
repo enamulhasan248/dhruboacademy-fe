@@ -10,6 +10,7 @@ import { isApiError } from './errors'
 import { listReviews } from './endpoints/community'
 import { getSitePage, type SiteContent, type SitePageId } from './endpoints/site'
 import { getCarousel, shownSlides } from '@/features/site/carousel'
+import { getHomePage } from '@/features/site/home-page'
 
 // Server-side reads for public pages (Arch §5 ISR): cached, tagged `catalog` / `course:<id>`; the API calls
 // POST /api/revalidate on publish, price change or outline edits. Anonymous only (no token on the server).
@@ -127,4 +128,21 @@ export async function homeReviews() {
     (p) => p.items.filter((r) => r.body?.trim()).slice(0, 3),
     (e) => buildFallback(e, []),
   )
+}
+
+/**
+ * The published home page (W3-36: sections below the carousel, and the footer of every public page); null until
+ * first publish (the built-in layout shows meanwhile). Tagged `site:homepage`, which the API revalidates on publish.
+ */
+export async function homePage() {
+  'use cache'
+  cacheLife(LIFE)
+  cacheTag('site:homepage')
+  try {
+    const live = await getHomePage()
+    return { content: live.content, reviews: live.reviews }
+  } catch (e) {
+    if (isApiError(e) && e.status === 404) return null
+    return buildFallback(e, null)
+  }
 }

@@ -36,7 +36,7 @@ export function ContactBody({
   ]
   return (
     <section className="relative px-4 pt-9 pb-16 sm:px-8 sm:pt-[72px]">
-      <div className="relative mx-auto max-w-[1120px]">
+      <div className="relative mx-auto max-w-page">
         <Watermark className="top-5 text-center sm:top-1.5">{L(FIXED.watermark)}</Watermark>
         <div className="relative grid grid-cols-1 items-start gap-7 lg:grid-cols-2 lg:gap-10">
           <div className="flex flex-col gap-[18px]">

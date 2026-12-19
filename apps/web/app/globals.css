@@ -54,6 +54,10 @@
   --color-glow-2: #c7d2fe;
   --color-glow-3: #e0f2fe;
 
+  /* Page content width (`max-w-page`): 80% of the screen on desktop, never narrower than 1120px
+     (client update 2026-12-20: "too much empty space on the sides"). */
+  --container-page: max(1120px, 80vw);
+
   /* Type scale 1–2px below Tailwind's (client update 2026-12-18: "everything seems too large"). */
   --text-xs: 0.6875rem;
   --text-sm: 0.8125rem;

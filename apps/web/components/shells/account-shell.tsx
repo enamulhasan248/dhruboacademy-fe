@@ -29,7 +29,7 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
         </div>
       }
     >
-      <div className="mx-auto flex w-full max-w-[1080px] flex-1 flex-col gap-5 px-4 py-5 sm:px-8 sm:py-7">
+      <div className="mx-auto flex w-full max-w-page flex-1 flex-col gap-5 px-4 py-5 sm:px-8 sm:py-7">
         <nav
           aria-label={t('accountMenu')}
           className="inline-flex max-w-full gap-1 self-start overflow-x-auto rounded-full border border-glass-edge bg-white/65 p-1 backdrop-blur-xl print:hidden"

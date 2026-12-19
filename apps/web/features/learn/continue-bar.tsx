@@ -21,7 +21,7 @@ export function ContinueBar() {
     ? `/learn/${last.course.slug}/${last.lastNodeId}`
     : `/learn/${last.course.slug}`
   return (
-    <div className="mx-auto mt-3.5 w-[calc(100%-20px)] max-w-[1080px] sm:w-[calc(100%-48px)]">
+    <div className="mx-auto mt-3.5 w-[calc(100%-20px)] max-w-page sm:w-[calc(100%-48px)]">
       <div className="flex animate-fade-in flex-wrap items-center justify-between gap-3 glass px-4 py-2.5">
         <span className="flex items-center gap-2.5 text-[12px] text-body">
           <span aria-hidden className="size-2 rounded-full bg-sky" />

@@ -21,7 +21,7 @@ export const PERMISSION_GROUPS: Record<
     ['courses', 'book', ['courses', 'deleted', 'enrollments', 'reviews']],
     ['money', 'coin', ['orders', 'payments', 'refunds', 'coupons', 'shares', 'payouts', 'ledger']],
     ['analytics', 'chart', ['analytics', 'acquisition', 'coursePerf', 'sales', 'engagement']],
-    ['content', 'layers', ['sitePages', 'carousel', 'contact']],
+    ['content', 'layers', ['sitePages', 'carousel', 'homePage', 'contact']],
     ['system', 'cog', ['settings', 'audit', 'jobs', 'monitoring']],
   ],
   studio: [

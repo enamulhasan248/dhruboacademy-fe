@@ -4,7 +4,7 @@ import { PageSkeleton } from '@/components/ui/display'
 import { Logo } from '@/components/kit/course-bits'
 import { Equations, PageTransition } from '@/components/kit/motion'
 import { ThemeToggle } from '@/components/kit/theme-toggle'
-import { Footer } from '@/components/shells/public-header'
+import { SiteFooter } from '@/components/shells/site-footer'
 import { Link } from '@/i18n/navigation'
 import { AuthSwitchLink } from '@/features/auth/auth-switch-link'
 
@@ -21,7 +21,7 @@ export default function AuthLayout({ children }: LayoutProps<'/[locale]'>) {
   return (
     <>
       <header className="mx-2.5 mt-2.5 sm:mx-6 sm:mt-3.5">
-        <div className="mx-auto flex max-w-[1180px] items-center gap-2.5 glass px-[18px] py-2.5 sm:gap-[26px]">
+        <div className="mx-auto flex max-w-page items-center gap-2.5 glass px-[18px] py-2.5 sm:gap-[26px]">
           <Logo />
           <div className="flex-1" />
           <nav aria-label={t('main')} className="hidden gap-1 md:flex">
@@ -63,7 +63,7 @@ export default function AuthLayout({ children }: LayoutProps<'/[locale]'>) {
           </PageTransition>
         </main>
       </div>
-      <Footer />
+      <SiteFooter />
     </>
   )
 }

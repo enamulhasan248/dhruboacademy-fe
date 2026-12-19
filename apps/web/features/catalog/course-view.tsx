@@ -40,7 +40,7 @@ export function CourseView({
     <>
       <TrackEvent name="course_view" courseId={course.id} />
       <PreviewBanner course={course} />
-      <div className="mx-auto grid w-full max-w-[1120px] grid-cols-1 items-start gap-7 px-4 py-5 sm:px-8 sm:py-8 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="mx-auto grid w-full max-w-page grid-cols-1 items-start gap-7 px-4 py-5 sm:px-8 sm:py-8 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="flex min-w-0 flex-col gap-6">
           <Breadcrumb
             items={[{ href: '/courses', label: t('courses') }, { label: course.title }]}

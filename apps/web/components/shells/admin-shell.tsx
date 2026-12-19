@@ -59,6 +59,7 @@ const GROUPS: [string, Item[]][] = [
     [
       ['/admin/site-pages', 'sitePages', 'layers'],
       ['/admin/site-pages/home', 'carousel', 'img'],
+      ['/admin/site-pages/homepage', 'homePage', 'grid'],
     ],
   ],
   [

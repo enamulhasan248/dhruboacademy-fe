@@ -1,26 +1,24 @@
 import { useTranslations } from 'next-intl'
 import { getTranslations } from 'next-intl/server'
 import { Suspense } from 'react'
-import { catalog, homeCarousel, homeReviews, teachers } from '@/lib/api/public'
-import type { Review } from '@/lib/api/endpoints/community'
+import { catalog, homeCarousel, homePage, homeReviews, teachers } from '@/lib/api/public'
 import { ButtonLink } from '@/components/ui/button'
-import { Avatar, EmptyState, Skeleton } from '@/components/ui/display'
-import { Icon, type IconName } from '@/components/ui/icon'
+import { Skeleton } from '@/components/ui/display'
+import { Icon } from '@/components/ui/icon'
 import { CardGrid } from '@/components/kit/course-bits'
 import { Equations } from '@/components/kit/motion'
-import { Kicker, Section, SectionHead } from '@/components/kit/sections'
+import { Kicker, Section } from '@/components/kit/sections'
 import { ContinueBar } from '@/features/learn/continue-bar'
-import { PopularCourses } from '@/features/catalog/popular-courses'
-import { TeacherCard } from '@/features/catalog/teacher-card'
-import { Stars } from '@/features/reviews/review-card'
 import { HeroCarousel } from '@/features/site/hero-carousel'
+import { DEFAULT_HOME } from '@/features/site/home-page'
+import { HomeSections } from '@/features/site/home-sections'
 
 export async function generateMetadata() {
   const t = await getTranslations('home')
   return { title: { absolute: t('metaTitle') }, description: t('heroBody') }
 }
 
-/** W1-01 Home board (light + dark): hero carousel, popular courses, why us, mentors, testimonials. */
+/** W1-01 Home board (light + dark): hero carousel, then the sections built on W3-36 (popular courses, mentors, reviews…). */
 export default function Home() {
   return (
     <>
@@ -30,14 +28,7 @@ export default function Home() {
         <HomeHero />
       </Suspense>
       <Suspense fallback={<GridFallback />}>
-        <Courses />
-      </Suspense>
-      <WhyUs />
-      <Suspense fallback={null}>
-        <Mentors />
-      </Suspense>
-      <Suspense fallback={null}>
-        <Testimonials />
+        <HomeBody />
       </Suspense>
     </>
   )
@@ -69,7 +60,7 @@ async function HomeHero() {
 function CarouselFrame({ children }: { children?: React.ReactNode }) {
   return (
     <div className="relative z-10 px-2.5 pt-4 sm:px-7 sm:pt-5">
-      <div className="mx-auto max-w-[1180px]">
+      <div className="mx-auto max-w-page">
         {children ?? (
           <div
             aria-hidden
@@ -107,7 +98,7 @@ function Hero() {
           ))}
         </div>
       </div>
-      <div className="relative z-10 mx-auto flex max-w-[1120px] flex-col items-center gap-5 text-center">
+      <div className="relative z-10 mx-auto flex max-w-page flex-col items-center gap-5 text-center">
         <span className="inline-flex animate-fade-in items-center gap-2 rounded-full border border-glass-edge bg-white px-4 py-[7px] text-xs font-medium tracking-[.04em] text-ink shadow-[0_2px_8px_rgb(15_23_42/0.06)] uppercase dark:hidden [:lang(bn)_&]:tracking-normal">
           <span className="size-[9px] rounded-full bg-body" aria-hidden />
           {t('kicker')}
@@ -184,159 +175,23 @@ function GridFallback() {
   )
 }
 
-async function Courses() {
-  const t = await getTranslations('home')
-  const courses = await catalog()
+/** W3-36: everything below the carousel as an admin built it; the built-in layout until first publish. */
+async function HomeBody() {
+  const [live, catalogList, teacherList, autoReviews] = await Promise.all([
+    homePage(),
+    catalog(),
+    teachers(),
+    homeReviews(),
+  ])
   return (
-    <Section top>
-      <SectionHead
-        kicker={t('popularKicker')}
-        title={t('popularTitle')}
-        sub={<span className="dark:hidden">{t('popularSub')}</span>}
-      />
-      {courses.length ? (
-        <PopularCourses courses={courses} />
-      ) : (
-        <EmptyState
-          title={t('emptyTitle')}
-          body={t('emptyBody')}
-          action={
-            <ButtonLink href="/courses" size="sm">
-              {t('browse')}
-            </ButtonLink>
-          }
-        />
-      )}
-    </Section>
-  )
-}
-
-const WHY: IconName[] = ['users', 'card', 'file', 'users']
-
-function WhyUs() {
-  const t = useTranslations('home')
-  const cards = (
-    <ul className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-      {WHY.map((icon, i) => (
-        <li
-          key={i}
-          className="flex h-full animate-fade-in items-center gap-3.5 glass p-4 lift dark:border-[rgb(52_211_153/0.3)]!"
-          style={stagger(i, 70)}
-        >
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-[11px] border border-glass-edge bg-surface text-accent dark:hidden">
-            <Icon name={icon} size={20} />
-          </span>
-          <span className="flex min-w-0 flex-col gap-[3px]">
-            <b className="text-[14px] font-semibold">{t(`why${i + 1}` as 'why1')}</b>
-            <span className="text-xs text-muted">{t(`why${i + 1}Body` as 'why1Body')}</span>
-          </span>
-        </li>
-      ))}
-    </ul>
-  )
-  return (
-    <Section top className="pt-6!">
-      {/* Light: centred heading, cards between two faint maps. Dark: text, glowing map, cards in a row. */}
-      <div className="flex flex-col gap-[26px] dark:hidden">
-        <SectionHead title={t('whyTitle')} sub={t('whySub')} />
-        <div className="relative">
-          {['-left-[2%]', '-right-[2%]'].map((pos) => (
-            // eslint-disable-next-line @next/next/no-img-element -- decorative static art
-            <img
-              key={pos}
-              src="/art/about-map-light.jpg"
-              alt=""
-              aria-hidden
-              className={`absolute -top-[30px] hidden w-[200px] opacity-35 mix-blend-multiply grayscale-[.4] lg:block ${pos}`}
-            />
-          ))}
-          <div className="relative mx-auto max-w-[560px]">{cards}</div>
-        </div>
-      </div>
-      <div className="hidden items-center gap-6 dark:grid lg:grid-cols-[minmax(0,.8fr)_minmax(0,.5fr)_minmax(0,1.2fr)]">
-        <div className="flex flex-col gap-3">
-          <Kicker>{t('whyKicker')}</Kicker>
-          <h2 className="text-[26px]">{t('whyTitle')}</h2>
-          <p className="text-body">{t('whyAbout')}</p>
-        </div>
-        {/* eslint-disable-next-line @next/next/no-img-element -- decorative static art */}
-        <img
-          src="/art/about-map-dark.jpg"
-          alt=""
-          aria-hidden
-          className="hidden max-h-[210px] w-full object-contain lg:block"
-        />
-        {cards}
-      </div>
-    </Section>
-  )
-}
-
-async function Mentors() {
-  const t = await getTranslations('home')
-  const list = await teachers()
-  if (!list.length) return null
-  return (
-    <Section top className="pt-6!">
-      <SectionHead
-        kicker={t('mentorsTitle')}
-        title={t('mentorsTitle')}
-        sub={
-          <>
-            <span className="dark:hidden">{t('mentorsSub')}</span>
-            <span className="hidden dark:inline">{t('mentorsSubDark')}</span>
-          </>
-        }
-      />
-      <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {list.slice(0, 4).map((x, i) => (
-          <li key={x.id} className="animate-fade-in" style={stagger(i, 80)}>
-            <TeacherCard teacher={x} />
-          </li>
-        ))}
-      </ul>
-    </Section>
-  )
-}
-
-async function Testimonials() {
-  const t = await getTranslations('home')
-  const list = await homeReviews()
-  if (!list.length) return null
-  return (
-    <Section top className="pt-6! pb-6!">
-      <SectionHead kicker={t('reviewsKicker')} title={t('reviewsTitle')} sub={t('reviewsSub')} />
-      <ul className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        {list.map((r, i) => (
-          <li key={r.id} className="animate-fade-in" style={stagger(i, 110)}>
-            <Testimonial review={r} />
-          </li>
-        ))}
-      </ul>
-    </Section>
-  )
-}
-
-/** Light: who first, then the quote. Dark: green stars, quote, who at the bottom. */
-function Testimonial({ review: r }: { review: Review }) {
-  const t = useTranslations('reviews')
-  const who = (size: number) => (
-    <div className="flex items-center gap-3">
-      <Avatar name={r.author.fullName} size={size} />
-      <div className="flex min-w-0 flex-col gap-0.5">
-        <b className="text-[14px] font-semibold dark:text-[12px]">{r.author.fullName}</b>
-        <span className="truncate text-xs text-muted">{r.course.title}</span>
-      </div>
-    </div>
-  )
-  return (
-    <figure className="flex h-full flex-col gap-3 glass p-[22px] lift">
-      <div className="hidden dark:block">
-        <Stars value={r.rating} label={t('stars', { n: r.rating })} className="text-[#34d399]" />
-      </div>
-      <div className="dark:hidden">{who(40)}</div>
-      <blockquote className="text-[13.5px] text-ink/85">{r.body}</blockquote>
-      <figcaption className="mt-auto hidden dark:block">{who(32)}</figcaption>
-    </figure>
+    <HomeSections
+      content={live?.content ?? DEFAULT_HOME}
+      data={{
+        catalog: catalogList,
+        teachers: teacherList,
+        reviews: live?.reviews ?? {},
+        autoReviews,
+      }}
+    />
   )
 }

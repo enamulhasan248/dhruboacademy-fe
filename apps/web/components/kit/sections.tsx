@@ -22,7 +22,7 @@ export function Section({
       id={id}
       className={`scroll-mt-24 px-4 py-7 sm:px-8 sm:py-11 ${top ? 'pt-3! sm:pt-3!' : ''} ${tone ?? ''} ${className ?? ''}`}
     >
-      <div className={`mx-auto flex flex-col gap-6 ${narrow ? 'max-w-[820px]' : 'max-w-[1080px]'}`}>
+      <div className={`mx-auto flex flex-col gap-6 ${narrow ? 'max-w-[820px]' : 'max-w-page'}`}>
         {children}
       </div>
     </section>

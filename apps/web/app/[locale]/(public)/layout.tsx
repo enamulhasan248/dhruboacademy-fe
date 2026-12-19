@@ -1,5 +1,6 @@
 import { Suspense } from 'react'
-import { Footer, PublicHeader } from '@/components/shells/public-header'
+import { PublicHeader } from '@/components/shells/public-header'
+import { SiteFooter } from '@/components/shells/site-footer'
 import { CookieNotice } from '@/components/shells/cookie-notice'
 import { PageTransition } from '@/components/kit/motion'
 
@@ -13,7 +14,7 @@ export default function PublicLayout({ children }: LayoutProps<'/[locale]'>) {
       <main id="main" className="flex flex-1 flex-col">
         <PageTransition>{children}</PageTransition>
       </main>
-      <Footer />
+      <SiteFooter />
       <CookieNotice />
     </>
   )

@@ -25,7 +25,7 @@ export function AboutBody({ c, locale }: { c: AboutContent; locale: string }) {
   const dark = c.image.dark || c.image.light
   return (
     <section className="relative px-4 pt-9 pb-14 sm:px-8 sm:pt-16">
-      <div className="relative mx-auto flex max-w-[1120px] flex-col gap-2 sm:gap-7">
+      <div className="relative mx-auto flex max-w-page flex-col gap-2 sm:gap-7">
         <Watermark className="-top-1 left-[18%]!">{L(FIXED.watermark)}</Watermark>
         <div className="relative grid grid-cols-1 items-center gap-7 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,.95fr)] lg:gap-11">
           <div className="relative z-10 flex flex-col gap-[18px]">
