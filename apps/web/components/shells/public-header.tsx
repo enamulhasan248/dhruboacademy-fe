@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl'
 import { Link, usePathname, useRouter } from '@/i18n/navigation'
 import { switcherViews } from '@/lib/auth/permissions'
+import { DEFAULT_FOOTER, type FooterSection } from '@/features/site/home-page'
 import { useSession } from '@/lib/auth/session'
 import { ButtonLink } from '@/components/ui/button'
 import { Avatar } from '@/components/ui/display'
@@ -73,7 +74,7 @@ export function PublicHeader() {
   ]
   return (
     <header className="sticky top-2.5 z-30 mx-2.5 mt-2.5 print:hidden sm:top-3 sm:mx-7 sm:mt-4">
-      <div className="mx-auto flex max-w-[1180px] items-center gap-2.5 glass rounded-[18px]! px-3 py-2 sm:gap-4 sm:rounded-[22px]! sm:py-[9px] sm:pr-3 sm:pl-5">
+      <div className="mx-auto flex max-w-page items-center gap-2.5 glass rounded-[18px]! px-3 py-2 sm:gap-4 sm:rounded-[22px]! sm:py-[9px] sm:pr-3 sm:pl-5">
         <Logo />
         <div className="flex-1" />
         <nav aria-label={t('main')} className="hidden items-center gap-1 lg:flex">
@@ -139,47 +140,46 @@ export function PublicHeader() {
 const PAYMENT_PARTNERS = ['bKash', 'Nagad', 'SSLCommerz'] as const
 
 /** Prototype `foot`: brand + tagline, site links, payment partners, copyright. */
-export function Footer() {
+/** Public footer (W3-36: text and links set in the home page builder; the built-in ones until it is published). */
+export function Footer({ content = DEFAULT_FOOTER }: { content?: FooterSection }) {
   const t = useTranslations('footer')
-  const links = [
-    ['/courses', t('courses')],
-    ['/teachers', t('mentors')],
-    ['/about', t('about')],
-    ['/contact', t('contact')],
-    ['/privacy', t('privacy')],
-    ['/terms', t('terms')],
-    ['/refund-policy', t('refund')],
-  ] as const
+  const links = content.links.filter((l) => l.on)
   return (
     <footer className="relative mt-auto px-4 pt-7 pb-7 print:hidden sm:px-8 sm:pt-9 sm:pb-8">
-      <div className="mx-auto flex max-w-[1120px] flex-col gap-[22px] border-t border-line pt-[26px]">
+      <div className="mx-auto flex max-w-page flex-col gap-[22px] border-t border-line pt-[26px]">
         <div className="flex flex-wrap items-start justify-between gap-6">
           <div className="flex max-w-[260px] flex-col gap-2.5">
             <Logo />
-            <p className="text-[12px] text-muted">{t('tagline')}</p>
+            <p className="text-[12px] text-muted">{content.tagline}</p>
           </div>
           <nav aria-label={t('legal')} className="flex flex-wrap gap-x-[22px] gap-y-2 pt-1.5">
-            {links.map(([href, label]) => (
-              <Link key={href} href={href} className="text-[12px] text-body hover:text-ink">
-                {label}
+            {links.map((l, i) => (
+              <Link
+                key={`${l.page}${i}`}
+                href={l.page}
+                className="text-[12px] text-body hover:text-ink"
+              >
+                {l.label}
               </Link>
             ))}
           </nav>
-          <div className="flex flex-col gap-1.5 sm:items-end">
-            <div className="flex gap-1.5">
-              {PAYMENT_PARTNERS.map((x) => (
-                <span
-                  key={x}
-                  className="rounded-md border border-line bg-chip px-[9px] py-1 text-[11px] font-bold text-ink"
-                >
-                  {x}
-                </span>
-              ))}
+          {content.pay && (
+            <div className="flex flex-col gap-1.5 sm:items-end">
+              <div className="flex gap-1.5">
+                {PAYMENT_PARTNERS.map((x) => (
+                  <span
+                    key={x}
+                    className="rounded-md border border-line bg-chip px-[9px] py-1 text-[11px] font-bold text-ink"
+                  >
+                    {x}
+                  </span>
+                ))}
+              </div>
+              {content.payNote && <p className="text-[11px] text-muted">{content.payNote}</p>}
             </div>
-            <p className="text-[11px] text-muted">{t('partners')}</p>
-          </div>
+          )}
         </div>
-        <p className="text-center text-xs text-muted">{t('copyright')}</p>
+        <p className="text-center text-xs text-muted">{content.copy}</p>
       </div>
     </footer>
   )

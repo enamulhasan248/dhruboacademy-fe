@@ -48,7 +48,9 @@ export default function SitePagesPage() {
                 header: t('address'),
                 cell: (r) => (
                   <code className="text-xs text-body">
-                    {r.page === 'home' ? t('homeAddress') : `/en/${r.page}`}
+                    {r.page === 'home' || r.page === 'homepage'
+                      ? t('homeAddress')
+                      : `/en/${r.page}`}
                   </code>
                 ),
               },
