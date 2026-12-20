@@ -23,6 +23,8 @@
     "@tiptap/react": "3.34.0",
     "@tiptap/starter-kit": "3.34.0",
     "fractional-indexing": "4.0.0",
+    "hls-video-element": "1.5.12",
+    "media-chrome": "4.19.5",
     "next": "16.4.6",
     "next-intl": "4.16.2",
     "react": "19.3.0",
