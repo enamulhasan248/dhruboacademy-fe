@@ -22,7 +22,8 @@ A push to either branch deploys it (`.github/workflows/deploy.yml`). The browser
 ## Local development
 Start the backend first (see dhruboacademy-be), then:
 ```
-cp apps/web/.env.example apps/web/.env
+cp apps/web/.env.example apps/web/.env.local
 pnpm install
-pnpm --filter @shikhi/web dev
+pnpm --filter @shikhi/shared build    # needed after every clone and whenever packages/shared changes
+pnpm --filter @shikhi/web dev         # http://localhost:3000
 ```
