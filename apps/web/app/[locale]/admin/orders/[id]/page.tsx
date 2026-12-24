@@ -172,7 +172,7 @@ export default function AdminOrderPage() {
                     {g.signatureValid == null ? '—' : g.signatureValid ? c('yes') : c('no')} ·{' '}
                     {g.processingOutcome ?? '—'}
                   </span>
-                  <pre className="max-h-40 overflow-auto bg-surface p-2 font-mono">
+                  <pre className="max-h-40 overflow-auto rounded-lg bg-surface p-2 font-mono">
                     {JSON.stringify(g.payload, null, 2)}
                   </pre>
                 </div>

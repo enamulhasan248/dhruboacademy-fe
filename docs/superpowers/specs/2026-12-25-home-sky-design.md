@@ -18,15 +18,15 @@ page until they close into circles.
 
 ## Parts (`apps/web/features/site`)
 
-| File                             | Does                                                                                               |
-| -------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `sky.tsx`, `sky.css`             | Star trails on a canvas, Lenis, colours. Scoped by `html:has(.sky)`, so other pages are untouched. |
-| `hero-carousel.tsx`              | Looping slides; each step turns the sky. Pause button.                                             |
-| `orbit.tsx`                      | Mentors hang from the star on a ring you drag.                                                     |
-| `constellation.tsx`              | Feature sections with 2 columns: a line joins the points as you scroll.                            |
-| `quotes.tsx`                     | One large review at a time, chosen by name.                                                        |
-| `turn.ts`                        | The angle maths (tested).                                                                          |
-| `components/kit/subject-art.tsx` | Drawings for courses without a photo, one per subject.                                             |
+| File                             | Does                                                                                                     |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `sky.tsx`, `sky.css`             | Star trails on a canvas, Lenis, colours. On every public page; off the home page it fades below the top. |
+| `hero-carousel.tsx`              | Looping slides; each step turns the sky. Pause button.                                                   |
+| `orbit.tsx`                      | Mentors hang from the star on a ring you drag.                                                           |
+| `constellation.tsx`              | Feature sections with 2 columns: a line joins the points as you scroll.                                  |
+| `quotes.tsx`                     | One large review at a time, chosen by name.                                                              |
+| `turn.ts`                        | The angle maths (tested).                                                                                |
+| `components/kit/subject-art.tsx` | Drawings for courses without a photo, one per subject.                                                   |
 
 ## Compared with
 
@@ -34,3 +34,20 @@ landonorris.com, lusion.co, osmo.supply, gsap.com, lenis.dev, brilliant.org, App
 Taken from them: one subject everything hangs on, type several times larger, flat strong colour, motion that answers the
 visitor. Added after the comparison: trails stretch with speed (Lusion, Lando Norris), a pause button (Apple). Not taken:
 loading screens, custom cursors, sound. Still behind them: real photographs of people.
+
+## The other pages: one design, three colour themes
+
+Set by `data-theme` on the area's layout; the values are in `apps/web/app/globals.css`, and every component colour is
+worked out from them.
+
+| Area               | Ground                     | Accent             | Buttons      | Frame                                   |
+| ------------------ | -------------------------- | ------------------ | ------------ | --------------------------------------- |
+| Visitors, students | night navy `#0b1638`       | mint `#14f2bd`     | round        | the sky, logo in the middle             |
+| Teacher panel      | chalkboard green `#0f2a23` | amber `#ffb84a`    | 12px corners | floating rail with a sliding amber pill |
+| Admin panel        | graphite `#1a1b1f`         | ice blue `#8fbcff` | 8px corners  | menu fixed to the edge, denser          |
+
+- `paper` (dark ink on a star colour) is for the one panel that should stand out: the buy box, continue learning, a quiz
+  result.
+- Going to another public page turns the sky; the panels have no sky, they are for work.
+- The lesson player keeps the site colours without the sky: progress runs along the top edge, the outline down the left.
+- Previews of public pages in the admin panel are drawn in the site theme.

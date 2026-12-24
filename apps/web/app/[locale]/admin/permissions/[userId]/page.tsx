@@ -144,9 +144,7 @@ function Editor({
           ] as const
         ).map(([k, v]) => (
           <Card key={k}>
-            <span className="text-[11px] font-semibold tracking-[.06em] text-muted uppercase">
-              {k}
-            </span>
+            <span className="text-[13px] font-medium text-muted">{k}</span>
             <b className="text-lg">{v}</b>
           </Card>
         ))}
@@ -207,7 +205,7 @@ function Editor({
           ([k, list, color]) =>
             list.length > 0 && (
               <div key={k} className="flex flex-col gap-1.5">
-                <span className="text-[11px] font-semibold text-muted uppercase">
+                <span className="text-[13px] font-medium text-muted">
                   {t(k, { n: list.length })}
                 </span>
                 <div className="flex flex-wrap gap-1.5">

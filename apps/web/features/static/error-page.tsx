@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl'
 import { Suspense, type ReactNode } from 'react'
 import { ButtonLink } from '@/components/ui/button'
+import { Sky } from '@/features/site/sky'
 import { Footer, PublicHeader } from '@/components/shells/public-header'
 
 /** W1-30: one friendly line, home + catalog links. Studio/admin addresses show this same 404 (D-011). */
@@ -23,28 +24,28 @@ export function ErrorPage({
       <Suspense fallback={null}>
         <PublicHeader />
       </Suspense>
-      <main
-        id="main"
-        className="flex flex-1 flex-col items-start gap-4 px-4 py-14 sm:px-8 sm:py-24"
-      >
-        <div className="mx-auto flex w-full max-w-[700px] flex-col items-start gap-4">
+      <Sky>
+        <main
+          id="main"
+          className="page-head flex flex-1 flex-col items-center justify-center gap-5 px-5 py-16 text-center"
+        >
           <div
-            className="animate-fade-in bg-[linear-gradient(135deg,#7dd3fc,#1e1b4b)] bg-clip-text text-[88px] leading-none font-bold tracking-[-.04em] text-transparent sm:text-[158px]"
+            className="text-[34vw] leading-[.8] font-bold tracking-[-.05em] text-accent sm:text-[240px]"
             aria-hidden
           >
             {code}
           </div>
-          <h1 className="text-2xl sm:text-[28px]">{title}</h1>
-          <p className="max-w-xl text-body">{body}</p>
-          <div className="flex flex-wrap gap-2.5">
+          <h1 className="text-[32px] text-balance sm:text-[48px]">{title}</h1>
+          <p className="clear max-w-[46ch] text-[17px] text-body sm:text-[20px]">{body}</p>
+          <div className="mt-2 flex flex-wrap justify-center gap-3">
             {action}
             <ButtonLink href="/" variant="primary">
               {t('goHome')}
             </ButtonLink>
             <ButtonLink href="/courses">{t('browseCourses')}</ButtonLink>
           </div>
-        </div>
-      </main>
+        </main>
+      </Sky>
       <Footer />
     </>
   )

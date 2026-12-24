@@ -72,7 +72,7 @@ export default function AdminDashboard() {
               </div>
               <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[2fr_1fr]">
                 <Card>
-                  <h2 className="text-base">{t('revenueOverTime')}</h2>
+                  <h2 className="text-[19px]">{t('revenueOverTime')}</h2>
                   <LineChart
                     label={t('revenueOverTime')}
                     points={o.revenueByDay.map((d) => ({ x: d.day, y: Number(d.net) }))}
@@ -84,7 +84,7 @@ export default function AdminDashboard() {
                   </p>
                 </Card>
                 <Card>
-                  <h2 className="text-base">{t('attention')}</h2>
+                  <h2 className="text-[19px]">{t('attention')}</h2>
                   {attention.map(([label, n, href]) => (
                     <Link
                       key={label}
@@ -98,7 +98,7 @@ export default function AdminDashboard() {
               </div>
               <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
                 <Card>
-                  <h2 className="text-base">{t('topCourses')}</h2>
+                  <h2 className="text-[19px]">{t('topCourses')}</h2>
                   <Bars
                     empty={t('noData')}
                     items={o.topCourses.map((x) => ({
@@ -109,7 +109,7 @@ export default function AdminDashboard() {
                   />
                 </Card>
                 <Card>
-                  <h2 className="text-base">{t('topSources')}</h2>
+                  <h2 className="text-[19px]">{t('topSources')}</h2>
                   <Bars
                     empty={t('noData')}
                     items={o.topSources.map((x) => ({

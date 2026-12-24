@@ -573,7 +573,7 @@ function Preview({ d, pool, sel }: { d: HomePageContent; pool: Pool; sel: string
       </div>
       <div
         ref={box}
-        className="flex justify-center overflow-hidden rounded-2xl border border-glass-edge bg-bg shadow-glass"
+        className="flex justify-center overflow-hidden rounded-2xl border border-glass-edge bg-bg"
         style={{ height: HEIGHT }}
       >
         <div style={{ width: width * scale, height: HEIGHT }} className="shrink-0">

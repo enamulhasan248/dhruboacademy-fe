@@ -85,7 +85,7 @@ function Settings() {
         </Card>
       )}
       <Can perm="studio.courses.delete">
-        <section className="flex flex-col gap-3 border-2 border-error bg-red p-5">
+        <section className="flex flex-col gap-3 rounded-[20px] bg-red p-5">
           <h2 className="text-lg text-error sm:text-[20px]">{t('deleteTitle')}</h2>
           {students > 0 ? (
             <p className="text-sm">{t('deleteBlocked', { n: students })}</p>

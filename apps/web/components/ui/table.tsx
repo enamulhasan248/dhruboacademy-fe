@@ -47,14 +47,14 @@ export function DataTable<T>({
             {columns.map((c) => (
               <div key={c.key} className="flex items-start justify-between gap-3">
                 <Label>{c.header}</Label>
-                <div className="text-right text-[12px]">{c.cell(r)}</div>
+                <div className="text-right text-sm">{c.cell(r)}</div>
               </div>
             ))}
           </li>
         ))}
       </ul>
       <div className="hidden overflow-x-auto glass sm:block">
-        <table className="w-full border-collapse text-[12px]">
+        <table className="w-full border-collapse text-sm">
           {caption && <caption className="sr-only">{caption}</caption>}
           <thead>
             <tr>
@@ -62,7 +62,7 @@ export function DataTable<T>({
                 <th
                   key={c.key}
                   scope="col"
-                  className={`border-b border-line bg-surface/60 px-4 py-3 text-[11px] font-semibold tracking-[.06em] whitespace-nowrap text-muted uppercase ${c.numeric ? 'text-right' : 'text-left'}`}
+                  className={`border-b border-line px-4 py-3 text-[13px] font-medium whitespace-nowrap text-muted ${c.numeric ? 'text-right' : 'text-left'}`}
                 >
                   {c.header}
                 </th>
@@ -87,7 +87,7 @@ export function DataTable<T>({
                 {columns.map((c) => (
                   <td
                     key={c.key}
-                    className={`border-b border-ink/5 px-4 py-3 align-middle ${c.numeric ? 'text-right' : ''}`}
+                    className={`border-b border-line px-4 py-3 align-middle ${c.numeric ? 'text-right' : ''}`}
                   >
                     {c.cell(r)}
                   </td>
@@ -132,7 +132,7 @@ export function Pager({
           {t('prev')}
         </Button>
         <span
-          className="rounded-[9px] bg-cta px-3.5 py-2 text-[12px] font-semibold text-white"
+          className="rounded-(--btn) bg-cta px-3.5 py-2 text-sm font-semibold text-white"
           aria-current="page"
         >
           {page} / {pages}

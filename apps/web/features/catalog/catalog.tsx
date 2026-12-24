@@ -1,6 +1,7 @@
 'use client'
 
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { AnimatePresence, motion } from 'motion/react'
 import { useTranslations } from 'next-intl'
 import { useSearchParams } from 'next/navigation'
 import { useState } from 'react'
@@ -14,8 +15,9 @@ import { Icon } from '@/components/ui/icon'
 import { Pager } from '@/components/ui/table'
 import { QueryView } from '@/components/ui/query-view'
 import { CardGrid, CourseCard } from '@/components/kit/course-bits'
-import { Kicker } from '@/components/kit/sections'
-import { SubjectChips, type SubjectFilter } from './subject-chips'
+import { PageHead } from '@/components/kit/sections'
+import { useStill } from '@/features/site/sky'
+import { Subjects, type SubjectFilter } from './subjects'
 import { ownedProps, useOwned } from './use-owned'
 
 // shortcut: subject is filtered in the browser over one page (launch catalog ≤ 100 courses); move it
@@ -30,6 +32,7 @@ export function Catalog() {
   const router = useRouter()
   const pathname = usePathname()
   const owned = useOwned()
+  const still = useStill()
 
   const subjectParam = sp.get('subject')
   const subject = SUBJECTS.some((s) => s.id === subjectParam) ? (subjectParam as SubjectId) : null
@@ -70,76 +73,48 @@ export function Catalog() {
   })
   const filtered = !!(query.q || query.price || query.teacherId || query.tag || subject)
 
-  const search = (
-    <form
-      role="search"
-      onSubmit={(e) => {
-        e.preventDefault()
-        replace({ q: q.trim() || null })
-      }}
-      className="flex w-full max-w-[560px] items-center gap-2 glass rounded-[14px]! py-[5px] pr-[5px] pl-4 dark:max-w-[380px] dark:rounded-[10px]! dark:py-1 dark:pl-3.5"
-    >
-      <Icon name="search" size={18} className="text-muted" />
-      <label htmlFor="catalog-q" className="sr-only">
-        {t('searchLabel')}
-      </label>
-      <input
-        id="catalog-q"
-        type="search"
-        value={q}
-        onChange={(e) => setQ(e.target.value)}
-        placeholder={t('searchPlaceholder')}
-        className="min-w-0 flex-1 bg-transparent px-1 py-2.5 text-[14px] text-ink outline-none placeholder:text-muted focus-visible:shadow-none!"
-      />
-      <Button type="submit" size="sm" className="rounded-[10px]! dark:hidden">
-        {t('explore')}
-      </Button>
-    </form>
-  )
-
   return (
-    <div className="flex flex-col gap-6">
-      {/* Light: centred hub heading over the search. Dark: kicker + heading left, search right. */}
-      <div className="flex flex-col items-center gap-3.5 text-center dark:hidden">
-        <span className="rounded-full border border-glass-edge bg-chip px-3 py-[5px] text-xs font-medium">
-          {t('hub')}
-        </span>
-        <h1 className="text-[30px] sm:text-[44px]">
-          {t('titleA')}{' '}
-          <span className="bg-[linear-gradient(90deg,#4f46e5,#8b5cf6)] bg-clip-text text-transparent">
-            {t('titleB')}
-          </span>{' '}
-          {t('titleC')}
-        </h1>
-        <p className="text-base text-body">{t('sub')}</p>
-        {search}
-      </div>
-      <div className="hidden flex-wrap items-end justify-between gap-5 dark:flex">
-        <div className="flex flex-col gap-3">
-          <Kicker>{t('kicker')}</Kicker>
-          <h1 className="text-[30px] sm:text-[42px]">
-            {t('titleA')} {t('titleB')} <span className="text-highlight">{t('titleC')}</span>
-          </h1>
-        </div>
-        {search}
-      </div>
-      <SubjectChips
-        value={chip}
-        onChange={pick}
-        icons
-        free
-        className="dark:justify-start dark:[&_svg]:hidden"
-      />
+    <div className="flex flex-col gap-10">
+      <PageHead title={`${t('titleA')} ${t('titleB')} ${t('titleC')}`} sub={t('sub')}>
+        <form
+          role="search"
+          onSubmit={(e) => {
+            e.preventDefault()
+            replace({ q: q.trim() || null })
+          }}
+          className="flex w-full max-w-[620px] items-center gap-2 rounded-full bg-glass py-2 pr-2 pl-6 has-[input:focus-visible]:outline-3 has-[input:focus-visible]:outline-ring"
+        >
+          <Icon name="search" size={20} className="text-muted" />
+          <label htmlFor="catalog-q" className="sr-only">
+            {t('searchLabel')}
+          </label>
+          <input
+            id="catalog-q"
+            type="search"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder={t('searchPlaceholder')}
+            className="min-w-0 flex-1 bg-transparent px-1 py-2.5 text-[17px] text-ink outline-none placeholder:text-muted focus-visible:shadow-none!"
+          />
+          <Button type="submit" variant="primary">
+            {t('explore')}
+          </Button>
+        </form>
+      </PageHead>
+      <Subjects label={c('all')} value={chip} onChange={pick} free />
       {!!tags.data?.length && (
-        <div className="flex flex-wrap items-center justify-center gap-2 dark:justify-start">
-          <span className="text-xs font-semibold text-muted">{t('popularTags')}</span>
+        <div
+          role="group"
+          aria-label={t('popularTags')}
+          className="-mt-4 flex flex-wrap justify-center gap-2"
+        >
           {tags.data.slice(0, 12).map(({ tag }) => (
             <button
               key={tag}
               type="button"
               aria-pressed={query.tag === tag}
               onClick={() => replace({ tag: query.tag === tag ? null : tag })}
-              className={`rounded-full border px-3 py-1 text-xs font-semibold ${query.tag === tag ? 'border-transparent bg-cta text-white' : 'border-line bg-chip text-accent hover:bg-hover'}`}
+              className={`rounded-full px-3.5 py-1.5 text-[15px] font-medium ${query.tag === tag ? 'bg-cta text-white' : 'bg-chip text-body hover:bg-glow hover:text-ink'}`}
             >
               #{tag}
             </button>
@@ -147,8 +122,8 @@ export function Catalog() {
         </div>
       )}
       {query.tag && (
-        <div className="flex animate-fade-in items-center justify-between gap-3 glass rounded-[14px]! py-2.5 pr-3 pl-4 shadow-none!">
-          <span className="flex items-center gap-2 text-[13px]">
+        <div className="flex animate-fade-in items-center justify-between gap-3 glass py-3 pr-4 pl-5">
+          <span className="flex items-center gap-2 text-[16px]">
             <Icon name="search" size={16} />
             {t.rich('taggedWith', { tag: query.tag, b: (x) => <b>#{x}</b> })}
           </span>
@@ -166,16 +141,22 @@ export function Catalog() {
             <>
               {list.length ? (
                 <CardGrid>
-                  {list.map((x, i) => (
-                    <div
-                      // Re-keyed per filter so the cards replay their entrance.
-                      key={`${chip}-${query.q}-${query.tag}-${query.page}-${x.id}`}
-                      className="flex animate-fade-in"
-                      style={{ animationDelay: `${i * 60}ms` }}
-                    >
-                      <CourseCard course={x} {...ownedProps(owned.get(x.id), x.slug)} />
-                    </div>
-                  ))}
+                  {/* On another subject the courses that stay slide to their new places, so it is clear what left. */}
+                  <AnimatePresence mode="popLayout" initial={false}>
+                    {list.map((x) => (
+                      <motion.div
+                        key={x.id}
+                        layout={still ? false : 'position'}
+                        initial={{ opacity: 0, scale: still ? 1 : 0.94 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, transition: { duration: 0.15 } }}
+                        transition={{ type: 'spring', duration: 0.55, bounce: 0.12 }}
+                        className="flex"
+                      >
+                        <CourseCard course={x} {...ownedProps(owned.get(x.id), x.slug)} />
+                      </motion.div>
+                    ))}
+                  </AnimatePresence>
                 </CardGrid>
               ) : (
                 <EmptyState
@@ -203,15 +184,9 @@ export function Catalog() {
                 total={page.total}
                 onPage={(p) => replace({ page: String(p) })}
               />
-              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-2">
-                <span
-                  className="rounded-full border border-glass-edge bg-chip px-2.5 py-[3px] text-xs font-medium"
-                  aria-live="polite"
-                >
-                  {t('showing', { n: list.length, total: page.total })}
-                </span>
-                <span className="text-xs text-muted">{t('footnote')}</span>
-              </div>
+              <p className="text-center text-[15px] text-muted" aria-live="polite">
+                {t('showing', { n: list.length, total: page.total })}
+              </p>
             </>
           )
         }}

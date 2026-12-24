@@ -1,150 +1,23 @@
-/* The home page: a night sky in long exposure, turning round the logo (docs/superpowers/specs/2026-12-25-home-sky-design.md).
-   Colours apply to any page that contains a `.sky`, header and footer included; the other pages keep their look until
-   they are redesigned. */
-:root {
-  /* Also the ink of the course drawings, which the admin's previews show too. */
-  --night: #0b1638;
+/* Public pages: a night sky in long exposure, turning round the logo (docs/superpowers/specs/2026-12-25-home-sky-design.md).
+   The colours are the `site` theme in globals.css. */
+
+/* Clear at the very top of the page, so the innermost trails show round the star. */
+.bar::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 -26px;
+  z-index: -1;
+  background: linear-gradient(var(--night) 78%, transparent);
+  pointer-events: none;
+  animation: fade linear both;
+  animation-timeline: scroll();
+  animation-range: 0 90px;
 }
-html.dark:has(.sky) {
-  --raised: #16244f;
-  --amber: #ffb84a;
-  /* Where the Pole Star stands: the middle of the logo mark. sky.tsx and .orbit read it too. */
-  --pole: 34px;
-  --bar: 84px;
-
-  --color-bg: var(--night);
-  --color-white: var(--night);
-  --color-ink: #f6f3ea;
-  --color-body: #c3cde8;
-  --color-muted: #9fadd2;
-  --color-line: rgb(195 205 232 / 0.18);
-  --color-hairline: rgb(195 205 232 / 0.18);
-  --color-surface: var(--raised);
-  --color-skeleton: var(--raised);
-  --color-hover: rgb(195 205 232 / 0.14);
-  --color-chip: rgb(195 205 232 / 0.1);
-  --color-cta: #14f2bd;
-  --color-cta-hover: #7dfadb;
-  --color-accent: #14f2bd;
-  --color-link: #14f2bd;
-  --color-brand: #14f2bd;
-  --color-glass: var(--raised);
-  --color-glass-edge: transparent;
-  --color-glass-hover: #1f3067;
-  --color-grid: transparent;
-  --color-glow-1: transparent;
-  --color-glow-2: transparent;
-  --color-glow-3: transparent;
-  --color-ring: #14f2bd;
-  --radius-glass: 20px;
-  --shadow-glass: none;
-  --shadow-lift: none;
-  --font-sans: var(--font-gabarito), var(--font-anek), system-ui, sans-serif;
-  --font-heading: var(--font-sans);
-
-  .glass,
-  .backdrop-blur-md {
-    backdrop-filter: none;
-  }
-  .bg-cta {
-    box-shadow: none;
-  }
-  .sky a.text-\[17px\]\! {
-    border-radius: 999px;
-    padding: 13px 24px;
-    font-weight: 600;
-  }
-  img[src*='logo-mark'] {
-    filter: none;
-  }
-
-  /* The logo stands in the middle, as the client's lockup does: mark over name. */
-  header.sticky {
-    top: 0;
-    margin: 0;
-    height: var(--bar);
-    padding: 0 20px;
-    background: none;
-    &::before {
-      /* Clear at the very top of the page, so the innermost trails show round the star. */
-      content: '';
-      position: absolute;
-      inset: 0 0 -26px;
-      z-index: -1;
-      background: linear-gradient(var(--night) 78%, transparent);
-      pointer-events: none;
-      animation: fade linear both;
-      animation-timeline: scroll();
-      animation-range: 0 90px;
-    }
-    > .glass {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      align-items: center;
-      max-width: var(--container-page);
-      height: 100%;
-      padding: 0;
-      background: none;
-      > * {
-        grid-row: 1;
-      }
-      > .flex-1,
-      > .lg\:block {
-        display: none;
-      }
-      > a:first-child {
-        grid-column: 2;
-        align-self: start;
-        flex-direction: column;
-        gap: 5px;
-        /* Puts the middle of the 34px mark on the pole. */
-        padding-top: calc(var(--pole) - 17px);
-        img {
-          width: 34px;
-          height: 34px;
-        }
-        > span {
-          align-items: center;
-        }
-      }
-      > nav {
-        grid-column: 1;
-        margin-left: -14px;
-        a {
-          font-size: 16px;
-        }
-      }
-      > :nth-last-child(2) {
-        grid-column: 3;
-        justify-self: end;
-        a {
-          font-size: 15px;
-          white-space: nowrap;
-        }
-      }
-      > :last-child {
-        grid-column: 1;
-        justify-self: start;
-      }
-    }
-  }
-  footer {
-    background: linear-gradient(transparent, var(--night) 70px);
-    padding-top: 90px;
-    :is(p, a) {
-      font-size: 15px;
-    }
-  }
-  @media (width < 37.5rem) {
-    /* On phones “Log in” is in the menu. */
-    header.sticky a[href*='/login'] {
-      display: none;
-    }
-  }
-}
-
 .sky {
   position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
   isolation: isolate;
   overflow-x: clip;
   h1,
@@ -160,6 +33,34 @@ html.dark:has(.sky) {
   width: 100%;
   height: 100lvh;
   pointer-events: none;
+}
+/* Pages other than the home page are for reading and doing: the sky is only over their opening, and is gone once
+   you scroll into the page. Pages without a large title keep it fainter still. */
+html:not(:has(.hero)) .trails {
+  opacity: 0.35;
+  mask: linear-gradient(#000 20%, transparent 62svh);
+  animation: set linear both;
+  animation-timeline: scroll();
+  animation-range: 0 460px;
+}
+html:has(.page-head) .trails {
+  opacity: 0.8;
+}
+@keyframes set {
+  to {
+    opacity: 0;
+  }
+}
+@media print {
+  .trails {
+    display: none;
+  }
+}
+.page-title {
+  max-width: 18ch;
+  font-size: clamp(42px, 6vw, 92px);
+  line-height: 0.98;
+  text-wrap: balance;
 }
 .sky .title {
   font-size: clamp(40px, 6.2cqw, 88px);
@@ -306,38 +207,6 @@ html.dark:has(.sky) {
   border-radius: 20px;
   background: var(--color-surface);
 }
-.poster {
-  position: relative;
-  display: block;
-  overflow: hidden;
-  color: var(--night);
-  text-align: left;
-}
-
-/* ---- subject drawings: they turn, or part, when their course is pointed at ---- */
-.art-a,
-.art-b,
-.art-spin {
-  transition: transform 700ms cubic-bezier(0.23, 1, 0.32, 1);
-}
-@media (hover: hover) and (pointer: fine) {
-  .course:hover {
-    .art-spin {
-      transform: rotate(30deg);
-    }
-    .art-a {
-      transform: translateX(-55px);
-    }
-    .art-b {
-      transform: translateX(55px);
-    }
-    h3 {
-      text-decoration: underline;
-      text-decoration-thickness: 2px;
-      text-underline-offset: 5px;
-    }
-  }
-}
 
 /* ---- popular courses ---- */
 .subjects {
@@ -345,12 +214,12 @@ html.dark:has(.sky) {
   flex-wrap: wrap;
   justify-content: center;
   gap: 0 0.5em;
-  font-size: clamp(28px, 3.2cqw, 60px);
+  font-size: clamp(28px, 3.4vw, 60px);
   font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1.2;
   button {
-    color: #7487bd;
+    color: color-mix(in srgb, var(--color-muted) 80%, var(--night));
     transition: color 200ms ease;
   }
   button[aria-pressed='true'] {
@@ -418,7 +287,7 @@ html.dark:has(.sky) {
     stroke-width: 2;
   }
   svg .drawn {
-    stroke: var(--amber);
+    stroke: var(--color-amber);
     stroke-width: 3;
     stroke-linecap: round;
   }

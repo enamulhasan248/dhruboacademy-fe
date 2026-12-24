@@ -2,7 +2,7 @@ import type { ComponentProps, ReactNode } from 'react'
 import { Link } from '@/i18n/navigation'
 import { Icon, type IconName } from './icon'
 
-// Prototype `btn` (glass system): navy CTA, frosted secondary, centred label; lifts on hover.
+// One loud button in the theme's colour, one quiet one; round on the site, squarer in the panels (--btn).
 type Variant = 'primary' | 'dark' | 'outline' | 'danger' | 'ghost'
 interface Look {
   variant?: Variant
@@ -13,19 +13,19 @@ interface Look {
   trailing?: IconName
 }
 
-const LIFT = 'hover:-translate-y-px active:translate-y-0 disabled:hover:translate-y-0'
+const PRESS = 'active:scale-[.97] disabled:active:scale-100'
 const VARIANTS: Record<Variant, string> = {
-  primary: `border-transparent bg-cta text-white hover:bg-cta-hover hover:shadow-[0_8px_20px_rgb(30_27_75/0.22)] dark:shadow-[0_0_22px_rgb(25_201_143/0.28)] ${LIFT}`,
-  dark: `border-transparent bg-cta text-white hover:bg-cta-hover hover:shadow-[0_8px_20px_rgb(30_27_75/0.22)] ${LIFT}`,
-  outline: `border-line bg-chip text-ink backdrop-blur-md hover:bg-glass-hover hover:shadow-[0_6px_18px_rgb(15_23_42/0.08)] ${LIFT}`,
-  danger: `border-transparent bg-error text-white hover:brightness-110 ${LIFT}`,
+  primary: `border-transparent bg-cta text-white hover:bg-cta-hover ${PRESS}`,
+  dark: `border-transparent bg-cta text-white hover:bg-cta-hover ${PRESS}`,
+  outline: `border-transparent bg-chip text-ink hover:bg-glow ${PRESS}`,
+  danger: `border-transparent bg-error text-white hover:brightness-110 ${PRESS}`,
   ghost: 'border-transparent bg-transparent px-0.5! text-accent hover:text-cta-hover',
 }
 
 export function buttonClass({ variant = 'outline', size = 'md', full }: Look = {}) {
   return [
-    'inline-flex items-center justify-center gap-2 border text-center font-semibold duration-150 disabled:hover:shadow-none',
-    size === 'sm' ? 'rounded-[9px] px-3.5 py-2 text-[12px]' : 'rounded-[10px] px-5 py-3 text-sm',
+    'inline-flex items-center justify-center gap-2 rounded-(--btn) border text-center font-semibold duration-150',
+    size === 'sm' ? 'px-4 py-2 text-sm' : 'px-6 py-3 text-base',
     VARIANTS[variant],
     full ? 'w-full' : '',
   ].join(' ')

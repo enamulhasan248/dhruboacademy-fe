@@ -40,7 +40,7 @@ export function OutlineTree({
   onLocked?: () => void
 }) {
   return (
-    <div className="flex flex-col gap-0.5 glass p-1.5">
+    <div className="flex flex-col gap-0.5">
       {nodes.map((n) => (
         <Row key={n.id} n={n} mode={mode} slug={slug} currentId={currentId} onLocked={onLocked} />
       ))}
@@ -87,7 +87,7 @@ export function Row({
     )
     return n.nodeType === 'CHAPTER' ? (
       <details open className="group">
-        <summary className="flex cursor-pointer list-none items-center gap-2.5 rounded-[10px] bg-surface/55 px-3 py-2.5 text-cta [&::-webkit-details-marker]:hidden">
+        <summary className="flex cursor-pointer list-none items-center gap-2.5 rounded-[10px] px-3 py-2.5 text-ink hover:bg-hover [&::-webkit-details-marker]:hidden">
           {head}
           <Icon
             name="down"
@@ -101,7 +101,7 @@ export function Row({
       </details>
     ) : (
       <div>
-        <div className="flex items-center gap-2.5 px-3 py-2.5 text-cta" style={pad}>
+        <div className="flex items-center gap-2.5 px-3 py-2.5 text-ink" style={pad}>
           {head}
         </div>
         {n.children.map((k) => (
@@ -121,10 +121,16 @@ export function Row({
         : null
   const body = (
     <>
-      <Icon name={nodeIcon(n.nodeType, n.contentKind)} size={16} className="text-muted" />
-      <span className="min-w-0 flex-1 text-sm font-medium">{n.title}</span>
+      <Icon
+        name={nodeIcon(n.nodeType, n.contentKind)}
+        size={16}
+        className={current ? undefined : 'text-muted'}
+      />
+      <span className="min-w-0 flex-1 text-[15px] font-medium">{n.title}</span>
       {n.durationSeconds != null && mode !== 'preview' && (
-        <span className="text-xs text-muted">{formatDuration(n.durationSeconds)}</span>
+        <span className={`text-xs ${current ? '' : 'text-muted'}`}>
+          {formatDuration(n.durationSeconds)}
+        </span>
       )}
       {mode !== 'learn' &&
         (open ? (
@@ -137,35 +143,27 @@ export function Row({
         ))}
       {mode === 'learn' &&
         (n.status === 'COMPLETED' ? (
-          <span className="flex size-[18px] items-center justify-center rounded-full bg-cta text-white">
+          <span
+            className={`flex size-[18px] items-center justify-center rounded-full ${current ? 'bg-white text-cta' : 'bg-cta text-white'}`}
+          >
             <Icon name="check" size={11} label={t('done')} />
           </span>
         ) : (
           <span
-            className="size-[18px] rounded-full border-[1.5px] border-field bg-white"
+            className={`size-[18px] rounded-full border-2 ${current ? 'border-current' : 'border-field'}`}
             aria-label={t('notDone')}
             role="img"
           />
         ))}
     </>
   )
-  const cls = `flex items-center gap-2.5 rounded-[10px] px-3 py-2.5 text-ink transition-colors duration-150 ${current ? 'bg-glow/60' : ''}`
+  const cls = `flex items-center gap-2.5 rounded-[10px] px-3 py-2.5 transition-colors duration-150 ${current ? 'bg-cta text-white' : 'text-ink hover:bg-hover'}`
   return href ? (
-    <Link
-      href={href}
-      className={`${cls} hover:bg-hover`}
-      style={pad}
-      aria-current={current ? 'page' : undefined}
-    >
+    <Link href={href} className={cls} style={pad} aria-current={current ? 'page' : undefined}>
       {body}
     </Link>
   ) : onLocked ? (
-    <button
-      type="button"
-      onClick={onLocked}
-      className={`${cls} w-full text-left hover:bg-hover`}
-      style={pad}
-    >
+    <button type="button" onClick={onLocked} className={`${cls} w-full text-left`} style={pad}>
       {body}
     </button>
   ) : (

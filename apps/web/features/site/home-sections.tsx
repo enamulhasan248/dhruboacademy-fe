@@ -6,7 +6,7 @@ import { Link } from '@/i18n/navigation'
 import { ButtonLink, buttonClass } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/display'
 import { Icon } from '@/components/ui/icon'
-import { PopularCard } from '@/components/kit/course-bits'
+import { CourseCard } from '@/components/kit/course-bits'
 import { groundOf, SubjectArt } from '@/components/kit/subject-art'
 import { Faq } from '@/components/kit/sections'
 import { PopularCourses } from '@/features/catalog/popular-courses'
@@ -256,7 +256,7 @@ function Body({ s, data }: { s: BodySection; data: HomeData }) {
             >
               {list.map((c) => (
                 <li key={c.id} className="flex">
-                  <PopularCard course={c} />
+                  <CourseCard brief course={c} />
                 </li>
               ))}
             </ul>

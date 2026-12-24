@@ -522,10 +522,16 @@ function Preview({
 }) {
   const zoom = device === 'phone' ? 0.62 : 0.44
   return (
+    // The public page's colours, not the admin panel's.
     <div
-      className={`flex justify-center overflow-hidden rounded-2xl border border-glass-edge shadow-[0_12px_36px_rgb(15_23_42/0.14)] ${device === 'phone' ? 'h-[560px]' : 'h-[520px]'} bg-bg`}
+      data-theme="site"
+      className={`flex justify-center overflow-hidden rounded-2xl border border-glass-edge ${device === 'phone' ? 'h-[560px]' : 'h-[520px]'} bg-bg`}
     >
-      <div className="h-full overflow-auto" style={{ width: WIDTH[device] * zoom + 2 }}>
+      <div
+        tabIndex={0}
+        className="h-full overflow-auto"
+        style={{ width: WIDTH[device] * zoom + 2 }}
+      >
         <div
           key={lang + device}
           inert
@@ -626,7 +632,7 @@ export function ImageSlot({
           // eslint-disable-next-line @next/next/no-img-element -- admin-uploaded image
           <img key={src} src={src} alt="" className="size-full animate-fade-in object-contain" />
         ) : (
-          <div className="flex flex-col items-center gap-1.5 px-3 text-center text-muted">
+          <div className="flex flex-col items-center gap-1.5 px-3 text-center text-body">
             <Icon name="img" size={28} />
             <span className="text-xs">{empty}</span>
           </div>

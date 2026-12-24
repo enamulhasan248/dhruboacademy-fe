@@ -819,6 +819,8 @@
     "markComplete": "Mark as complete",
     "previous": "Previous",
     "next": "Next",
+    "previousLesson": "Previous lesson",
+    "nextLesson": "Next lesson",
     "finishCourse": "Back to the course",
     "processing": "This video is still processing. Try again in a few minutes.",
     "checkAgain": "Check again",
@@ -2026,7 +2028,7 @@
         "fixed": "What stays fixed",
         "fixedBody": "Layout, section order, icons, buttons and the contact form. Developers change these.",
         "safe": "Safe publishing",
-        "safeBody": "Save drafts, preview light and dark mode, publish with a note, and bring back any older version."
+        "safeBody": "Save drafts, preview the page, publish with a note, and bring back any older version."
       },
       "breadcrumb": "Breadcrumb",
       "editTitle": "Edit {page} page",
@@ -2623,7 +2625,7 @@
         "required": "Popular courses, Mentors, Student reviews and the Footer must each appear once"
       },
       "publishTitle": "Publish the home page?",
-      "publishBody": "{n, plural, one {# section} other {# sections}} and the footer go live right away for every visitor, in light and dark mode. The current version stays in history.",
+      "publishBody": "{n, plural, one {# section} other {# sections}} and the footer go live right away for every visitor. The current version stays in history.",
       "noteLabel": "What changed? (optional, saved in the audit log)",
       "publishNow": "Publish now",
       "cancel": "Cancel",

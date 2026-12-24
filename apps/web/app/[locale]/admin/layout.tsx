@@ -15,12 +15,15 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     </PageBody>
   )
   return (
-    <Suspense fallback={fallback}>
-      <RequireArea area="admin" fallback={fallback}>
-        <AdminShell>
-          <Suspense fallback={<PageSkeleton />}>{children}</Suspense>
-        </AdminShell>
-      </RequireArea>
-    </Suspense>
+    // Its own colours for the whole area (globals.css), also while it loads.
+    <div data-theme="admin" className="contents">
+      <Suspense fallback={fallback}>
+        <RequireArea area="admin" fallback={fallback}>
+          <AdminShell>
+            <Suspense fallback={<PageSkeleton />}>{children}</Suspense>
+          </AdminShell>
+        </RequireArea>
+      </Suspense>
+    </div>
   )
 }

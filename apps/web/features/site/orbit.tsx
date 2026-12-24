@@ -161,6 +161,33 @@ function Card({
 const TINTS = Object.values(GROUND)
 
 /** A mentor's photo; until there is one, their initial on a colour. */
+export function Face({
+  teacher: x,
+  tint,
+  className,
+}: {
+  teacher: Pick<TeacherProfile, 'fullName' | 'avatarUrl'>
+  tint: number
+  className?: string
+}) {
+  return (
+    <span
+      className={`@container flex size-full items-end overflow-hidden rounded-[20px] ${className ?? ''}`}
+      style={{ background: TINTS[tint % TINTS.length] }}
+    >
+      {x.avatarUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element -- API image redirect, not a static asset
+        <img src={x.avatarUrl} alt="" draggable={false} className="size-full object-cover" />
+      ) : (
+        <span aria-hidden className="initial">
+          {[...x.fullName][0]}
+        </span>
+      )}
+    </span>
+  )
+}
+
+/** The same, as a link to their page. */
 export function Portrait({
   teacher: x,
   tint,
@@ -179,17 +206,9 @@ export function Portrait({
       tabIndex={copy ? -1 : undefined}
       onFocus={(e) => e.currentTarget.matches(':focus-visible') && onFocus?.()}
       draggable={false}
-      className="@container flex size-full items-end overflow-hidden rounded-[20px]"
-      style={{ background: TINTS[tint % TINTS.length] }}
+      className="block size-full rounded-[20px]"
     >
-      {x.avatarUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element -- API image redirect, not a static asset
-        <img src={x.avatarUrl} alt="" draggable={false} className="size-full object-cover" />
-      ) : (
-        <span aria-hidden className="initial">
-          {[...x.fullName][0]}
-        </span>
-      )}
+      <Face teacher={x} tint={tint} />
     </Link>
   )
 }

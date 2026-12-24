@@ -1,59 +1,55 @@
 @import 'tailwindcss';
 
-/* The site is dark only (2026-12-25): <html> always has `dark`. The light values stay as the base until each
-   page is redesigned. */
-@custom-variant dark (&:where(.dark, .dark *));
-
-/* Tokens: Dhrubo Academy glass system (prototype `C` in edu-kit.js), light by default.
-   `html.dark` (below) swaps every colour token, so utilities like bg-white / text-ink follow the theme. */
+/* Dark only. Three colour themes, one per area, so it is clear at a glance where you are:
+     site   (visitors and students)  night navy and mint
+     studio (teachers)               chalkboard green and amber
+     admin                           graphite and ice blue
+   `paper` is dark ink on a flat star colour, for panels that stand out. A theme sets the few base colours below;
+   every token the components use is worked out from them. `data-theme` on a layout themes the whole document, on
+   any other element only what is inside it (e.g. a preview of a public page in the admin panel). */
 @theme {
   --color-*: initial;
-  --color-white: #fff;
+  --color-white: #0b1638;
   --color-black: #000;
   --color-transparent: transparent;
   --color-current: currentColor;
 
-  --color-ink: #0f172a;
-  --color-body: #475569;
-  --color-bg: #f4f7fb;
-  --color-surface: #e0f2fe;
-  --color-glow: #bae6fd;
-  --color-sky: #38bdf8;
-  --color-muted: #64748b;
-  --color-hairline: #d6e4f0;
-  --color-line: rgb(15 23 42 / 0.08);
-  --color-error: #be123c;
-  --color-ok: #047857;
-  --color-link: #1d4ed8;
-  --color-skeleton: #e0f2fe;
-  --color-hover: rgb(224 242 254 / 0.7);
-  --color-cta: #1e1b4b;
-  --color-cta-hover: #312e81;
-  --color-accent: #1e1b4b;
-  --color-brand: #0fb98c;
-  --color-field: #cbd5e1;
-  --color-chip: rgb(255 255 255 / 0.72);
-
-  /* Soft status tints: dark text on top. */
-  --color-yellow: #fef0c7;
-  --color-orange: #ffe1d2;
-  --color-red: #ffe0e5;
-  --color-mint: #d1f5e6;
-  --color-blue: #dbeafe;
-  --color-ring: rgb(186 230 253 / 0.8);
-  --color-hl-from: #1e3a8a;
-  --color-hl-to: #4f46e5;
-
-  /* Glass surfaces */
-  --color-glass: rgb(255 255 255 / 0.65);
-  --color-glass-edge: rgb(255 255 255 / 0.85);
-  --color-glass-hover: rgb(255 255 255 / 0.86);
-
-  /* Ambient backdrop */
-  --color-grid: rgb(15 23 42 / 0.045);
-  --color-glow-1: #bae6fd;
-  --color-glow-2: #c7d2fe;
-  --color-glow-3: #e0f2fe;
+  /* Names only: the values come from the themes below. */
+  --color-ink: #f6f3ea;
+  --color-body: #c3cde8;
+  --color-bg: #0b1638;
+  --color-surface: #1f3067;
+  --color-glow: #45537f;
+  --color-sky: #14f2bd;
+  --color-muted: #9fadd2;
+  --color-hairline: #2c3860;
+  --color-line: #2c3860;
+  --color-error: #ff9aab;
+  --color-ok: #5fe8bd;
+  --color-link: #14f2bd;
+  --color-skeleton: #1f3067;
+  --color-hover: #1d2849;
+  --color-cta: #14f2bd;
+  --color-cta-hover: #7dfadb;
+  --color-accent: #14f2bd;
+  --color-brand: #14f2bd;
+  --color-field: #45537f;
+  --color-chip: #1d2849;
+  --color-yellow: #57461f;
+  --color-orange: #5a3424;
+  --color-red: #5c2836;
+  --color-mint: #17503f;
+  --color-blue: #263f6b;
+  --color-ring: #14f2bd;
+  /* The subjects, the avatars and the bars in charts: colours of real stars, hot to cool. */
+  --color-amber: #ffb84a;
+  --color-coral: #ff7f5c;
+  --color-azure: #86b6ff;
+  --color-leaf: #2fe3b4;
+  --color-cream: #f3ecdc;
+  --color-glass: #16244f;
+  --color-glass-edge: transparent;
+  --color-glass-hover: #1f3067;
 
   /* Page content width (`max-w-page`): 80% of the screen on desktop, never narrower than 1120px
      (client update 2026-12-20: "too much empty space on the sides"). */
@@ -70,14 +66,12 @@
   --text-4xl: 2.125rem;
   --text-5xl: 2.875rem;
 
-  --font-sans: var(--font-inter), var(--font-bengali), system-ui, sans-serif;
+  --font-sans: var(--font-gabarito), var(--font-anek), system-ui, sans-serif;
   --font-heading: var(--font-sans);
 
-  --radius-glass: 18px;
+  --radius-glass: 20px;
 
-  --shadow-glass: 0 8px 32px rgb(15 23 42 / 0.06);
-  --shadow-lift: 0 16px 40px rgb(15 23 42 / 0.1);
-  --shadow-dialog: 0 24px 60px rgb(15 23 42 / 0.18);
+  --shadow-dialog: 0 24px 60px rgb(0 0 0 / 0.45);
 
   --ease-out-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
 
@@ -88,8 +82,6 @@
   --animate-shimmer: shimmer 1.4s infinite;
   --animate-fade-in: fade-in 0.4s var(--ease-out-soft) backwards;
   --animate-pop: pop 0.25s var(--ease-out-soft) backwards;
-  --animate-float: float 6s ease-in-out infinite alternate;
-  --animate-drift: drift 16s ease-in-out infinite alternate;
 
   @keyframes shimmer {
     0% {
@@ -119,29 +111,13 @@
       transform: none;
     }
   }
-  @keyframes float {
-    from {
-      transform: translateY(-6px);
-    }
-    to {
-      transform: translateY(8px);
-    }
-  }
-  @keyframes drift {
-    from {
-      transform: translate(0, 0) scale(1);
-    }
-    to {
-      transform: translate(30px, -20px) scale(1.08);
-    }
-  }
 }
 
 @layer base {
   html {
     min-height: 100%;
     background: var(--color-bg);
-    color-scheme: light;
+    color-scheme: dark;
     color: var(--color-ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
@@ -181,7 +157,7 @@
   :is(input, textarea, select):focus-visible {
     outline: none;
     border-color: var(--color-accent);
-    box-shadow: 0 0 0 4px var(--color-ring);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-ring) 35%, transparent);
   }
   a,
   button {
@@ -195,7 +171,8 @@
       scale 150ms ease;
   }
   ::selection {
-    background: var(--color-glow);
+    background: var(--color-cta);
+    color: var(--color-white);
   }
   :disabled {
     cursor: not-allowed;
@@ -236,62 +213,96 @@
   }
 }
 
-/* Dark theme (prototype `.th-dark`): emerald on near-black. `--color-white` becomes the dark surface, so
-   `bg-white` cards turn dark and `text-white` on `bg-cta` turns into the dark CTA text. */
-html.dark,
-.dark {
-  color-scheme: dark;
-  --color-white: #0d1412;
-  --color-ink: #f1f5f4;
-  --color-body: #a9b6b2;
-  --color-muted: #8c9a96;
-  --color-bg: #060a09;
-  --color-surface: rgb(16 185 129 / 0.12);
-  --color-glow: rgb(16 185 129 / 0.3);
-  --color-sky: #34d399;
-  --color-hairline: rgb(148 163 184 / 0.18);
-  --color-line: rgb(148 163 184 / 0.14);
-  --color-error: #fb7185;
-  --color-ok: #34d399;
-  --color-link: #34d399;
-  --color-skeleton: rgb(16 185 129 / 0.1);
-  --color-hover: rgb(16 185 129 / 0.1);
-  --color-cta: #19c98f;
-  --color-cta-hover: #34dba4;
-  --color-accent: #34d399;
-  --color-brand: #2ee6b6;
-  --color-field: rgb(148 163 184 / 0.28);
-  --color-chip: rgb(255 255 255 / 0.04);
-  --color-yellow: rgb(251 191 36 / 0.18);
-  --color-orange: rgb(251 146 60 / 0.18);
-  --color-red: rgb(244 63 94 / 0.2);
-  --color-mint: rgb(16 185 129 / 0.2);
-  --color-blue: rgb(56 189 248 / 0.18);
-  --color-ring: rgb(52 211 153 / 0.45);
-  --color-hl-from: #34d399;
-  --color-hl-to: #a7f3d0;
-  --color-glass: rgb(14 22 20 / 0.72);
-  --color-glass-edge: rgb(52 211 153 / 0.22);
-  --color-glass-hover: rgb(18 30 27 / 0.9);
-  --color-grid: rgb(16 185 129 / 0.06);
-  --color-glow-1: rgb(16 185 129 / 0.22);
-  --color-glow-2: rgb(5 150 105 / 0.18);
-  --color-glow-3: rgb(16 185 129 / 0.12);
-  --font-heading: var(--font-grotesk), var(--font-sans);
-  --shadow-glass: 0 10px 40px rgb(0 0 0 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.04);
-  --shadow-lift:
-    0 16px 44px rgb(0 0 0 / 0.5), 0 0 0 1px rgb(52 211 153 / 0.15), 0 0 32px rgb(16 185 129 / 0.12);
+html,
+[data-theme] {
+  --color-white: var(--night);
+  --color-bg: var(--night);
+  --color-ink: var(--ink);
+  --color-body: var(--soft);
+  --color-muted: var(--quiet);
+  --color-surface: var(--raised-2);
+  --color-skeleton: var(--raised-2);
+  --color-glass: var(--raised);
+  --color-glass-hover: var(--raised-2);
+  --color-line: color-mix(in srgb, var(--soft) 18%, transparent);
+  --color-hairline: var(--color-line);
+  --color-hover: color-mix(in srgb, var(--soft) 12%, transparent);
+  --color-chip: color-mix(in srgb, var(--soft) 12%, transparent);
+  --color-glow: color-mix(in srgb, var(--soft) 28%, transparent);
+  --color-field: color-mix(in srgb, var(--soft) 36%, transparent);
+  --color-cta: var(--signal);
+  --color-cta-hover: color-mix(in srgb, var(--signal) 78%, var(--ink));
+  --color-accent: var(--signal);
+  --color-link: var(--signal);
+  --color-sky: var(--signal);
+  --color-ring: var(--signal);
+  color: var(--color-ink);
 }
-.dark .lift:hover {
-  border-color: rgb(52 211 153 / 0.45);
+html,
+[data-theme='site'] {
+  --night: #0b1638;
+  --raised: #16244f;
+  --raised-2: #1f3067;
+  --ink: #f6f3ea;
+  --soft: #c3cde8;
+  --quiet: #9fadd2;
+  --signal: #14f2bd;
+  --btn: 999px;
+  /* The header: its height, and where the Pole Star (the middle of the logo mark) stands in it. */
+  --bar: 84px;
+  --pole: 34px;
 }
-
-/* Gradient text for highlighted words (prototype `HL`). */
-@utility text-highlight {
-  background: linear-gradient(90deg, var(--color-hl-from), var(--color-hl-to));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+html:has([data-theme='studio']),
+[data-theme='studio'] {
+  --night: #0f2a23;
+  --raised: #183a31;
+  --raised-2: #234b40;
+  --ink: #f8f4e6;
+  --soft: #ccdcd3;
+  --quiet: #a3bcb1;
+  --signal: #ffb84a;
+  --btn: 12px;
+}
+html:has([data-theme='admin']),
+[data-theme='admin'] {
+  --night: #1a1b1f;
+  --raised: #26282e;
+  --raised-2: #33363e;
+  --ink: #f5f5f6;
+  --soft: #cfd2da;
+  --quiet: #a5a9b5;
+  --signal: #8fbcff;
+  --btn: 8px;
+}
+[data-theme='paper'] {
+  --raised: color-mix(in srgb, var(--night) 10%, transparent);
+  --raised-2: color-mix(in srgb, var(--night) 16%, transparent);
+  --ink: var(--night);
+  --soft: var(--night);
+  --quiet: var(--night);
+  --signal: var(--night);
+  --color-white: #f6f3ea;
+  --color-ok: var(--night);
+  color-scheme: light;
+}
+/* Printed pages (receipt, certificate): dark ink on white. */
+@media print {
+  html {
+    --night: #fff;
+    --raised: #fff;
+    --raised-2: #eee;
+    --ink: #0b1638;
+    --soft: #33405f;
+    --quiet: #55607d;
+    --signal: #0b1638;
+    /* Status labels */
+    --color-mint: #c9f2e3;
+    --color-yellow: #fbe7b8;
+    --color-orange: #fbd7c6;
+    --color-red: #fbd0d8;
+    --color-blue: #d3e2fb;
+    color-scheme: light;
+  }
 }
 
 /* Page navigation: React <ViewTransition> (see components/kit/page-transition.tsx) cross-fades the
@@ -316,33 +327,22 @@ html.dark,
   }
 }
 
-/* Frosted card surface (prototype `G`). */
+/* A card: a flat, lighter patch of the page. */
 @utility glass {
   background-color: var(--color-glass);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
   border: 1px solid var(--color-glass-edge);
-  box-shadow: var(--shadow-glass);
   border-radius: var(--radius-glass);
 }
-
-/* Former 2px ink rule: now the soft glass edge. `rule bg-white` panels read as glass cards. */
 @utility rule {
   border: 1px solid var(--color-glass-edge);
   border-radius: 14px;
-  box-shadow: var(--shadow-glass);
 }
 
-/* Lifts on hover (prototype .sk-card). */
+/* A card that is a link. */
 @utility lift {
-  transition:
-    transform 260ms var(--ease-out-soft),
-    box-shadow 260ms var(--ease-out-soft),
-    background-color 200ms ease;
   @media (hover: hover) and (pointer: fine) {
     &:hover {
-      transform: translateY(-3px);
-      box-shadow: var(--shadow-lift);
+      background-color: var(--color-glass-hover);
     }
   }
 }
@@ -350,8 +350,9 @@ html.dark,
 @layer utilities {
   .rule.bg-white {
     background-color: var(--color-glass);
-    backdrop-filter: blur(20px) saturate(180%);
-    -webkit-backdrop-filter: blur(20px) saturate(180%);
+  }
+  .glass .rule.bg-white {
+    background-color: var(--color-white);
   }
 }
 
@@ -394,5 +395,39 @@ html.dark,
   }
   .rich-editor th {
     background: var(--color-surface);
+  }
+}
+
+/* ---- course posters: a photo, or a subject drawing on a star colour (public site and teacher panel) ---- */
+.poster {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  color: var(--night);
+  text-align: left;
+}
+
+/* ---- subject drawings: they turn, or part, when their course is pointed at ---- */
+.art-a,
+.art-b,
+.art-spin {
+  transition: transform 700ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .course:hover {
+    .art-spin {
+      transform: rotate(30deg);
+    }
+    .art-a {
+      transform: translateX(-55px);
+    }
+    .art-b {
+      transform: translateX(55px);
+    }
+    h3 {
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 5px;
+    }
   }
 }

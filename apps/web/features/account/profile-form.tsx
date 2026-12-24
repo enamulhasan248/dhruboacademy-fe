@@ -72,8 +72,7 @@ export function ProfileForm({ teacher }: { teacher?: boolean }) {
           ref={fileRef}
           type="file"
           accept={IMAGE_TYPES.join(',')}
-          className="sr-only"
-          tabIndex={-1}
+          hidden
           onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])}
         />
         <Button

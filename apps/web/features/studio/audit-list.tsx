@@ -37,10 +37,14 @@ export function AuditList({ rows }: { rows: AuditRow[] }) {
                 <div key={col} className="flex flex-wrap items-center gap-2 text-xs">
                   <span className="font-mono text-muted">{col}</span>
                   {r.oldValues?.[col] != null && (
-                    <Tag color="bg-red">{show(r.oldValues[col]).slice(0, 60)}</Tag>
+                    <Tag color="bg-red" className="break-all whitespace-normal!">
+                      {show(r.oldValues[col]).slice(0, 60)}
+                    </Tag>
                   )}
                   {r.oldValues?.[col] != null && <span aria-hidden>→</span>}
-                  <Tag color="bg-mint">{show(r.newValues?.[col]).slice(0, 60)}</Tag>
+                  <Tag color="bg-mint" className="break-all whitespace-normal!">
+                    {show(r.newValues?.[col]).slice(0, 60)}
+                  </Tag>
                 </div>
               ))}
           </Card>

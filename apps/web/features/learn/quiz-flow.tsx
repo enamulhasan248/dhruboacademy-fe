@@ -15,7 +15,7 @@ import {
 import { useErrorMessage } from '@/lib/api/use-error-message'
 import { useFormat } from '@/lib/format/use-format'
 import { Button, ButtonLink } from '@/components/ui/button'
-import { Banner, Card, Label, ProgressBar, Tag } from '@/components/ui/display'
+import { Banner, Card, Label, Tag } from '@/components/ui/display'
 import { DataTable } from '@/components/ui/table'
 import { QueryView } from '@/components/ui/query-view'
 import { RichText, plainText } from '@/components/kit/rich-text'
@@ -66,8 +66,8 @@ function QuizIntro({
         const pass = Number(q.passPercent)
         return (
           <div className="flex flex-col gap-5">
-            <h1 className="text-[26px] sm:text-[36px]">{q.title}</h1>
-            <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+            <h1 className="text-[clamp(28px,3.4vw,46px)] leading-[1.08] text-balance">{q.title}</h1>
+            <div className="flex flex-wrap gap-x-12 gap-y-5">
               {[
                 [t('questions'), q.questionCount],
                 [
@@ -82,9 +82,9 @@ function QuizIntro({
                 ],
                 [t('passMark'), pass ? `${pass}%` : t('noPassMark')],
               ].map(([label, value]) => (
-                <div key={String(label)} className="flex flex-col gap-0.5 rule bg-white p-3.5">
-                  <Label>{label}</Label>
-                  <b className="text-[20px]">{value}</b>
+                <div key={String(label)} className="flex flex-col gap-1">
+                  <b className="text-[34px] leading-none tracking-tight">{value}</b>
+                  <span className="text-[15px] text-body">{label}</span>
                 </div>
               ))}
             </div>
@@ -239,7 +239,7 @@ function AttemptForm({
     <div className="flex flex-col gap-5">
       {saveState === 'offline' && <Banner tone="warning">{t('offline')}</Banner>}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <ol className="flex gap-1.5" aria-label={t('progressDots')}>
+        <ol className="flex flex-wrap gap-1.5" aria-label={t('progressDots')}>
           {attempt.questions.map((x, k) => (
             <li key={x.id}>
               <button
@@ -247,8 +247,10 @@ function AttemptForm({
                 aria-label={t('goTo', { n: k + 1 })}
                 aria-current={k === i ? 'step' : undefined}
                 onClick={() => setI(k)}
-                className={`block size-3.5 rounded-lg border-[1.5px] border-field transition-colors ${k === i ? 'bg-cta' : (answers[x.id]?.length ?? 0) > 0 ? 'bg-glow' : 'bg-white'}`}
-              />
+                className={`size-9 rounded-full text-sm font-semibold ${k === i ? 'bg-cta text-white' : (answers[x.id]?.length ?? 0) > 0 ? 'bg-surface text-ink' : 'bg-chip text-muted hover:bg-hover'}`}
+              >
+                {k + 1}
+              </button>
             </li>
           ))}
         </ol>
@@ -256,27 +258,33 @@ function AttemptForm({
           {saveState === 'saving' ? t('saving') : saveState === 'saved' ? t('autosaved') : ''}
         </span>
       </div>
-      <fieldset key={q.id} aria-labelledby={`q-${q.id}`} className="flex flex-col gap-3">
+      <fieldset
+        key={q.id}
+        aria-labelledby={`q-${q.id}`}
+        className="flex animate-fade-in flex-col gap-3"
+      >
         <div id={`q-${q.id}`}>
-          <Label>
-            {t('questionOf', { n: i + 1, total: attempt.questions.length })} ·{' '}
-            {multi ? t('chooseAll') : t('chooseOne')}
-          </Label>
-          <div className="mt-2 text-[20px] font-bold sm:text-[26px]">
+          <span className="sr-only">
+            {t('questionOf', { n: i + 1, total: attempt.questions.length })}
+          </span>
+          <div className="text-[clamp(22px,2.6vw,34px)] leading-[1.2] font-bold text-balance">
             <RichText doc={q.prompt} />
           </div>
+          <p className="mt-2 mb-2 text-[15px] text-muted">
+            {multi ? t('chooseAll') : t('chooseOne')}
+          </p>
         </div>
         {q.options.map((o) => (
           <label
             key={o.id}
-            className="flex cursor-pointer items-center gap-3 rule bg-white p-3.5 hover:bg-hover has-checked:bg-yellow"
+            className="flex cursor-pointer items-center gap-4 rounded-[16px] bg-glass px-5 py-4 text-[17px] font-medium transition-colors duration-150 hover:bg-surface has-checked:bg-cta has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"
           >
             <input
               type={multi ? 'checkbox' : 'radio'}
               name={q.id}
               checked={picked.includes(o.id)}
               onChange={(e) => choose(o.id, e.target.checked)}
-              className="size-[18px] accent-cta"
+              className="size-[18px] shrink-0 accent-white outline-none!"
             />
             {o.label}
           </label>
@@ -330,19 +338,21 @@ function QuizResult({
   const passed = attempt.result?.passed
   return (
     <div className="flex flex-col gap-5">
-      <h1 className="text-[26px] sm:text-[36px]">{t('resultTitle')}</h1>
-      <Card>
-        <div className="text-[54px] font-bold">{pct}%</div>
-        <ProgressBar percent={pct} color={pass && !passed ? 'bg-red' : 'bg-mint'} />
+      <div
+        data-theme="paper"
+        className={`flex animate-fade-in flex-col gap-3 rounded-[20px] p-6 sm:p-10 ${pass && !passed ? 'bg-amber' : 'bg-leaf'}`}
+      >
+        <h1 className="text-[20px]">{t('resultTitle')}</h1>
+        <div className="text-[clamp(84px,13vw,168px)] leading-[0.85] font-bold tracking-[-0.05em]">
+          {pct}%
+        </div>
         {pass > 0 && (
-          <div>
-            <Tag color={passed ? 'bg-mint' : 'bg-red'}>
-              {passed ? t('passed') : t('notPassed', { pass })}
-            </Tag>
-          </div>
+          <p className="mt-2 text-[20px] font-semibold">
+            {passed ? t('passed') : t('notPassed', { pass })}
+          </p>
         )}
-      </Card>
-      <h2 className="text-lg sm:text-[20px]">{t('review')}</h2>
+      </div>
+      <h2 className="mt-3 text-[26px]">{t('review')}</h2>
       {attempt.questions.map((q, k) => {
         const chosen = q.options
           .filter((o) => q.selectedOptionIds.includes(o.id))
@@ -351,7 +361,7 @@ function QuizResult({
         return (
           <Card key={q.id}>
             <Label>{t('questionN', { n: k + 1 })}</Label>
-            <h3 className="text-base">{plainText(q.prompt)}</h3>
+            <h3 className="text-[19px]">{plainText(q.prompt)}</h3>
             <div className="flex flex-wrap gap-2">
               <Tag color={q.isCorrect ? 'bg-mint' : 'bg-red'}>
                 {t('yourAnswer', { a: chosen.join(', ') || '—' })}

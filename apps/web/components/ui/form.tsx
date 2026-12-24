@@ -4,7 +4,7 @@ import { useId, type ComponentProps, type ReactNode } from 'react'
 
 // Prototype `inp`/`field`/`sel`/`chk`/`sw`/`seg`. Native controls; labels always visible.
 export const inputClass = (error?: boolean) =>
-  `w-full rounded-[10px] border bg-white/85 px-3.5 py-[11px] text-sm text-ink placeholder:text-muted disabled:opacity-60 ${error ? 'border-[#fda4af]' : 'border-field'}`
+  `w-full rounded-[12px] border bg-white px-3.5 py-[11px] text-sm text-ink placeholder:text-muted disabled:opacity-60 ${error ? 'border-error' : 'border-field'}`
 
 interface FieldBits {
   label?: ReactNode
@@ -25,7 +25,7 @@ function FieldWrap({
   return (
     <div className={`flex min-w-0 flex-col gap-1.5 ${wrap ?? ''}`}>
       {label && (
-        <label htmlFor={id} className="text-[12px] font-semibold">
+        <label htmlFor={id} className="text-sm font-semibold">
           {label}
         </label>
       )}
@@ -167,7 +167,7 @@ export function Switch({
         className={`relative h-6 w-[42px] shrink-0 rounded-full transition-colors duration-300 ${checked ? 'bg-cta' : 'bg-field'}`}
       >
         <span
-          className={`absolute top-[3px] size-[18px] rounded-full bg-white shadow-[0_1px_3px_rgb(0_0_0/0.2)] transition-[left] duration-300 ease-out-soft ${checked ? 'left-[21px]' : 'left-[3px]'}`}
+          className={`absolute top-[3px] size-[18px] rounded-full bg-white transition-[left] duration-300 ease-out-soft ${checked ? 'left-[21px]' : 'left-[3px]'}`}
         />
       </button>
       <div>
@@ -194,12 +194,12 @@ export function Segmented<T extends string>({
 }) {
   const name = useId()
   return (
-    <fieldset className="inline-flex flex-wrap gap-1 rounded-full border border-glass-edge bg-white/65 p-1 backdrop-blur-xl">
+    <fieldset className="relative inline-flex max-w-full min-w-0 gap-1 overflow-x-auto rounded-[calc(var(--btn)+4px)] bg-chip p-1">
       <legend className="sr-only">{label}</legend>
       {options.map(([v, l]) => (
         <label
           key={v}
-          className={`cursor-pointer rounded-full px-4 py-[7px] text-[12px] font-semibold transition-colors duration-200 has-focus-visible:outline-3 has-focus-visible:outline-[#7dd3fc] ${value === v ? 'bg-cta text-white' : 'text-body hover:bg-white'}`}
+          className={`cursor-pointer rounded-(--btn) px-4 py-[7px] text-sm font-semibold whitespace-nowrap transition-colors duration-200 has-focus-visible:outline-3 has-focus-visible:outline-ring ${value === v ? 'bg-cta text-white' : 'text-body hover:bg-hover'}`}
         >
           <input
             type="radio"

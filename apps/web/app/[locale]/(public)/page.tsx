@@ -9,23 +9,22 @@ import { ContinueBar } from '@/features/learn/continue-bar'
 import { HeroCarousel } from '@/features/site/hero-carousel'
 import { DEFAULT_HOME } from '@/features/site/home-page'
 import { HomeSections } from '@/features/site/home-sections'
-import { Sky } from '@/features/site/sky'
 
 export async function generateMetadata() {
   const t = await getTranslations('home')
   return { title: { absolute: t('metaTitle') }, description: t('heroBody') }
 }
 
-/** W1-01 Home: the hero carousel, then the sections built on W3-36, all under one turning sky. */
+/** W1-01 Home: the hero carousel, then the sections built on W3-36, all under the turning sky of the layout. */
 export default function Home() {
   return (
-    <Sky>
+    <>
       <ContinueBar />
       <Hero />
       <Suspense fallback={<SectionsFallback />}>
         <HomeBody />
       </Suspense>
-    </Sky>
+    </>
   )
 }
 

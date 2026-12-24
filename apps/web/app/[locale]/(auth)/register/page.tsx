@@ -30,7 +30,7 @@ export default function RegisterPage() {
 
   return (
     <>
-      <h1 className="text-center text-[24px]">{t('registerTitle')}</h1>
+      <h1 className="text-[28px]">{t('registerTitle')}</h1>
       {error != null && !taken && !fields.password && (
         <Banner tone="error">{errorMessage(error)}</Banner>
       )}
@@ -98,7 +98,7 @@ export default function RegisterPage() {
           {pending ? t('creating') : t('signupButton')}
         </Button>
       </form>
-      <p className="text-center text-sm text-muted">
+      <p className="text-sm text-muted">
         {t('haveAccount')} <TextLink href="/login">{t('loginLink')}</TextLink>
       </p>
     </>

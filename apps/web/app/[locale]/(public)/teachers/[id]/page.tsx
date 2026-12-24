@@ -2,10 +2,11 @@ import { getTranslations } from 'next-intl/server'
 import { notFound } from 'next/navigation'
 import { Suspense } from 'react'
 import { teacher } from '@/lib/api/public'
-import { Avatar, PageSkeleton, Tag } from '@/components/ui/display'
+import { PageSkeleton } from '@/components/ui/display'
 import { Breadcrumb } from '@/components/kit/breadcrumb'
 import { CardGrid, CourseCard } from '@/components/kit/course-bits'
 import { Section } from '@/components/kit/sections'
+import { Face } from '@/features/site/orbit'
 
 const UUID = /^[0-9a-f-]{36}$/
 
@@ -26,28 +27,24 @@ async function Profile({ params }: PageProps<'/[locale]/teachers/[id]'>) {
   return (
     <>
       <Breadcrumb items={[{ href: '/teachers', label: t('title') }, { label: x.fullName }]} />
-      <div className="flex animate-fade-in flex-col items-start gap-7 glass p-[22px] sm:flex-row sm:items-center sm:p-8">
-        <Avatar name={x.fullName} url={x.avatarUrl} size={136} />
-        <div className="flex flex-col gap-2.5">
-          <h1 className="text-3xl sm:text-[38px]">{x.fullName}</h1>
-          {x.headline && (
-            <div>
-              <Tag color="bg-glow/60">{x.headline}</Tag>
-            </div>
+      <div className="page-head grid items-center gap-8 pb-10 sm:grid-cols-[minmax(0,360px)_1fr] sm:gap-14">
+        <div className="aspect-[4/5] w-full max-w-[360px]">
+          <Face teacher={x} tint={x.fullName.length} />
+        </div>
+        <div className="flex flex-col gap-5">
+          <h1 className="page-title">{x.fullName}</h1>
+          {x.headline && <p className="text-[20px] text-accent sm:text-[24px]">{x.headline}</p>}
+          {x.bio && (
+            <p className="clear max-w-[60ch] text-[17px] leading-relaxed whitespace-pre-line text-body">
+              {x.bio}
+            </p>
           )}
-          {x.bio && <p className="max-w-[620px] whitespace-pre-line text-body">{x.bio}</p>}
         </div>
       </div>
-      <h2 className="text-2xl sm:text-[28px]">{t('coursesTaught')}</h2>
+      <h2 className="text-[30px] sm:text-[44px]">{t('coursesTaught')}</h2>
       <CardGrid>
-        {data.courses.map((c, i) => (
-          <div
-            key={c.id}
-            className="flex animate-fade-in"
-            style={{ animationDelay: `${i * 80}ms` }}
-          >
-            <CourseCard course={c} />
-          </div>
+        {data.courses.map((c) => (
+          <CourseCard key={c.id} course={c} />
         ))}
       </CardGrid>
     </>

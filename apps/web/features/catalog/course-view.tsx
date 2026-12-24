@@ -3,11 +3,12 @@ import type { Review } from '@/lib/api/endpoints/community'
 import type { CourseDetail, CourseSummary, OutlineNode } from '@/lib/api/types'
 import { formatDuration } from '@/lib/format'
 import { Link } from '@/i18n/navigation'
-import { Avatar, StatusBadge, Tag } from '@/components/ui/display'
+import { Avatar, StatusBadge } from '@/components/ui/display'
 import { Icon } from '@/components/ui/icon'
 import { Breadcrumb } from '@/components/kit/breadcrumb'
-import { CardGrid, CourseCard, Hashtags } from '@/components/kit/course-bits'
+import { CardGrid, CourseCard, Hashtags, Thumb } from '@/components/kit/course-bits'
 import { flatItems } from '@/components/kit/outline-tree'
+import { groundOf } from '@/components/kit/subject-art'
 import { RichText } from '@/components/kit/rich-text'
 import { Faq } from '@/components/kit/sections'
 import { ReviewCard, Stars } from '@/features/reviews/review-card'
@@ -15,7 +16,7 @@ import { TrackEvent } from '@/features/catalog/track-event'
 import { BuyBox, MobileBuyBar, PreviewBanner } from './buy-box'
 import { Curriculum } from './curriculum'
 
-const H2 = 'text-[20px] sm:text-[22px]'
+const H2 = 'text-[28px] sm:text-[38px]'
 
 /** W1-04 body. Pure (no data fetching): rendered on the server for visitors and in the browser for owners. */
 export function CourseView({
@@ -37,34 +38,36 @@ export function CourseView({
     <>
       <TrackEvent name="course_view" courseId={course.id} />
       <PreviewBanner course={course} />
-      <div className="mx-auto flex w-full max-w-page flex-col gap-6 px-4 py-5 sm:px-8 sm:py-8">
-        <div className="flex flex-col gap-4">
+      <div className="mx-auto flex w-full max-w-page flex-col gap-10 px-5 py-5 sm:py-8">
+        <div className="page-head flex flex-col gap-6">
           <Breadcrumb
             items={[{ href: '/courses', label: t('courses') }, { label: course.title }]}
           />
-          <div className="flex flex-col items-center gap-2.5 text-center">
+          <div className="flex flex-col items-center gap-5 pb-2 text-center">
             <div className="flex flex-wrap items-center justify-center gap-2.5">
-              <h1 className="text-[28px] text-balance sm:text-[40px]">{course.title}</h1>
+              <h1 className="page-title">{course.title}</h1>
               {course.status !== 'PUBLISHED' && <StatusBadge status={course.status} />}
             </div>
             {course.subtitle && (
-              <p className="max-w-[68ch] text-[16px] text-body">{course.subtitle}</p>
+              <p className="clear max-w-[56ch] text-[17px] text-balance text-body sm:text-[20px]">
+                {course.subtitle}
+              </p>
             )}
             <Hashtags tags={course.hashtags} className="justify-center" />
-            <div className="flex flex-wrap items-center justify-center gap-2.5">
+            <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-[16px]">
               {course.teachers.map((x) => (
                 <Link
                   key={x.id}
                   href={`/teachers/${x.id}`}
-                  className="flex items-center gap-2 text-sm font-semibold hover:text-cta"
+                  className="flex items-center gap-2.5 font-semibold hover:text-cta"
                 >
-                  <Avatar name={x.fullName} url={x.avatarUrl} size={30} />
+                  <Avatar name={x.fullName} url={x.avatarUrl} size={36} />
                   {x.fullName}
                 </Link>
               ))}
-              <Tag color="bg-glow/65">{c(`languageName.${course.language}`)}</Tag>
+              <span className="text-body">{c(`languageName.${course.language}`)}</span>
               {course.rating && (
-                <a href="#reviews" className="flex items-center gap-1.5 text-xs text-body">
+                <a href="#reviews" className="flex items-center gap-2 text-body">
                   <Stars
                     value={course.rating.average}
                     label={t('ratingLabel', { n: course.rating.average })}
@@ -76,39 +79,42 @@ export function CourseView({
           </div>
         </div>
         {/* Phones read top to bottom: preview, what you get, curriculum. Desktop: the buy card starts level with the preview. */}
-        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-x-8">
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-x-10">
           <PreviewFrame course={course} firstFree={firstFree} />
+          {/* On the subject's own colour, so the price and the button are what stands out on the page. */}
           <aside
-            className="flex flex-col glass bg-white/80! p-5 sm:p-6 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1 dark:border-accent/45! dark:shadow-[0_0_36px_rgb(16_185_129/0.16)]!"
+            data-theme="paper"
+            style={{ background: groundOf(course.title) }}
+            className="flex flex-col rounded-[20px] p-6 sm:p-8 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1"
             aria-label={t('buyBox')}
           >
             <BuyBox course={course} outline={outline} />
           </aside>
-          <div className="flex min-w-0 flex-col gap-10 pt-2">
+          <div className="flex min-w-0 flex-col gap-16 pt-6">
             <Curriculum course={course} outline={outline} />
             {course.overview && (
-              <section className="flex max-w-[72ch] flex-col gap-3">
+              <section className="flex max-w-[68ch] flex-col gap-5 text-[17px]">
                 <h2 className={H2}>{t('overview')}</h2>
                 <RichText doc={course.overview} />
               </section>
             )}
-            <section className="flex flex-col gap-3">
+            <section className="flex flex-col gap-5">
               <h2 className={H2}>{t('teachers')}</h2>
               {course.teachers.map((x) => (
                 <Link
                   key={x.id}
                   href={`/teachers/${x.id}`}
-                  className="flex items-center gap-4 glass p-[22px] lift"
+                  className="flex items-center gap-5 underline-offset-4 hover:underline"
                 >
-                  <Avatar name={x.fullName} url={x.avatarUrl} size={64} />
+                  <Avatar name={x.fullName} url={x.avatarUrl} size={88} />
                   <div className="flex flex-col gap-1">
-                    <b className="font-semibold">{x.fullName}</b>
-                    {x.headline && <p className="text-[12px] text-muted">{x.headline}</p>}
+                    <b className="text-[22px] font-semibold">{x.fullName}</b>
+                    {x.headline && <p className="text-[16px] text-body">{x.headline}</p>}
                   </div>
                 </Link>
               ))}
             </section>
-            <section id="reviews" className="flex scroll-mt-20 flex-col gap-3">
+            <section id="reviews" className="flex scroll-mt-24 flex-col gap-5">
               <div className="flex flex-wrap items-center gap-3">
                 <h2 className={H2}>{t('reviews')}</h2>
                 {course.rating && (
@@ -127,16 +133,16 @@ export function CourseView({
                 )}
               </div>
               {reviews.length ? (
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   {reviews.map((r) => (
                     <ReviewCard key={r.id} review={r} />
                   ))}
                 </div>
               ) : (
-                <p className="text-sm text-muted">{t('noReviews')}</p>
+                <p className="text-[17px] text-body">{t('noReviews')}</p>
               )}
             </section>
-            <section className="flex flex-col gap-3">
+            <section className="flex flex-col gap-5">
               <h2 className={H2}>{h('faqTitle')}</h2>
               <Faq
                 items={[
@@ -149,7 +155,7 @@ export function CourseView({
           </div>
         </div>
         {related.length > 0 && (
-          <section className="flex flex-col gap-3 pt-4">
+          <section className="flex flex-col gap-7 pt-10">
             <h2 className={H2}>{t('related')}</h2>
             <CardGrid>
               {related.map((r) => (
@@ -164,49 +170,34 @@ export function CourseView({
   )
 }
 
-/** Prototype `PlayerC` on the course page: a video frame (course cover, else the board art); play opens the first free preview. */
+/** The course picture as a video still; play opens the first free lesson. */
 function PreviewFrame({ course, firstFree }: { course: CourseDetail; firstFree?: OutlineNode }) {
   const t = useTranslations('outline')
+  if (!firstFree) return <Thumb course={course} />
   return (
-    <div className="glass p-3 dark:overflow-hidden dark:p-0">
-      <div className="relative aspect-video overflow-hidden rounded-xl bg-[#0b1110] dark:rounded-none">
-        {/* eslint-disable @next/next/no-img-element -- API image redirect (D-043) and static art */}
-        {course.thumbnailUrl ? (
-          <img src={course.thumbnailUrl} alt="" className="size-full object-cover" />
-        ) : (
-          <>
-            <img
-              src="/art/preview-light.jpg"
-              alt=""
-              className="size-full object-cover dark:hidden"
-            />
-            <img
-              src="/art/preview-dark.jpg"
-              alt=""
-              className="hidden size-full object-cover dark:block"
-            />
-          </>
-        )}
-        {/* eslint-enable @next/next/no-img-element */}
-        {firstFree && (
-          <>
-            <span className="absolute bottom-4 left-4 inline-flex max-w-[calc(100%-2rem)] items-center gap-2 rounded-[10px] bg-[rgb(15_23_42/0.55)] px-3 py-[7px] text-[12.5px] font-medium text-[#fff] backdrop-blur-md dark:bg-transparent dark:font-semibold">
-              <Icon name="video" size={15} className="dark:hidden" />
-              <span className="truncate">{t('previewOf', { title: firstFree.title })}</span>
-              {firstFree.durationSeconds != null && (
-                <span className="tabular-nums">{formatDuration(firstFree.durationSeconds)}</span>
-              )}
+    <div className="course group relative">
+      <Thumb course={course} />
+      <Link
+        href={`/courses/${course.slug}/preview/${firstFree.id}`}
+        aria-label={t('preview')}
+        className="absolute inset-0 flex items-end rounded-[20px] p-4 sm:p-6"
+      >
+        <span className="flex max-w-full items-center gap-4 rounded-full bg-bg py-2 pr-6 pl-2 text-ink">
+          <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-cta text-white transition-transform duration-300 ease-out-soft group-hover:scale-110 sm:size-16">
+            <Icon name="play" size={26} />
+          </span>
+          <span className="flex min-w-0 flex-col text-left">
+            <span className="truncate text-[16px] font-semibold sm:text-[18px]">
+              {t('previewOf', { title: firstFree.title })}
             </span>
-            <Link
-              href={`/courses/${course.slug}/preview/${firstFree.id}`}
-              aria-label={t('preview')}
-              className="absolute top-1/2 left-1/2 -mt-[38px] -ml-[38px] flex size-[76px] items-center justify-center rounded-full border border-[rgb(255_255_255/0.6)] bg-[rgb(255_255_255/0.3)] text-[#fff] shadow-[0_10px_30px_rgb(15_23_42/0.35)] backdrop-blur-md transition-transform duration-300 ease-out-soft hover:scale-105 active:scale-95 dark:border-0 dark:bg-[#19c98f] dark:text-[#03140d] dark:shadow-[0_0_0_10px_rgb(25_201_143/0.18),0_0_40px_rgb(25_201_143/0.6)]"
-            >
-              <Icon name="play" size={30} />
-            </Link>
-          </>
-        )}
-      </div>
+            {firstFree.durationSeconds != null && (
+              <span className="text-[15px] text-body tabular-nums">
+                {formatDuration(firstFree.durationSeconds)}
+              </span>
+            )}
+          </span>
+        </span>
+      </Link>
     </div>
   )
 }

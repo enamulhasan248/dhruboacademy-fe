@@ -61,7 +61,7 @@ const trails = (seed: number) =>
     return { from: polar(r, from), to: polar(r, from + 1.2 + ((i * seed) % 5) * 0.42), r }
   })
 
-/** The drawing alone, on a square centred at 0,0. `.art-a` and `.art-b` move on hover (sky.css). */
+/** The drawing alone, on a square centred at 0,0. `.art-a` and `.art-b` move on hover (globals.css). */
 export function SubjectArt({ title, className }: { title: string; className?: string }) {
   const stroke = { fill: 'none', stroke: 'var(--night)', strokeWidth: 13 }
   const art = {

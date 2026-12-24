@@ -29,17 +29,17 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
         </div>
       }
     >
-      <div className="mx-auto flex w-full max-w-page flex-1 flex-col gap-5 px-4 py-5 sm:px-8 sm:py-7">
+      <div className="mx-auto flex w-full max-w-page flex-1 flex-col gap-7 px-5 py-5 sm:py-8">
         <nav
           aria-label={t('accountMenu')}
-          className="inline-flex max-w-full gap-1 self-start overflow-x-auto rounded-full border border-glass-edge bg-white/65 p-1 backdrop-blur-xl print:hidden"
+          className="inline-flex max-w-full gap-1 self-start overflow-x-auto rounded-full bg-glass p-1.5 print:hidden"
         >
           {tabs.map((x) => (
             <Link
               key={x.href}
               href={x.href}
               aria-current={x.href === active ? 'page' : undefined}
-              className={`rounded-full px-[18px] py-2 text-sm font-semibold whitespace-nowrap transition-colors duration-200 ${x.href === active ? 'bg-cta text-white' : 'text-body hover:bg-white/80'}`}
+              className={`rounded-full px-5 py-2.5 text-[16px] font-semibold whitespace-nowrap transition-colors duration-200 ${x.href === active ? 'bg-cta text-white' : 'text-body hover:bg-hover'}`}
             >
               {x.label}
             </Link>
@@ -49,7 +49,7 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
           <VerifyBanner />
         </div>
         <PageTransition>
-          <div className="flex min-w-0 flex-1 flex-col gap-5">
+          <div className="flex min-w-0 flex-1 flex-col gap-7">
             <Suspense fallback={<PageSkeleton />}>{children}</Suspense>
           </div>
         </PageTransition>

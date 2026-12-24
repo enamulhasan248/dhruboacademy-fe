@@ -40,34 +40,26 @@ export function PageBody({ children, narrow }: { children: ReactNode; narrow?: b
   )
 }
 
-const STEP_ICONS = ['layers', 'cash', 'clock'] as const
-
-/** Prototype `steps`: glass cards with a big number and an icon chip. */
-export function Steps({ steps }: { steps: [string, string][] }) {
+/** Opening of a public page: a large centred title under the Pole Star, a line of text, then the page's own controls. */
+export function PageHead({
+  title,
+  sub,
+  children,
+}: {
+  title: ReactNode
+  sub?: ReactNode
+  children?: ReactNode
+}) {
   return (
-    <ol className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-      {steps.map(([title, body], i) => (
-        <li
-          key={title}
-          className="flex animate-fade-in flex-col gap-2.5 glass p-5 lift"
-          style={{ animationDelay: `${i * 90}ms` }}
-        >
-          <div className="flex items-start justify-between">
-            <div
-              className="text-[28px] leading-none font-bold tracking-tight text-muted"
-              aria-hidden
-            >
-              0{i + 1}
-            </div>
-            <span className="flex size-8 items-center justify-center rounded-[9px] bg-surface/90 text-body">
-              <Icon name={STEP_ICONS[i % 3]} size={17} />
-            </span>
-          </div>
-          <h3 className="text-[17px]">{title}</h3>
-          <p className="text-[12px] text-muted">{body}</p>
-        </li>
-      ))}
-    </ol>
+    <div className="page-head flex flex-col items-center gap-5 pt-4 pb-4 text-center sm:pt-10 sm:pb-8">
+      <h1 className="page-title">{title}</h1>
+      {sub && (
+        <p className="clear max-w-[52ch] text-[17px] text-balance text-body sm:text-[20px]">
+          {sub}
+        </p>
+      )}
+      {children}
+    </div>
   )
 }
 
@@ -87,77 +79,6 @@ export function Faq({ items }: { items: [string, ReactNode][] }) {
           <div className="pb-4 text-[14px] text-body">{a}</div>
         </details>
       ))}
-    </div>
-  )
-}
-
-/** Prototype `ctaBar`: a wide frosted strip with a line of copy and one action. */
-export function CtaBar({ title, action }: { title: ReactNode; action: ReactNode }) {
-  return (
-    <div className="flex animate-fade-in flex-wrap items-center justify-between gap-4 glass bg-[linear-gradient(100deg,rgb(255_255_255/.72),rgb(186_230_253/.5))]! dark:bg-[linear-gradient(100deg,rgb(14_22_20/.8),rgb(16_185_129/.14))]! p-[18px] sm:pl-[26px]">
-      <div className="text-lg font-semibold tracking-[-.01em] sm:text-[20px]">{title}</div>
-      {action}
-    </div>
-  )
-}
-
-/** Prototype `kicker`: small pill label above a heading, with a dot (glowing in dark mode). */
-export function Kicker({
-  children,
-  upper = true,
-  darkOnly,
-  className,
-}: {
-  children: ReactNode
-  upper?: boolean
-  /** Shown in dark mode only (the light boards have no kicker there). */
-  darkOnly?: boolean
-  className?: string
-}) {
-  return (
-    <span
-      className={`${darkOnly ? 'hidden dark:inline-flex' : 'inline-flex'} items-center gap-2 self-start rounded-full border border-line bg-chip px-3.5 py-1.5 text-xs font-semibold text-body backdrop-blur-md dark:border-[rgb(52_211_153/0.3)] dark:bg-[rgb(16_185_129/0.08)] dark:text-accent [:lang(bn)_&]:tracking-normal ${upper ? 'tracking-[.06em] uppercase' : ''} ${className ?? ''}`}
-    >
-      <span
-        aria-hidden
-        className="size-[7px] rounded-full bg-muted dark:bg-[#34d399] dark:shadow-[0_0_8px_#34d399]"
-      />
-      {children}
-    </span>
-  )
-}
-
-/** Prototype `secHead`: centred heading with an optional kicker (dark mode only) and a subline. */
-export function SectionHead({
-  kicker,
-  title,
-  sub,
-}: {
-  kicker?: ReactNode
-  title: ReactNode
-  sub?: ReactNode
-}) {
-  return (
-    <div className="flex flex-col items-center gap-2.5 text-center">
-      {kicker && (
-        <Kicker darkOnly className="self-center!">
-          {kicker}
-        </Kicker>
-      )}
-      <h2 className="text-[24px] sm:text-[32px]">{title}</h2>
-      {sub && <p className="text-[14px] text-body">{sub}</p>}
-    </div>
-  )
-}
-
-/** Prototype `wm`: huge faded word behind a page hero (outlined in dark mode). */
-export function Watermark({ children, className }: { children: ReactNode; className?: string }) {
-  return (
-    <div
-      aria-hidden
-      className={`pointer-events-none absolute inset-x-0 z-0 animate-fade-in overflow-hidden font-[family-name:var(--font-heading)] text-[82px] leading-[.9] font-extrabold tracking-[-.02em] whitespace-nowrap text-ink/[.045] select-none sm:text-[208px] dark:text-transparent dark:[-webkit-text-stroke:2px_rgb(52_211_153/0.26)] ${className ?? ''}`}
-    >
-      {children}
     </div>
   )
 }
