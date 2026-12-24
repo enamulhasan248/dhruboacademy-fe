@@ -248,7 +248,7 @@ export function PopularCard({ course }: { course: CourseSummary }) {
   return (
     <article className="course group relative flex h-full w-full min-w-0 flex-col gap-4">
       <div
-        className="poster aspect-[4/3] w-full rounded-[20px]"
+        className="poster aspect-video w-full rounded-[20px]"
         style={{ background: groundOf(course.title) }}
       >
         {course.thumbnailUrl ? (

@@ -13,6 +13,7 @@ import { PopularCourses } from '@/features/catalog/popular-courses'
 import { Constellation } from './constellation'
 import {
   coursesFor,
+  DEFAULT_HOME,
   HOME,
   hrefOf,
   INK,
@@ -70,7 +71,12 @@ export function HomeSections({
   return (
     <div
       className="@container"
-      style={pg.bg === 'solid' ? ({ '--veil': pg.dark } as CSSProperties) : undefined}
+      style={
+        // The old theme's near-black, saved with the page before the redesign, is not a colour anyone picked for this one.
+        pg.bg === 'solid' && pg.dark.toLowerCase() !== DEFAULT_HOME.page.dark
+          ? ({ '--veil': pg.dark } as CSSProperties)
+          : undefined
+      }
     >
       {shown.map((s) => (
         <section
