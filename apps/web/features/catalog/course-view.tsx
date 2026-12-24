@@ -42,16 +42,16 @@ export function CourseView({
           <Breadcrumb
             items={[{ href: '/courses', label: t('courses') }, { label: course.title }]}
           />
-          <div className="flex flex-col gap-2.5">
-            <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-col items-center gap-2.5 text-center">
+            <div className="flex flex-wrap items-center justify-center gap-2.5">
               <h1 className="text-[28px] text-balance sm:text-[40px]">{course.title}</h1>
               {course.status !== 'PUBLISHED' && <StatusBadge status={course.status} />}
             </div>
             {course.subtitle && (
               <p className="max-w-[68ch] text-[16px] text-body">{course.subtitle}</p>
             )}
-            <Hashtags tags={course.hashtags} />
-            <div className="flex flex-wrap items-center gap-2.5">
+            <Hashtags tags={course.hashtags} className="justify-center" />
+            <div className="flex flex-wrap items-center justify-center gap-2.5">
               {course.teachers.map((x) => (
                 <Link
                   key={x.id}
