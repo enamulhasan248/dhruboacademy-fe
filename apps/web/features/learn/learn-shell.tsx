@@ -9,7 +9,6 @@ import { OutlineTree } from '@/components/kit/outline-tree'
 import { PageTransition } from '@/components/kit/motion'
 import { ProgressBar } from '@/components/ui/display'
 import { LogoMark } from '@/components/kit/course-bits'
-import { ThemeToggle } from '@/components/kit/theme-toggle'
 
 /** Prototype `E.sh.learn`: glass top bar, collapsible glass outline sidebar (drawer on phone), scrolling content. */
 export function LearnShell({
@@ -66,7 +65,6 @@ export function LearnShell({
               <ProgressBar percent={percent} />
             </div>
           )}
-          <ThemeToggle className="max-sm:hidden" />
         </header>
       </div>
       <div className="flex min-h-0 flex-1 flex-col sm:flex-row">

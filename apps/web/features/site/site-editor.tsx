@@ -88,7 +88,6 @@ function Editor({
   const [d, setD] = useState<SiteContent>(() => clone(data.draft ?? data.content))
   const [savedDraft, setSavedDraft] = useState(data.draft)
   const lang: Lang = 'en' // Bangla was removed (2026-12-18)
-  const [theme, setTheme] = useState<'light' | 'dark'>('light')
   const [device, setDevice] = useState<'desktop' | 'phone'>('desktop')
   const [errors, setErrors] = useState<Errors>({})
   const [msg, setMsg] = useState<Msg | null>(() =>
@@ -418,12 +417,6 @@ function Editor({
               <span className="size-[7px] animate-pulse rounded-full bg-[#10b981]" aria-hidden />
             </span>
             <div className="flex flex-wrap gap-1.5">
-              {(['light', 'dark'] as const).map((x) => (
-                <PreviewChip key={x} on={theme === x} onClick={() => setTheme(x)}>
-                  <Icon name={x === 'light' ? 'sun' : 'moon'} size={13} />
-                  {t(x)}
-                </PreviewChip>
-              ))}
               {(['desktop', 'phone'] as const).map((x) => (
                 <PreviewChip key={x} on={device === x} onClick={() => setDevice(x)}>
                   {t(x)}
@@ -431,7 +424,7 @@ function Editor({
               ))}
             </div>
           </div>
-          <Preview page={page} content={d} lang={lang} theme={theme} device={device} />
+          <Preview page={page} content={d} lang={lang} device={device} />
           <p className="text-xs text-muted">{t('previewNote')}</p>
         </div>
       </div>
@@ -515,28 +508,26 @@ function PreviewChip({
 
 const WIDTH = { desktop: 1180, phone: 390 }
 
-/** The real page body, scaled down, in the chosen language and theme. Not interactive. */
+/** The real page body, scaled down, in the chosen language. Not interactive. */
 function Preview({
   page,
   content,
   lang,
-  theme,
   device,
 }: {
   page: SitePageId
   content: SiteContent
   lang: Lang
-  theme: 'light' | 'dark'
   device: 'desktop' | 'phone'
 }) {
   const zoom = device === 'phone' ? 0.62 : 0.44
   return (
     <div
-      className={`flex justify-center overflow-hidden rounded-2xl border border-glass-edge shadow-[0_12px_36px_rgb(15_23_42/0.14)] ${device === 'phone' ? 'h-[560px]' : 'h-[520px]'} ${theme} bg-bg`}
+      className={`flex justify-center overflow-hidden rounded-2xl border border-glass-edge shadow-[0_12px_36px_rgb(15_23_42/0.14)] ${device === 'phone' ? 'h-[560px]' : 'h-[520px]'} bg-bg`}
     >
       <div className="h-full overflow-auto" style={{ width: WIDTH[device] * zoom + 2 }}>
         <div
-          key={theme + lang + device}
+          key={lang + device}
           inert
           aria-hidden
           lang={lang}

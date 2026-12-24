@@ -66,8 +66,6 @@
     "taughtIn": "Taught in {language}",
     "brandWord": "Dhrubo",
     "brandSub": "Academy",
-    "lightMode": "Switch to light mode",
-    "darkMode": "Switch to dark mode",
     "mentor": "Mentor: {name}",
     "pdfCount": "{n, plural, one {# PDF Note} other {# PDF Notes}}",
     "classesCount": "{n, plural, one {# Class} other {# Classes}}",
@@ -294,6 +292,15 @@
   },
   "home": {
     "metaTitle": "Dhrubo Academy — Master HSC Science",
+    "sky": {
+      "title": "The sky turns. Dhrubo stays.",
+      "body": "Dhrubo (ধ্রুব) is the Pole Star, the one star that holds still while the others circle it. Pick a course and start from there."
+    },
+    "wheel": {
+      "label": "Mentors. Drag, or use the arrow buttons",
+      "previous": "Previous mentor",
+      "next": "Next mentor"
+    },
     "eyebrow": "Online courses · BDT · English & বাংলা",
     "heroTitle": "Learn something real, one lesson at a time.",
     "heroBody": "Recorded classes, PDF notes, MCQ model tests & live mentorship in Bangla and English.",
@@ -370,12 +377,15 @@
       "choose": "Choose slide",
       "slideOf": "{n} of {total}: {alt}",
       "previous": "Previous slide",
-      "next": "Next slide"
+      "next": "Next slide",
+      "pause": "Pause slides",
+      "play": "Play slides"
     },
     "prevCourses": "Previous courses",
     "nextCourses": "Next courses",
     "sliderLabel": "{title}: {n, plural, one {# course} other {# courses}}",
-    "noneMatch": "No published course matches this section yet."
+    "noneMatch": "No published course matches this section yet.",
+    "chooseReview": "Choose a review"
   },
   "catalog": {
     "title": "All HSC Science Courses",
@@ -2587,7 +2597,7 @@
       "desktop": "Desktop",
       "phone": "Phone",
       "heroPlaceholder": "Hero carousel · edited in Home carousel",
-      "previewHint": "Click a section on the left to edit it; the preview jumps to it and outlines it. Check both light and dark before publishing.",
+      "previewHint": "Click a section on the left to edit it; the preview jumps to it and outlines it. Visitors turn these pages like a book; here they lie flat.",
       "fixFirst": "Fix before publishing:",
       "problemOn": "{name}: {problem}",
       "warn": "Check before publishing:",

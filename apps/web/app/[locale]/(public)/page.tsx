@@ -4,145 +4,71 @@ import { Suspense } from 'react'
 import { catalog, homeCarousel, homePage, homeReviews, teachers } from '@/lib/api/public'
 import { ButtonLink } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/display'
-import { Icon } from '@/components/ui/icon'
 import { CardGrid } from '@/components/kit/course-bits'
-import { Equations } from '@/components/kit/motion'
-import { Kicker, Section } from '@/components/kit/sections'
 import { ContinueBar } from '@/features/learn/continue-bar'
 import { HeroCarousel } from '@/features/site/hero-carousel'
 import { DEFAULT_HOME } from '@/features/site/home-page'
 import { HomeSections } from '@/features/site/home-sections'
+import { Sky } from '@/features/site/sky'
 
 export async function generateMetadata() {
   const t = await getTranslations('home')
   return { title: { absolute: t('metaTitle') }, description: t('heroBody') }
 }
 
-/** W1-01 Home board (light + dark): hero carousel, then the sections built on W3-36 (popular courses, mentors, reviews…). */
+/** W1-01 Home: the hero carousel, then the sections built on W3-36, all under one turning sky. */
 export default function Home() {
   return (
-    <>
+    <Sky>
       <ContinueBar />
-      {/* A carousel-sized blank frame while it loads, so the old hero never flashes first. */}
-      <Suspense fallback={<CarouselFrame />}>
-        <HomeHero />
-      </Suspense>
-      <Suspense fallback={<GridFallback />}>
+      <Hero />
+      <Suspense fallback={<SectionsFallback />}>
         <HomeBody />
       </Suspense>
-    </>
+    </Sky>
   )
 }
 
-/** Staggered entrance for grid items (prototype `rv`). */
-const stagger = (i: number, step = 90) => ({ animationDelay: `${i * step}ms` })
-
-const EQUATIONS = [
-  ['E = mc²', 'left-[12%] top-[14%] text-[20px]'],
-  ['F = ma', 'left-[8%] top-[34%] text-xl'],
-  ['v = u + at', 'left-[10%] top-[62%] text-xl'],
-  ['a² + b² = c²', 'left-[80%] top-[30%] text-xl'],
-  ['∫ f(x)dx', 'left-[83%] top-[52%] text-[20px]'],
-  ['π', 'left-[74%] top-[46%] text-[32px]'],
-] as const
-
-/** The admin's carousel (W3-31), same width as the navbar; the built-in hero until one is published. */
-async function HomeHero() {
+/** The admin's carousel (W3-31). Until one is published the headline stands alone, larger (sky.css). */
+async function LiveCarousel() {
   const c = await homeCarousel()
-  if (!c) return <Hero />
-  return (
-    <CarouselFrame>
-      <HeroCarousel slides={c.slides} interval={c.interval} />
-    </CarouselFrame>
-  )
-}
-
-function CarouselFrame({ children }: { children?: React.ReactNode }) {
-  return (
-    <div className="relative z-10 px-2.5 pt-4 sm:px-7 sm:pt-5">
-      <div className="mx-auto max-w-page">
-        {children ?? (
-          <div
-            aria-hidden
-            className="aspect-video w-full animate-pulse rounded-[18px] bg-surface sm:rounded-3xl"
-          />
-        )}
-      </div>
-    </div>
-  )
+  return c && <HeroCarousel slides={c.slides} interval={c.interval} />
 }
 
 function Hero() {
   const t = useTranslations('home')
   return (
-    <section className="relative px-4 pt-10 pb-10 sm:px-8 sm:pt-[76px] dark:pb-2.5">
-      <div className="dark:hidden">
-        <Equations items={EQUATIONS} />
-        <div
-          aria-hidden
-          className="absolute top-[60%] right-[3%] hidden animate-float flex-col gap-1.5 glass rounded-[14px]! p-2 lg:flex"
-        >
-          {(
-            [
-              ['bolt', t('chipMcq')],
-              ['file', t('chipNotes')],
-            ] as const
-          ).map(([icon, label]) => (
-            <span
-              key={icon}
-              className="flex items-center gap-1.5 rounded-lg bg-white px-2.5 py-1.5 text-[10.5px] text-ink"
-            >
-              <Icon name={icon} size={12} />
-              {label}
-            </span>
-          ))}
-        </div>
-      </div>
-      <div className="relative z-10 mx-auto flex max-w-page flex-col items-center gap-5 text-center">
-        <span className="inline-flex animate-fade-in items-center gap-2 rounded-full border border-glass-edge bg-white px-4 py-[7px] text-xs font-medium tracking-[.04em] text-ink shadow-[0_2px_8px_rgb(15_23_42/0.06)] uppercase dark:hidden [:lang(bn)_&]:tracking-normal">
-          <span className="size-[9px] rounded-full bg-body" aria-hidden />
-          {t('kicker')}
+    <section className="hero">
+      <h1>
+        <span>
+          <span>{t('heroTitle1')}</span>
+        </span>{' '}
+        <span>
+          <span>{t('heroTitle2')}</span>
         </span>
-        <Kicker darkOnly className="self-center!">
-          {t('kicker')}
-        </Kicker>
-        <h1
-          className="animate-fade-in text-[32px] leading-[1.08] sm:text-[54px]"
-          style={stagger(1, 70)}
-        >
-          {t('heroTitle1')}
-          <br />
-          <span className="dark:text-[#22d39a] dark:[text-shadow:0_0_30px_rgb(16_185_129/0.35)]">
-            {t('heroTitle2')}
-          </span>
-        </h1>
-        <p
-          className="max-w-[520px] animate-fade-in text-[16px] text-ink/85 dark:text-body"
-          style={stagger(2, 70)}
-        >
-          {t('heroBody')}
-        </p>
-        <div className="flex animate-fade-in flex-wrap justify-center gap-3" style={stagger(3, 70)}>
-          <ButtonLink
-            href="/courses"
-            variant="primary"
-            trailing="arrow"
-            className="rounded-full! px-[22px] py-[13px]"
-          >
+      </h1>
+      <div className="hero-offer">
+        <p className="clear">{t('heroBody')}</p>
+        <div className="relative flex shrink-0 justify-center gap-3">
+          <ButtonLink href="/courses" variant="primary" className="text-[17px]!">
             {t('browse')}
           </ButtonLink>
           <Suspense fallback={<FreePreview href="/courses" />}>
             <FirstCoursePreview />
           </Suspense>
         </div>
-        {/* eslint-disable-next-line @next/next/no-img-element -- decorative static art */}
-        <img
-          src="/art/hero-graph-dark.jpg"
-          alt=""
-          className="mt-2.5 hidden w-full max-w-[720px] animate-fade-in [mask-image:radial-gradient(ellipse_70%_65%_at_50%_50%,#000_55%,transparent_100%)] dark:block"
-          style={stagger(4, 65)}
-        />
       </div>
+      {/* A blank slide while the carousel loads, so the hero never changes layout. */}
+      <Suspense
+        fallback={
+          <div
+            aria-hidden
+            className="hero-slides mx-auto mb-11 aspect-video w-(--slide) rounded-[20px] bg-surface"
+          />
+        }
+      >
+        <LiveCarousel />
+      </Suspense>
     </section>
   )
 }
@@ -150,8 +76,7 @@ function Hero() {
 function FreePreview({ href }: { href: string }) {
   const t = useTranslations('home')
   return (
-    <ButtonLink href={href} className="rounded-full! px-[22px] py-[13px]">
-      <Icon name="play" size={16} className="hidden dark:inline" />
+    <ButtonLink href={href} className="text-[17px]!">
       {t('freePreview')}
     </ButtonLink>
   )
@@ -163,19 +88,37 @@ async function FirstCoursePreview() {
   return <FreePreview href={first ? `/courses/${first.slug}` : '/courses'} />
 }
 
-function GridFallback() {
+function SectionsFallback() {
   return (
-    <Section top>
-      <CardGrid>
-        {[0, 1, 2].map((i) => (
-          <Skeleton key={i} lines={6} />
-        ))}
-      </CardGrid>
-    </Section>
+    <div className="veil px-5 py-20">
+      <div className="mx-auto max-w-page">
+        <CardGrid>
+          {[0, 1, 2].map((i) => (
+            <Skeleton key={i} lines={6} />
+          ))}
+        </CardGrid>
+      </div>
+    </div>
   )
 }
 
-/** W3-36: everything below the carousel as an admin built it; the built-in layout until first publish. */
+/** The last thing on the page: the trails close into circles, and the name is explained. */
+function Close() {
+  const t = useTranslations('home')
+  return (
+    <section className="open close">
+      <h2 className="title">{t('sky.title')}</h2>
+      <p className="clear max-w-[46ch] text-[18px] leading-snug text-balance text-body sm:text-[21px]">
+        {t('sky.body')}
+      </p>
+      <ButtonLink href="/courses" variant="primary" className="text-[17px]!">
+        {t('browse')}
+      </ButtonLink>
+    </section>
+  )
+}
+
+/** W3-36: the sections as an admin built them; the built-in layout until first publish. */
 async function HomeBody() {
   const [live, catalogList, teacherList, autoReviews] = await Promise.all([
     homePage(),
@@ -183,15 +126,21 @@ async function HomeBody() {
     teachers(),
     homeReviews(),
   ])
+  const content = live?.content ?? DEFAULT_HOME
+  const last = content.sections.filter((s) => s.on && s.type !== 'footer').at(-1)
   return (
-    <HomeSections
-      content={live?.content ?? DEFAULT_HOME}
-      data={{
-        catalog: catalogList,
-        teachers: teacherList,
-        reviews: live?.reviews ?? {},
-        autoReviews,
-      }}
-    />
+    <>
+      <HomeSections
+        content={content}
+        data={{
+          catalog: catalogList,
+          teachers: teacherList,
+          reviews: live?.reviews ?? {},
+          autoReviews,
+        }}
+      />
+      {/* An admin's own closing call to action takes its place. */}
+      {last?.type !== 'cta' && <Close />}
+    </>
   )
 }

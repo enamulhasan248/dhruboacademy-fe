@@ -5,6 +5,7 @@ import { Link } from '@/i18n/navigation'
 import { Avatar, ProgressBar, StatusBadge } from '@/components/ui/display'
 import { Icon } from '@/components/ui/icon'
 import { artFor, subjectOf } from '@/lib/subjects'
+import { groundOf, SubjectArt } from './subject-art'
 
 // Course kit (prototype `thumb`, `courseCard`, price). No hooks besides i18n/format: usable on server and client.
 
@@ -33,7 +34,7 @@ export function Logo({ small }: { small?: boolean }) {
           className={`font-[family-name:var(--font-heading)] font-bold tracking-[-.02em] text-ink ${small ? 'text-[14px]' : 'text-[17px]'}`}
         >
           {t('brandWord')}
-        </span>
+        </span>{' '}
         <span
           className={`mt-[3px] font-semibold text-brand uppercase tracking-[.34em] [:lang(bn)_&]:tracking-[.05em] ${small ? 'text-[7.5px]' : 'text-[9px]'}`}
         >
@@ -236,67 +237,48 @@ export function CourseCard({
   )
 }
 
-/** Prototype `popCard` (home): light = text beside the art; dark = art on top. Facts come from the course counts. */
+/** Home page course: a large picture with its title, what is inside and the price under it, on no card. */
 export function PopularCard({ course }: { course: CourseSummary }) {
   const t = useTranslations('common')
   const facts = [
     t('classesCount', { n: course.counts.lessons }),
     course.counts.pdfs > 0 && t('pdfCount', { n: course.counts.pdfs }),
     course.counts.quizzes > 0 && t('quizCount', { n: course.counts.quizzes }),
-  ].filter(Boolean) as string[]
-  const title = (
-    <h3 className="text-[15.5px] leading-snug">
-      <Link
-        href={`/courses/${course.slug}`}
-        className="after:absolute after:inset-0 after:rounded-[18px]"
-      >
-        {course.title}
-      </Link>
-    </h3>
-  )
+  ].filter(Boolean)
   return (
-    <article className="relative flex h-full w-full min-w-0 flex-col gap-3 glass p-[18px] lift hover:bg-glass-hover dark:p-3">
-      <Thumb course={course} />
-      <div className="flex items-start gap-3 dark:px-1">
-        <div className="flex min-w-0 flex-1 flex-col gap-[7px]">
-          {title}
-          {course.subtitle && (
-            <p className="hidden text-xs text-muted dark:block">{course.subtitle}</p>
-          )}
-          <div className="flex items-center gap-2 text-sm font-semibold dark:hidden">
-            <span className="size-[7px] rounded-full bg-ink" aria-hidden />
-            <Price amount={course.price} />
-          </div>
-          <ul className="flex flex-col gap-1 text-[11.5px] text-body dark:hidden">
-            {facts.map((x) => (
-              <li key={x} className="flex items-center gap-1.5">
-                <Icon name="check" size={13} className="text-[#059669]" />
-                {x}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-      <div className="flex-1" />
-      <span
-        aria-hidden
-        className="flex items-center justify-center gap-2 rounded-[10px] bg-cta px-5 py-3 text-sm font-semibold text-white dark:hidden"
+    <article className="course group relative flex h-full w-full min-w-0 flex-col gap-4">
+      <div
+        className="poster aspect-[4/3] w-full rounded-[20px]"
+        style={{ background: groundOf(course.title) }}
       >
-        {t('enrollNow')}
-        <Icon name="arrow" size={16} />
-      </span>
-      <div className="hidden items-center justify-between gap-2 px-1 pb-1 dark:flex">
-        <Price
-          amount={course.price}
-          className="rounded-lg border border-glass-edge bg-chip px-2.5 py-1 text-xs font-semibold"
-        />
-        <span
-          aria-hidden
-          className="flex items-center gap-1.5 rounded-full bg-cta px-3.5 py-2 text-[12px] font-semibold text-white shadow-[0_0_22px_rgb(25_201_143/0.28)]"
-        >
-          {t('enrollNow')}
-          <Icon name="arrow" size={15} />
-        </span>
+        {course.thumbnailUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element -- API image redirect (D-043)
+          <img src={course.thumbnailUrl} alt="" loading="lazy" className="size-full object-cover" />
+        ) : (
+          <SubjectArt
+            title={course.title}
+            className="absolute top-1/2 left-1/2 h-[104%] -translate-1/2"
+          />
+        )}
+      </div>
+      <div className="flex flex-1 flex-col gap-1.5">
+        <h3 className="text-[24px] leading-[1.15] text-balance">
+          <Link
+            href={`/courses/${course.slug}`}
+            draggable={false}
+            className="after:absolute after:inset-0"
+          >
+            {course.title}
+          </Link>
+        </h3>
+        <p className="text-[16px] text-body">{facts.join(', ')}</p>
+        <div className="mt-auto flex items-baseline justify-between gap-3 pt-2">
+          <Price amount={course.price} className="text-[20px] font-bold" />
+          {/* The whole card is the link; this is its visible call to action. */}
+          <span aria-hidden className="text-[16px] font-semibold text-link">
+            {t('enrollNow')}
+          </span>
+        </div>
       </div>
     </article>
   )

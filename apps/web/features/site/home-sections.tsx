@@ -4,15 +4,16 @@ import type { Review } from '@/lib/api/endpoints/community'
 import type { CourseSummary, TeacherProfile } from '@/lib/api/types'
 import { Link } from '@/i18n/navigation'
 import { ButtonLink, buttonClass } from '@/components/ui/button'
-import { Avatar, EmptyState } from '@/components/ui/display'
+import { EmptyState } from '@/components/ui/display'
 import { Icon } from '@/components/ui/icon'
 import { PopularCard } from '@/components/kit/course-bits'
-import { Faq, Kicker } from '@/components/kit/sections'
+import { groundOf, SubjectArt } from '@/components/kit/subject-art'
+import { Faq } from '@/components/kit/sections'
 import { PopularCourses } from '@/features/catalog/popular-courses'
-import { TeacherCard } from '@/features/catalog/teacher-card'
-import { Stars } from '@/features/reviews/review-card'
+import { Constellation } from './constellation'
 import {
   coursesFor,
+  HOME,
   hrefOf,
   INK,
   toneFor,
@@ -22,6 +23,8 @@ import {
   type HomeReviews,
   type Pair,
 } from './home-page'
+import { MentorOrbit, Portrait } from './orbit'
+import { Quotes } from './quotes'
 
 /** What the sections show besides their own content: the published catalog, mentors and reviews. */
 export interface HomeData {
@@ -33,10 +36,9 @@ export interface HomeData {
   autoReviews: Pick<Review, 'id' | 'rating' | 'body' | 'author' | 'course'>[]
 }
 
-const stagger = (i: number, step = 80) => ({ animationDelay: `${i * step}ms` })
-/** Space above and below a section: its own setting moved one step by the page's “space between sections”. */
-const PADS = ['py-2 sm:py-3', 'py-3 sm:py-5', 'py-5 sm:py-8', 'py-7 sm:py-12', 'py-10 sm:py-16']
-const WIDTH = { narrow: 'max-w-[820px]', normal: 'max-w-page', wide: 'max-w-none' }
+/** Space above and below: a section's own setting moved one step by the page's “space between sections”. */
+const PADS = ['py-4', 'py-8', 'py-14 @3xl:py-20', 'py-20 @3xl:py-32', 'py-28 @3xl:py-44']
+const WIDTH = { narrow: 'max-w-[820px]', normal: 'max-w-[1240px]', wide: 'max-w-page' }
 const COLS = {
   2: '@3xl:grid-cols-2',
   3: '@3xl:grid-cols-3',
@@ -44,100 +46,114 @@ const COLS = {
 }
 
 /**
- * W1-01 below the carousel, as built on W3-36. Server-safe (no hooks of its own) so the public page renders it
- * on the server and the builder renders it live in its preview. `hl` outlines one section (builder only).
+ * W1-01 below the hero, as built on W3-36. Server-safe (no hooks of its own) so the public page renders it on the
+ * server and the builder renders it in its preview (`all`: also the sections with nothing to show yet); `hl` outlines
+ * one section.
  */
 export function HomeSections({
   content,
   data,
+  all,
   hl,
 }: {
   content: HomePageContent
   data: HomeData
+  all?: boolean
   hl?: string | null
 }) {
   const pg = content.page
   const gap = { s: -1, m: 0, l: 1 }[pg.gap]
-  const out = content.sections.flatMap((s) => {
-    if (s.type === 'footer' || !s.on) return []
-    const body = <Body s={s} data={data} />
-    return [
-      <Wrap key={s.id} s={s} pad={PADS[{ s: 1, m: 2, l: 3 }[s.style.pad] + gap]} hl={hl === s.id}>
-        {body}
-      </Wrap>,
-    ]
-  })
+  const shown = content.sections.filter(
+    // A lone heading reads as a mistake; the builder still shows it.
+    (s): s is BodySection => s.type !== 'footer' && s.on && (!!all || !isEmpty(s, data)),
+  )
   return (
     <div
-      className={`@container pb-6 ${pg.bg === 'solid' ? 'bg-(--pl) dark:bg-(--pd)' : ''}`}
-      style={{ '--pl': pg.light, '--pd': pg.dark } as CSSProperties}
+      className="@container"
+      style={pg.bg === 'solid' ? ({ '--veil': pg.dark } as CSSProperties) : undefined}
     >
-      {out}
+      {shown.map((s) => (
+        <section
+          key={s.id}
+          data-sec-id={s.id}
+          // The mentors and a closing call to action stand in the open sky; the rest on a veil, so text stays easy to read.
+          className={`${isOrbit(s, data) || s.type === 'cta' ? 'open' : 'veil'} ${hl === s.id ? 'outline-2 -outline-offset-4 outline-sky outline-dashed' : ''}`}
+        >
+          {isOrbit(s, data) ? (
+            <MentorOrbit teachers={mentorsOf(s, data)}>
+              <Head s={s} />
+            </MentorOrbit>
+          ) : (
+            <Frame s={s} pad={PADS[{ s: 1, m: 2, l: 3 }[s.style.pad] + gap]}>
+              <Body s={s} data={data} />
+            </Frame>
+          )}
+        </section>
+      ))}
     </div>
   )
 }
 
-/** Section band: width, padding, and the optional panel (glass, tint or a custom colour per mode). */
-function Wrap({
-  s,
-  pad,
-  hl,
-  children,
-}: {
-  s: BodySection
-  pad: string
-  hl: boolean
-  children: ReactNode
-}) {
+const mentorsOf = (s: BodySection & { type: 'mentors' | 'reviews' }, data: HomeData) =>
+  s.mode === 'manual'
+    ? s.ids.flatMap((id) => data.teachers.filter((x) => x.id === id))
+    : data.teachers.slice(0, HOME.mentors)
+const reviewsOf = (s: BodySection & { type: 'mentors' | 'reviews' }, data: HomeData) =>
+  s.mode === 'manual'
+    ? s.ids.flatMap((id) => (data.reviews[id] ? [data.reviews[id]] : []))
+    : data.autoReviews
+/** Fewer than three mentors would only chase each other round the star. */
+const isOrbit = (s: BodySection, data: HomeData): s is BodySection & { type: 'mentors' } =>
+  s.type === 'mentors' && mentorsOf(s, data).length > 2
+const isEmpty = (s: BodySection, data: HomeData) =>
+  (s.type === 'mentors' && !mentorsOf(s, data).length) ||
+  (s.type === 'reviews' && !reviewsOf(s, data).length)
+
+/** One section with its own width, padding and optional panel. */
+function Frame({ s, pad, children }: { s: BodySection; pad?: string; children: ReactNode }) {
   const y = s.style
   const panel = {
     page: '',
-    glass: 'glass p-5 @3xl:p-8',
-    tint: 'rounded-[22px] border border-line bg-surface/60 p-5 @3xl:p-8',
-    color:
-      'rounded-[22px] p-5 @3xl:p-8 text-ink bg-(--sl) dark:bg-(--sd) [--color-ink:var(--il)] dark:[--color-ink:var(--id)] [--color-body:var(--bl)] dark:[--color-body:var(--bd)] [--color-muted:var(--ml)] dark:[--color-muted:var(--md)]',
+    glass: 'rounded-[28px] bg-(--raised) px-5 py-10 @3xl:p-14',
+    tint: 'rounded-[28px] bg-(--raised)/60 px-5 py-10 @3xl:p-14',
+    color: 'rounded-[28px] bg-(--s) px-5 py-10 text-ink @3xl:p-14',
   }[y.bg]
-  const [l, d] = [INK[toneFor(y, 'light')], INK[toneFor(y, 'dark')]]
+  const ink = INK[toneFor(y, 'dark')]
   const vars =
     y.bg === 'color'
       ? ({
-          '--sl': y.light,
-          '--sd': y.dark,
-          '--il': l.ink,
-          '--id': d.ink,
-          '--bl': l.body,
-          '--bd': d.body,
-          '--ml': l.muted,
-          '--md': d.muted,
+          '--s': y.dark,
+          '--color-ink': ink.ink,
+          '--color-body': ink.body,
+          '--color-muted': ink.muted,
         } as CSSProperties)
       : undefined
   return (
-    <section
-      data-sec-id={s.id}
-      aria-label={s.title || undefined}
-      className={`scroll-mt-24 px-4 sm:px-8 ${pad} ${hl ? 'outline-2 -outline-offset-4 outline-sky outline-dashed' : ''}`}
-    >
-      <div className={`mx-auto flex w-full flex-col gap-6 ${WIDTH[y.width]} ${panel}`} style={vars}>
+    <div className={`px-5 @3xl:px-10 ${pad}`}>
+      <div
+        className={`mx-auto flex w-full flex-col gap-10 @3xl:gap-14 ${WIDTH[y.width]} ${panel}`}
+        style={vars}
+      >
         {children}
       </div>
-    </section>
+    </div>
   )
 }
 
 function Head({ s, left = s.style.align === 'left' }: { s: BodySection; left?: boolean }) {
-  const kicker = s.kicker && s.kShow !== 'none'
-  if (!kicker && !s.title && !s.sub) return null
+  const kicker = s.kShow !== 'none' && s.kicker !== s.title ? s.kicker : ''
+  if (!s.title && !s.sub && !kicker) return null
   return (
     <div
-      className={`flex flex-col gap-2.5 ${left ? 'items-start text-left' : 'items-center text-center'}`}
+      className={`flex flex-col gap-4 ${left ? 'items-start text-left' : 'items-center text-center'}`}
     >
-      {kicker && (
-        <Kicker darkOnly={s.kShow === 'dark'} className={left ? '' : 'self-center!'}>
-          {s.kicker}
-        </Kicker>
+      {kicker && <p className="text-[17px] font-semibold text-link">{kicker}</p>}
+      {s.title && <h2 className="title">{s.title}</h2>}
+      {s.sub && (
+        <p className="max-w-[46ch] text-[18px] leading-snug text-pretty text-body @3xl:text-[21px]">
+          {s.sub}
+        </p>
       )}
-      {s.title && <h2 className="text-[24px] sm:text-[32px]">{s.title}</h2>}
-      {s.sub && <p className="max-w-[640px] text-[14px] text-body">{s.sub}</p>}
     </div>
   )
 }
@@ -147,26 +163,18 @@ const paras = (t: string) =>
     .split(/\n\s*\n/)
     .filter((x) => x.trim())
     .map((x, i) => (
-      <p key={i} className="max-w-[720px] text-[14.5px] leading-relaxed text-body">
+      <p key={i} className="max-w-[60ch] text-[18px] leading-relaxed text-body">
         {x.trim()}
       </p>
     ))
 
-/** Light picture, and the dark one in dark mode (falls back to the light one). */
-function ModeImg({ img, alt, className }: { img: Pair; alt: string; className?: string }) {
+/** The dark picture, else the light one. The built-in art is neon on black: here only its light is kept. */
+function Picture({ img, alt, className }: { img: Pair; alt: string; className?: string }) {
+  const src = img.dark || img.light
+  const art = src.startsWith('/art/') ? 'mix-blend-screen contrast-125 grayscale' : ''
   return (
-    <>
-      {/* eslint-disable-next-line @next/next/no-img-element -- admin-chosen art and uploads */}
-      <img
-        src={img.light}
-        alt={alt}
-        className={`${img.dark ? 'dark:hidden' : ''} ${className ?? ''}`}
-      />
-      {img.dark && (
-        // eslint-disable-next-line @next/next/no-img-element -- admin-chosen art and uploads
-        <img src={img.dark} alt={alt} className={`hidden dark:block ${className ?? ''}`} />
-      )}
-    </>
+    // eslint-disable-next-line @next/next/no-img-element -- admin-chosen art and uploads
+    <img src={src} alt={alt} loading="lazy" className={`${art} ${className ?? ''}`} />
   )
 }
 
@@ -181,7 +189,7 @@ function Btn({
 }) {
   const href = b.label ? hrefOf(b.link, catalog) : null
   if (!href) return null
-  const cls = `${buttonClass({ variant: 'primary' })} rounded-full! ${className ?? ''}`
+  const cls = `${buttonClass({ variant: 'primary' })} text-[17px]! ${className ?? ''}`
   return b.link.kind === 'url' ? (
     <a href={href} target="_blank" rel="noopener noreferrer" className={cls}>
       {b.label}
@@ -238,10 +246,10 @@ function Body({ s, data }: { s: BodySection; data: HomeData }) {
           <Head s={s} />
           {list.length ? (
             <ul
-              className={`grid grid-cols-1 gap-5 @md:grid-cols-2 ${s.count === 4 ? '@5xl:grid-cols-4' : '@4xl:grid-cols-3'}`}
+              className={`grid grid-cols-1 gap-x-7 gap-y-12 @md:grid-cols-2 ${s.count === 4 ? '@5xl:grid-cols-4' : '@4xl:grid-cols-3'}`}
             >
-              {list.map((c, i) => (
-                <li key={c.id} className="flex animate-fade-in" style={stagger(i)}>
+              {list.map((c) => (
+                <li key={c.id} className="flex">
                   <PopularCard course={c} />
                 </li>
               ))}
@@ -252,102 +260,62 @@ function Body({ s, data }: { s: BodySection; data: HomeData }) {
         </>
       )
     }
-    case 'mentors': {
-      const list =
-        s.mode === 'manual'
-          ? s.ids.flatMap((id) => data.teachers.filter((x) => x.id === id))
-          : data.teachers.slice(0, 4)
-      if (!list.length) return <Head s={s} />
+    case 'mentors':
       return (
         <>
           <Head s={s} />
-          <ul className="grid grid-cols-1 gap-4 @md:grid-cols-2 @4xl:grid-cols-4">
-            {list.map((x, i) => (
-              <li key={x.id} className="animate-fade-in" style={stagger(i)}>
-                <TeacherCard teacher={x} />
+          <ul className="flex flex-wrap justify-center gap-10">
+            {mentorsOf(s, data).map((x, i) => (
+              <li key={x.id} className="flex w-[240px] flex-col gap-4 text-center">
+                <span className="h-[320px]">
+                  <Portrait teacher={x} tint={i} />
+                </span>
+                <b className="text-[22px] leading-tight">{x.fullName}</b>
               </li>
             ))}
           </ul>
         </>
       )
-    }
     case 'reviews': {
-      const list =
-        s.mode === 'manual'
-          ? s.ids.flatMap((id) => (data.reviews[id] ? [data.reviews[id]] : []))
-          : data.autoReviews
+      const list = reviewsOf(s, data)
       return (
         <>
           <Head s={s} />
-          {list.length > 0 && (
-            <ul className="grid grid-cols-1 gap-4 @4xl:grid-cols-3">
-              {list.map((r, i) => (
-                <li key={r.id} className="animate-fade-in" style={stagger(i, 110)}>
-                  <Testimonial review={r} />
-                </li>
-              ))}
-            </ul>
-          )}
+          {list.length > 0 && <Quotes reviews={list} />}
         </>
       )
     }
     case 'features': {
-      const cards = (
-        <ul
-          className={`grid grid-cols-1 gap-3.5 ${s.cols === 2 ? '@md:grid-cols-2' : `@md:grid-cols-2 ${COLS[s.cols]}`}`}
-        >
-          {s.items.map((x, i) => (
-            <li
-              key={i}
-              className="flex h-full animate-fade-in items-center gap-3.5 glass p-4 lift dark:border-[rgb(52_211_153/0.3)]!"
-              style={stagger(i, 70)}
-            >
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-[11px] border border-glass-edge bg-surface text-accent">
-                <Icon name={x.icon} size={20} />
-              </span>
-              <span className="flex min-w-0 flex-col gap-[3px]">
-                <b className="text-[14px] font-semibold">{x.t}</b>
-                {x.s && <span className="text-xs text-muted">{x.s}</span>}
-              </span>
-            </li>
-          ))}
-        </ul>
+      const item = (x: (typeof s.items)[number]) => (
+        <>
+          <h3 className="text-[27px] leading-[1.08] text-balance @3xl:text-[40px]">{x.t}</h3>
+          {x.s && <p className="mt-2 text-[17px] text-body @3xl:text-[19px]">{x.s}</p>}
+        </>
       )
-      // A side picture can be on in one mode and off in the other: draw each layout for the modes it serves.
-      const side = {
-        light: s.side.light && !!s.img.light,
-        dark: s.side.dark && !!(s.img.dark || s.img.light),
-      }
-      // Literal class names, so Tailwind sees them.
-      const only = (light: boolean, dark: boolean, show: 'flex' | 'grid') =>
-        light && dark
-          ? show
-          : light
-            ? `${show} dark:hidden`
-            : dark
-              ? show === 'flex'
-                ? 'hidden dark:flex'
-                : 'hidden dark:grid'
-              : 'hidden'
+      // Two columns: one either side of the line that joins them. More: a plain grid.
+      if (s.cols === 2)
+        return (
+          <>
+            <Head s={s} />
+            <div className="relative">
+              {s.side.dark && (s.img.dark || s.img.light) && (
+                <Picture img={s.img} alt="" className="backdrop" />
+              )}
+              <Constellation items={s.items.map((x, key) => ({ key, body: item(x) }))} />
+            </div>
+          </>
+        )
       return (
         <>
-          {(!side.light || !side.dark) && (
-            <div className={`flex-col gap-6 ${only(!side.light, !side.dark, 'flex')}`}>
-              <Head s={s} />
-              <div className={`mx-auto w-full ${s.cols === 2 ? 'max-w-[620px]' : ''}`}>{cards}</div>
-            </div>
-          )}
-          {(side.light || side.dark) && (
-            <div
-              className={`items-center gap-6 @4xl:grid-cols-[minmax(0,.8fr)_minmax(0,.5fr)_minmax(0,1.2fr)] ${only(side.light, side.dark, 'grid')}`}
-            >
-              <Head s={s} left />
-              <div className="hidden @4xl:block">
-                <ModeImg img={s.img} alt="" className="max-h-[210px] w-full object-contain" />
-              </div>
-              {cards}
-            </div>
-          )}
+          <Head s={s} />
+          <ul className={`grid grid-cols-1 gap-x-12 gap-y-12 @md:grid-cols-2 ${COLS[s.cols]}`}>
+            {s.items.map((x, i) => (
+              <li key={i}>
+                <Icon name={x.icon} size={34} className="mb-4 text-link" />
+                {item(x)}
+              </li>
+            ))}
+          </ul>
         </>
       )
     }
@@ -365,8 +333,8 @@ function Body({ s, data }: { s: BodySection; data: HomeData }) {
     }
     case 'imageText': {
       const pic = (
-        <div className="overflow-hidden rounded-[18px] border border-glass-edge">
-          <ModeImg img={s.img} alt={s.alt} className="aspect-video w-full object-cover" />
+        <div className="overflow-hidden rounded-[20px]">
+          <Picture img={s.img} alt={s.alt} className="aspect-video w-full object-cover" />
         </div>
       )
       const text = (
@@ -377,7 +345,7 @@ function Body({ s, data }: { s: BodySection; data: HomeData }) {
         </div>
       )
       return (
-        <div className="grid grid-cols-1 items-center gap-6 @3xl:grid-cols-2 @3xl:gap-9">
+        <div className="grid grid-cols-1 items-center gap-8 @3xl:grid-cols-2 @3xl:gap-16">
           {s.side === 'left'
             ? [<div key="p">{pic}</div>, <div key="t">{text}</div>]
             : [
@@ -395,17 +363,15 @@ function Body({ s, data }: { s: BodySection; data: HomeData }) {
       return (
         <>
           <Head s={s} />
-          <ul className={`grid grid-cols-2 gap-4 ${s.items.length > 2 ? '@3xl:grid-cols-4' : ''}`}>
+          <ul
+            className={`grid grid-cols-2 gap-x-6 gap-y-12 ${s.items.length > 2 ? '@3xl:grid-cols-4' : ''}`}
+          >
             {s.items.map((x, i) => (
-              <li
-                key={i}
-                className="flex animate-fade-in flex-col items-center gap-1 px-1 py-2 text-center"
-                style={stagger(i)}
-              >
-                <b className="font-[family-name:var(--font-heading)] text-[27px] font-bold tracking-[-.02em] text-ink @3xl:text-[35px]">
+              <li key={i} className="flex flex-col items-center gap-2 text-center">
+                <b className="text-[46px] leading-none font-bold tracking-[-.04em] text-ink @3xl:text-[88px]">
                   {x.v}
                 </b>
-                <span className="text-[12.5px] text-muted">{x.l}</span>
+                <span className="text-[17px] text-body">{x.l}</span>
               </li>
             ))}
           </ul>
@@ -413,9 +379,8 @@ function Body({ s, data }: { s: BodySection; data: HomeData }) {
       )
     case 'cta':
       return (
-        <div className="flex flex-col items-center gap-3.5 text-center">
-          {s.title && <h2 className="text-[22px] sm:text-[27px]">{s.title}</h2>}
-          {s.sub && <p className="text-[14px] text-body">{s.sub}</p>}
+        <div className="flex flex-col items-center gap-7 text-center">
+          <Head s={s} left={false} />
           <Btn b={s.btn} catalog={catalog} />
         </div>
       )
@@ -426,7 +391,7 @@ function Body({ s, data }: { s: BodySection; data: HomeData }) {
           <Faq
             items={s.items.map((x) => [
               x.q,
-              <p key={x.q} className="text-[13.5px] text-body">
+              <p key={x.q} className="text-[17px] text-body">
                 {x.a}
               </p>,
             ])}
@@ -440,18 +405,31 @@ function Body({ s, data }: { s: BodySection; data: HomeData }) {
           <ul className={`grid grid-cols-1 gap-5 @md:grid-cols-2 ${COLS[s.cols]}`}>
             {s.items.map((x, i) => {
               const href = hrefOf(x.link, catalog)
-              const title = <h3 className="text-[17px]">{x.t}</h3>
+              const title = <h3 className="text-[24px]">{x.t}</h3>
               return (
-                <li
-                  key={i}
-                  className="relative flex animate-fade-in flex-col overflow-hidden glass rounded-[22px]! p-0! lift"
-                  style={stagger(i)}
-                >
-                  {x.img && (
-                    // eslint-disable-next-line @next/next/no-img-element -- admin-chosen art and uploads
-                    <img src={x.img} alt="" className="aspect-video w-full object-cover" />
+                <li key={i} className="course group relative flex flex-col gap-4">
+                  {x.img.startsWith('/art/course-') ? (
+                    <span
+                      className="poster aspect-video w-full rounded-[20px]"
+                      style={{ background: groundOf(x.t) }}
+                    >
+                      <SubjectArt
+                        title={x.t}
+                        className="absolute top-1/2 left-1/2 h-[104%] -translate-1/2"
+                      />
+                    </span>
+                  ) : (
+                    x.img && (
+                      // eslint-disable-next-line @next/next/no-img-element -- admin-chosen art and uploads
+                      <img
+                        src={x.img}
+                        alt=""
+                        loading="lazy"
+                        className="aspect-video w-full rounded-[20px] object-cover"
+                      />
+                    )
                   )}
-                  <div className="flex flex-col gap-1.5 px-[18px] pt-4 pb-[18px]">
+                  <div className="flex flex-col gap-1.5">
                     {href && x.link.kind === 'url' ? (
                       <a
                         href={href}
@@ -468,7 +446,7 @@ function Body({ s, data }: { s: BodySection; data: HomeData }) {
                     ) : (
                       title
                     )}
-                    {x.s && <p className="text-[12.5px] text-muted">{x.s}</p>}
+                    {x.s && <p className="text-[16px] text-body">{x.s}</p>}
                   </div>
                 </li>
               )
@@ -477,28 +455,4 @@ function Body({ s, data }: { s: BodySection; data: HomeData }) {
         </>
       )
   }
-}
-
-/** Light: who first, then the quote. Dark: green stars, quote, who at the bottom. */
-function Testimonial({ review: r }: { review: HomeData['autoReviews'][number] }) {
-  const t = useTranslations('reviews')
-  const who = (size: number) => (
-    <div className="flex items-center gap-3">
-      <Avatar name={r.author.fullName} size={size} />
-      <div className="flex min-w-0 flex-col gap-0.5">
-        <b className="text-[14px] font-semibold dark:text-[12px]">{r.author.fullName}</b>
-        <span className="truncate text-xs text-muted">{r.course.title}</span>
-      </div>
-    </div>
-  )
-  return (
-    <figure className="flex h-full flex-col gap-3 glass p-[22px] lift">
-      <div className="hidden dark:block">
-        <Stars value={r.rating} label={t('stars', { n: r.rating })} className="text-[#34d399]" />
-      </div>
-      <div className="dark:hidden">{who(40)}</div>
-      <blockquote className="text-[13.5px] text-ink/85">{r.body}</blockquote>
-      <figcaption className="mt-auto hidden dark:block">{who(32)}</figcaption>
-    </figure>
-  )
 }

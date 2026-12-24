@@ -1,0 +1,595 @@
+/* The home page: a night sky in long exposure, turning round the logo (docs/superpowers/specs/2026-12-25-home-sky-design.md).
+   Colours apply to any page that contains a `.sky`, header and footer included; the other pages keep their look until
+   they are redesigned. */
+:root {
+  /* Also the ink of the course drawings, which the admin's previews show too. */
+  --night: #0b1638;
+}
+html.dark:has(.sky) {
+  --raised: #16244f;
+  --amber: #ffb84a;
+  /* Where the Pole Star stands: the middle of the logo mark. sky.tsx and .orbit read it too. */
+  --pole: 34px;
+  --bar: 84px;
+
+  --color-bg: var(--night);
+  --color-white: var(--night);
+  --color-ink: #f6f3ea;
+  --color-body: #c3cde8;
+  --color-muted: #9fadd2;
+  --color-line: rgb(195 205 232 / 0.18);
+  --color-hairline: rgb(195 205 232 / 0.18);
+  --color-surface: var(--raised);
+  --color-skeleton: var(--raised);
+  --color-hover: rgb(195 205 232 / 0.14);
+  --color-chip: rgb(195 205 232 / 0.1);
+  --color-cta: #14f2bd;
+  --color-cta-hover: #7dfadb;
+  --color-accent: #14f2bd;
+  --color-link: #14f2bd;
+  --color-brand: #14f2bd;
+  --color-glass: var(--raised);
+  --color-glass-edge: transparent;
+  --color-glass-hover: #1f3067;
+  --color-grid: transparent;
+  --color-glow-1: transparent;
+  --color-glow-2: transparent;
+  --color-glow-3: transparent;
+  --color-ring: #14f2bd;
+  --radius-glass: 20px;
+  --shadow-glass: none;
+  --shadow-lift: none;
+  --font-sans: var(--font-gabarito), var(--font-anek), system-ui, sans-serif;
+  --font-heading: var(--font-sans);
+
+  .glass,
+  .backdrop-blur-md {
+    backdrop-filter: none;
+  }
+  .bg-cta {
+    box-shadow: none;
+  }
+  .sky a.text-\[17px\]\! {
+    border-radius: 999px;
+    padding: 13px 24px;
+    font-weight: 600;
+  }
+  img[src*='logo-mark'] {
+    filter: none;
+  }
+
+  /* The logo stands in the middle, as the client's lockup does: mark over name. */
+  header.sticky {
+    top: 0;
+    margin: 0;
+    height: var(--bar);
+    padding: 0 20px;
+    background: none;
+    &::before {
+      /* Clear at the very top of the page, so the innermost trails show round the star. */
+      content: '';
+      position: absolute;
+      inset: 0 0 -26px;
+      z-index: -1;
+      background: linear-gradient(var(--night) 78%, transparent);
+      pointer-events: none;
+      animation: fade linear both;
+      animation-timeline: scroll();
+      animation-range: 0 90px;
+    }
+    > .glass {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      max-width: var(--container-page);
+      height: 100%;
+      padding: 0;
+      background: none;
+      > * {
+        grid-row: 1;
+      }
+      > .flex-1,
+      > .lg\:block {
+        display: none;
+      }
+      > a:first-child {
+        grid-column: 2;
+        align-self: start;
+        flex-direction: column;
+        gap: 5px;
+        /* Puts the middle of the 34px mark on the pole. */
+        padding-top: calc(var(--pole) - 17px);
+        img {
+          width: 34px;
+          height: 34px;
+        }
+        > span {
+          align-items: center;
+        }
+      }
+      > nav {
+        grid-column: 1;
+        margin-left: -14px;
+        a {
+          font-size: 16px;
+        }
+      }
+      > :nth-last-child(2) {
+        grid-column: 3;
+        justify-self: end;
+        a {
+          font-size: 15px;
+          white-space: nowrap;
+        }
+      }
+      > :last-child {
+        grid-column: 1;
+        justify-self: start;
+      }
+    }
+  }
+  footer {
+    background: linear-gradient(transparent, var(--night) 70px);
+    padding-top: 90px;
+    :is(p, a) {
+      font-size: 15px;
+    }
+  }
+  @media (width < 37.5rem) {
+    /* On phones “Log in” is in the menu. */
+    header.sticky a[href*='/login'] {
+      display: none;
+    }
+  }
+}
+
+.sky {
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.03em;
+  }
+}
+.trails {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100lvh;
+  pointer-events: none;
+}
+.sky .title {
+  font-size: clamp(40px, 6.2cqw, 88px);
+  line-height: 0.98;
+  max-width: 16ch;
+  text-wrap: balance;
+}
+
+/* Clear sky behind small text. */
+.clear {
+  position: relative;
+  isolation: isolate;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -34px -80px;
+    z-index: -1;
+    background: radial-gradient(closest-side, var(--night) 45%, transparent);
+  }
+}
+
+/* ---- sections ---- */
+.veil {
+  --edge: 140px;
+  background: linear-gradient(
+    transparent,
+    color-mix(in srgb, var(--veil, var(--night)) 86%, transparent) var(--edge),
+    color-mix(in srgb, var(--veil, var(--night)) 86%, transparent) calc(100% - var(--edge)),
+    transparent
+  );
+}
+.veil + .veil,
+.veil:has(+ .veil) {
+  background: color-mix(in srgb, var(--veil, var(--night)) 86%, transparent);
+}
+.veil:has(+ .veil):not(.veil + .veil) {
+  background: linear-gradient(
+    transparent,
+    color-mix(in srgb, var(--veil, var(--night)) 86%, transparent) 140px
+  );
+}
+.veil + .veil:not(:has(+ .veil)) {
+  background: linear-gradient(
+    color-mix(in srgb, var(--veil, var(--night)) 86%, transparent) calc(100% - 140px),
+    transparent
+  );
+}
+.close {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  min-height: 100svh;
+  padding: 120px 20px;
+  text-align: center;
+  .title {
+    max-width: 12ch;
+  }
+}
+
+/* ---- hero ---- */
+.hero {
+  /* Whatever the bar, the words and the dots leave free, at 16:9; on low screens it runs past the bottom instead. */
+  --slide: clamp(
+    min(100vw - 40px, 680px),
+    calc((100svh - 432px) * 16 / 9),
+    min(100vw - 40px, 1240px)
+  );
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  padding: 22px 0 40px;
+  text-align: center;
+  h1 {
+    font-size: clamp(38px, min(6vw, 10svh), 92px);
+    line-height: 0.96;
+    > span {
+      display: block;
+      overflow: clip;
+      /* Room for the tails of y and g. */
+      padding-bottom: 0.14em;
+      margin-bottom: -0.14em;
+      > span {
+        display: inline-block;
+        text-wrap: balance;
+        animation: line-up 900ms cubic-bezier(0.23, 1, 0.32, 1) both;
+      }
+      + span > span {
+        animation-delay: 110ms;
+      }
+    }
+  }
+}
+.hero:not(:has(.hero-slides)) {
+  justify-content: center;
+  min-height: calc(100svh - var(--bar));
+  padding-bottom: 120px;
+  h1 {
+    font-size: clamp(44px, 9vw, 150px);
+  }
+}
+.hero-offer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px 32px;
+  padding: 0 20px;
+  animation: fade 700ms ease 260ms both;
+  p {
+    max-width: 44ch;
+    font-size: 18px;
+    line-height: 1.35;
+    color: var(--color-body);
+    text-align: left;
+    text-wrap: balance;
+  }
+}
+.hero-slides[aria-roledescription] {
+  animation: swing-in 1100ms cubic-bezier(0.23, 1, 0.32, 1) 160ms both;
+}
+@keyframes line-up {
+  from {
+    transform: translateY(110%);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes swing-in {
+  from {
+    opacity: 0;
+    transform: translateY(90px) rotate(-5deg);
+  }
+}
+.slide {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--color-surface);
+}
+.poster {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  color: var(--night);
+  text-align: left;
+}
+
+/* ---- subject drawings: they turn, or part, when their course is pointed at ---- */
+.art-a,
+.art-b,
+.art-spin {
+  transition: transform 700ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .course:hover {
+    .art-spin {
+      transform: rotate(30deg);
+    }
+    .art-a {
+      transform: translateX(-55px);
+    }
+    .art-b {
+      transform: translateX(55px);
+    }
+    h3 {
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 5px;
+    }
+  }
+}
+
+/* ---- popular courses ---- */
+.subjects {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 0.5em;
+  font-size: clamp(28px, 3.2cqw, 60px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  button {
+    color: #7487bd;
+    transition: color 200ms ease;
+  }
+  button[aria-pressed='true'] {
+    color: var(--tint, var(--color-ink));
+  }
+  @media (hover: hover) and (pointer: fine) {
+    button[aria-pressed='false']:hover {
+      color: var(--color-body);
+    }
+  }
+  &.small {
+    font-size: clamp(20px, 2.2cqw, 28px);
+    letter-spacing: -0.015em;
+  }
+}
+.bleed {
+  margin-inline: calc(50% - 50cqw);
+}
+.course-track {
+  --side: max(20px, calc((100cqw - var(--container-page)) / 2));
+  display: flex;
+  justify-content: safe center;
+  gap: 28px;
+  padding: 4px var(--side);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--side);
+  scrollbar-width: none;
+  user-select: none;
+}
+.course-item {
+  display: flex;
+  flex: none;
+  width: min(78cqw, 400px);
+  scroll-snap-align: start;
+  /* On choosing another subject; closer together as the row goes on. */
+  animation: from-right 600ms cubic-bezier(0.23, 1, 0.32, 1)
+    calc(min(var(--i), 4) * 60ms - min(var(--i), 4) * var(--i) * 5ms) both;
+}
+@keyframes from-right {
+  from {
+    opacity: 0;
+    transform: translateX(70px);
+  }
+}
+
+/* ---- constellation ---- */
+.backdrop {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(100%, 760px);
+  max-height: 118%;
+  object-fit: contain;
+  opacity: 0.3;
+  transform: translate(-50%, -50%);
+  mask: radial-gradient(closest-side, #000 60%, transparent);
+}
+.constellation {
+  position: relative;
+  svg path {
+    fill: none;
+    stroke: rgb(195 205 232 / 0.22);
+    stroke-width: 2;
+  }
+  svg .drawn {
+    stroke: var(--amber);
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+  li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    align-items: center;
+    min-height: 130px;
+  }
+  .channel {
+    position: relative;
+    align-self: stretch;
+    margin: 0 24px 0 0;
+  }
+  i {
+    position: absolute;
+    top: 50%;
+    left: var(--x);
+    width: 18px;
+    height: 18px;
+    margin: -9px;
+    border-radius: 50%;
+    background: #6b7db3;
+    transition:
+      background-color 250ms ease,
+      scale 400ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    &[data-lit] {
+      background: var(--color-ink);
+      scale: 1.5;
+    }
+  }
+}
+@container (width >= 48rem) {
+  .constellation li {
+    grid-template-columns: 1fr 260px 1fr;
+    min-height: 190px;
+    .channel {
+      grid-column: 2;
+      grid-row: 1;
+      margin: 0 40px;
+    }
+    > div {
+      grid-row: 1;
+      grid-column: 3;
+    }
+    &:nth-of-type(odd) > div {
+      grid-column: 1;
+      text-align: right;
+    }
+  }
+}
+
+/* ---- mentors: cards hanging from the Pole Star ---- */
+.orbit {
+  --r: clamp(250px, 56svh, 620px);
+  --card-w: calc(var(--r) * 0.42);
+  --card-h: calc(var(--r) * 0.56);
+  height: 170svh;
+}
+.orbit-view {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: clip;
+  touch-action: pan-y;
+  user-select: none;
+  cursor: grab;
+  &:active {
+    cursor: grabbing;
+  }
+}
+.orbit-head {
+  position: absolute;
+  top: calc(var(--pole) + var(--r) * 0.2);
+  left: 50%;
+  width: min(var(--r) * 0.94, 90vw);
+  transform: translateX(-50%);
+  .title {
+    font-size: clamp(34px, calc(var(--r) * 0.115), 68px);
+  }
+  p {
+    font-size: clamp(15px, calc(var(--r) * 0.034), 19px);
+    max-width: 30ch;
+  }
+}
+.orbit-hub {
+  position: absolute;
+  z-index: 1;
+  top: var(--pole);
+  left: 50%;
+  width: 0;
+  height: 0;
+  li {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    transform-origin: 0 0;
+  }
+}
+.orbit-card {
+  position: absolute;
+  top: calc(var(--r) - var(--card-h) / 2);
+  left: calc(var(--card-w) / -2);
+  width: var(--card-w);
+  height: var(--card-h);
+}
+.initial {
+  width: 100%;
+  margin-bottom: -0.02em;
+  text-align: center;
+  font-size: 80cqw;
+  font-weight: 700;
+  line-height: 0.9;
+  color: var(--night);
+}
+.orbit-foot {
+  position: absolute;
+  top: calc(var(--pole) + var(--r) + var(--card-h) / 2 + 2.4svh);
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.8svh;
+  padding: 0 20px;
+}
+.swap {
+  animation: fade 220ms ease both;
+}
+
+/* ---- reviews ---- */
+.quote {
+  max-width: 24ch;
+  font-size: clamp(28px, 5cqw, 64px);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+  span {
+    /* The whole quote is in within half a second, however long it is. */
+    animation: fade 320ms ease calc(min(var(--i), 24) * 16ms) both;
+  }
+}
+
+/* ---- phones ---- */
+@media (width < 48rem) {
+  .hero {
+    gap: 22px;
+    padding-top: 30px;
+    h1 {
+      padding: 0 16px;
+      font-size: clamp(40px, 12.4vw, 64px);
+    }
+  }
+  .hero-offer {
+    flex-direction: column;
+    p {
+      text-align: center;
+    }
+  }
+  .backdrop {
+    opacity: 0.16;
+  }
+  .orbit {
+    --r: clamp(250px, 52svh, 480px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .orbit {
+    height: 100svh;
+  }
+}

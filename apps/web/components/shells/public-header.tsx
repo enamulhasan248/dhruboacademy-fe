@@ -10,7 +10,6 @@ import { Avatar } from '@/components/ui/display'
 import { Icon } from '@/components/ui/icon'
 import { Menu, menuItemClass } from '@/components/ui/menu'
 import { Logo } from '@/components/kit/course-bits'
-import { ThemeToggle } from '@/components/kit/theme-toggle'
 
 const VIEW_HREF = { admin: '/admin', studio: '/studio', student: '/account' } as const
 
@@ -91,7 +90,6 @@ export function PublicHeader() {
         </nav>
         <div className="flex-1" />
         <div className="hidden lg:block"></div>
-        <ThemeToggle className="max-sm:hidden" />
         {status === 'authenticated' ? (
           <AvatarMenu />
         ) : status === 'anonymous' ? (
@@ -127,9 +125,6 @@ export function PublicHeader() {
                 {l.label}
               </Link>
             ))}
-            <div className="flex items-center gap-2 px-3 py-2">
-              <ThemeToggle className="sm:hidden" />
-            </div>
           </Menu>
         </div>
       </div>

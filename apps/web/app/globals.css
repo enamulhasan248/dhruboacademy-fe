@@ -1,7 +1,8 @@
 @import 'tailwindcss';
 
-/* `dark:` follows the class the theme toggle sets on <html>, not only the OS setting. */
-@custom-variant dark (&:where(.dark, .dark *):not(:where(.light, .light *)));
+/* The site is dark only (2026-12-25): <html> always has `dark`. The light values stay as the base until each
+   page is redesigned. */
+@custom-variant dark (&:where(.dark, .dark *));
 
 /* Tokens: Dhrubo Academy glass system (prototype `C` in edu-kit.js), light by default.
    `html.dark` (below) swaps every colour token, so utilities like bg-white / text-ink follow the theme. */
@@ -189,7 +190,9 @@
       background-color 160ms ease,
       border-color 150ms ease,
       box-shadow 200ms ease,
-      transform 150ms ease;
+      transform 150ms ease,
+      translate 150ms ease,
+      scale 150ms ease;
   }
   ::selection {
     background: var(--color-glow);
@@ -279,50 +282,6 @@ html.dark,
   --shadow-lift:
     0 16px 44px rgb(0 0 0 / 0.5), 0 0 0 1px rgb(52 211 153 / 0.15), 0 0 32px rgb(16 185 129 / 0.12);
 }
-/* Light island inside a dark page (admin preview): the light values again. */
-.light {
-  color-scheme: light;
-  --color-white: #fff;
-  --color-ink: #0f172a;
-  --color-body: #475569;
-  --color-muted: #64748b;
-  --color-bg: #f4f7fb;
-  --color-surface: #e0f2fe;
-  --color-glow: #bae6fd;
-  --color-sky: #38bdf8;
-  --color-hairline: #d6e4f0;
-  --color-line: rgb(15 23 42 / 0.08);
-  --color-error: #be123c;
-  --color-ok: #047857;
-  --color-link: #1d4ed8;
-  --color-skeleton: #e0f2fe;
-  --color-hover: rgb(224 242 254 / 0.7);
-  --color-cta: #1e1b4b;
-  --color-cta-hover: #312e81;
-  --color-accent: #1e1b4b;
-  --color-brand: #0fb98c;
-  --color-field: #cbd5e1;
-  --color-chip: rgb(255 255 255 / 0.72);
-  --color-yellow: #fef0c7;
-  --color-orange: #ffe1d2;
-  --color-red: #ffe0e5;
-  --color-mint: #d1f5e6;
-  --color-blue: #dbeafe;
-  --color-ring: rgb(186 230 253 / 0.8);
-  --color-hl-from: #1e3a8a;
-  --color-hl-to: #4f46e5;
-  --color-glass: rgb(255 255 255 / 0.65);
-  --color-glass-edge: rgb(255 255 255 / 0.85);
-  --color-glass-hover: rgb(255 255 255 / 0.86);
-  --color-grid: rgb(15 23 42 / 0.045);
-  --color-glow-1: #bae6fd;
-  --color-glow-2: #c7d2fe;
-  --color-glow-3: #e0f2fe;
-  --font-heading: var(--font-sans);
-  --shadow-glass: 0 8px 32px rgb(15 23 42 / 0.06);
-  --shadow-lift: 0 16px 40px rgb(15 23 42 / 0.1);
-}
-
 .dark .lift:hover {
   border-color: rgb(52 211 153 / 0.45);
 }
@@ -380,9 +339,11 @@ html.dark,
     transform 260ms var(--ease-out-soft),
     box-shadow 260ms var(--ease-out-soft),
     background-color 200ms ease;
-  &:hover {
-    transform: translateY(-3px);
-    box-shadow: var(--shadow-lift);
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-lift);
+    }
   }
 }
 

@@ -501,13 +501,12 @@ const DESKTOP = 1280
 const HEIGHT = 640
 
 /**
- * The page as visitors see it, in either mode: an iframe (/home-preview) at the real phone or desktop width, so
+ * The page as visitors see it: an iframe (/home-preview) at the real phone or desktop width, so
  * every screen-size rule applies as on that device, scaled down to fit. The draft is sent to it as a message.
  */
 function Preview({ d, pool, sel }: { d: HomePageContent; pool: Pool; sel: string | null }) {
   const t = useTranslations('admin.homePage')
   const locale = useLocale()
-  const [theme, setTheme] = useState<Mode>('light')
   const [device, setDevice] = useState<'desktop' | 'phone'>('desktop')
   const box = useRef<HTMLDivElement>(null)
   const frame = useRef<HTMLIFrameElement>(null)
@@ -543,9 +542,9 @@ function Preview({ d, pool, sel }: { d: HomePageContent; pool: Pool; sel: string
   )
   useEffect(() => {
     if (!ready) return
-    const msg: PreviewMessage = { type: 'home-preview', content: d, data, sel, theme }
+    const msg: PreviewMessage = { type: 'home-preview', content: d, data, sel }
     frame.current?.contentWindow?.postMessage(msg, location.origin)
-  }, [ready, d, data, sel, theme])
+  }, [ready, d, data, sel])
   const width = device === 'phone' ? 390 : DESKTOP
   const scale = Math.min(1, (w - 2) / width)
   const chip = (key: string, on: boolean, onClick: () => void, label: ReactNode) => (
@@ -567,17 +566,6 @@ function Preview({ d, pool, sel }: { d: HomePageContent; pool: Pool; sel: string
           <span className="size-[7px] animate-pulse rounded-full bg-[#10b981]" aria-hidden />
         </span>
         <div className="flex gap-1.5">
-          {(['light', 'dark'] as const).map((x) =>
-            chip(
-              x,
-              theme === x,
-              () => setTheme(x),
-              <>
-                <Icon name={x === 'light' ? 'sun' : 'moon'} size={13} />
-                {t(x)}
-              </>,
-            ),
-          )}
           {(['desktop', 'phone'] as const).map((x) =>
             chip(x, device === x, () => setDevice(x), t(x)),
           )}
@@ -585,7 +573,7 @@ function Preview({ d, pool, sel }: { d: HomePageContent; pool: Pool; sel: string
       </div>
       <div
         ref={box}
-        className={`${theme} flex justify-center overflow-hidden rounded-2xl border border-glass-edge bg-bg shadow-glass`}
+        className="flex justify-center overflow-hidden rounded-2xl border border-glass-edge bg-bg shadow-glass"
         style={{ height: HEIGHT }}
       >
         <div style={{ width: width * scale, height: HEIGHT }} className="shrink-0">
