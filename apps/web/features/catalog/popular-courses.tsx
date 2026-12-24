@@ -1,17 +1,20 @@
 'use client'
 
+import { motion, useScroll, useTransform } from 'motion/react'
 import { useTranslations } from 'next-intl'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import type { CourseSummary } from '@/lib/api/types'
-import { subjectOf } from '@/lib/subjects'
+import { subjectOf, SUBJECTS } from '@/lib/subjects'
 import { PopularCard } from '@/components/kit/course-bits'
-import { Icon } from '@/components/ui/icon'
-import { SubjectChips, type SubjectFilter } from './subject-chips'
+import { Arrows } from '@/components/kit/arrows'
+import { GROUND } from '@/components/kit/subject-art'
+import { useStill } from '@/features/site/sky'
+import type { SubjectFilter } from './subject-chips'
 
 /**
- * Home “Popular courses” (W1-01, chosen on W3-36): a horizontal slider, 4 cards at a time on desktop (3 / 2 / 1 as
- * the space narrows: container queries, so the builder preview matches). Visitors swipe, drag with the mouse, scroll or use the
- * arrows; arrow keys work when the slider has focus. Subject chips filter it; an empty subject falls back to all.
+ * Home “Popular courses” (W1-01, chosen on W3-36): the subjects as large words over a row of courses that runs to the
+ * edges of the screen. Visitors swipe, drag with the mouse, scroll or use the arrows; arrow keys work when the row has
+ * focus. A subject with no course yet falls back to all.
  */
 export function PopularCourses({
   courses,
@@ -25,6 +28,10 @@ export function PopularCourses({
   const t = useTranslations('home')
   const [f, setF] = useState<SubjectFilter>('all')
   const track = useRef<HTMLDivElement>(null)
+  const row = useRef<HTMLDivElement>(null)
+  const still = useStill()
+  const { scrollYProgress } = useScroll({ target: row, offset: ['start end', 'start 35%'] })
+  const x = useTransform(scrollYProgress, (p) => `${(1 - p) ** 2 * 38}%`)
   const [edge, setEdge] = useState({ start: true, end: true })
   const match = courses.filter((c) => f === 'all' || subjectOf(c.title) === f)
   const list = match.length ? match : courses
@@ -47,12 +54,12 @@ export function PopularCourses({
     return () => ro.disconnect()
   }, [f, list.length])
 
-  /** One page of cards at a time; instant when the visitor asked for reduced motion. */
+  /** Most of a screen at a time, so the last card seen stays in view; instant when the visitor asked for reduced motion. */
   const step = (dir: 1 | -1) => {
     const el = track.current
     if (!el) return
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    el.scrollBy({ left: dir * el.clientWidth, behavior: reduce ? 'auto' : 'smooth' })
+    el.scrollBy({ left: dir * el.clientWidth * 0.7, behavior: reduce ? 'auto' : 'smooth' })
   }
   // Mouse drag (touch and trackpads scroll natively). Snapping is paused while dragging, then the
   // track settles on the nearest card; a drag never counts as a click on the card under it.
@@ -83,7 +90,7 @@ export function PopularCourses({
     drag.current = null
     if (!g?.moved || !el) return
     dragged.current = true
-    const card = ((el.firstElementChild as HTMLElement | null)?.offsetWidth ?? el.clientWidth) + 20
+    const card = ((el.firstElementChild as HTMLElement | null)?.offsetWidth ?? el.clientWidth) + 28
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     el.scrollTo({
       left: Math.round(el.scrollLeft / card) * card,
@@ -92,28 +99,13 @@ export function PopularCourses({
     // Snapping back on only after the settle, or it cuts the smooth scroll short.
     setTimeout(() => el.style.removeProperty('scroll-snap-type'), reduce ? 0 : 400)
   }
-  const arrow = (dir: 1 | -1) => {
-    const off = dir < 0 ? edge.start : edge.end
-    return (
-      <button
-        type="button"
-        aria-label={t(dir < 0 ? 'prevCourses' : 'nextCourses')}
-        disabled={off}
-        onClick={() => step(dir)}
-        className={`absolute top-[38%] z-10 hidden size-11 items-center justify-center rounded-full border border-glass-edge bg-glass-hover text-ink shadow-[0_8px_24px_rgb(15_23_42/0.18)] backdrop-blur-md transition-opacity duration-300 @md:flex ${dir < 0 ? '-left-3 @5xl:-left-5' : '-right-3 @5xl:-right-5'} ${off ? 'pointer-events-none opacity-0' : ''}`}
-      >
-        <Icon name="chev" size={18} className={dir < 0 ? 'rotate-180' : ''} />
-      </button>
-    )
-  }
 
   return (
-    <div className="flex flex-col gap-6">
-      {chips && courses.length > 1 && (
-        <SubjectChips value={f} onChange={setF} allLabel={t('allScience')} />
-      )}
-      <div className="@container relative">
-        {arrow(-1)}
+    <div className="flex flex-col gap-8 @3xl:gap-12">
+      {chips && courses.length > 1 && <Subjects value={f} onChange={setF} />}
+      {!match.length && <p className="text-center text-[16px] text-body">{t('noSubject')}</p>}
+      {/* The row comes in from the right as the page scrolls to it, and runs to both edges of the screen. */}
+      <motion.div ref={row} style={{ x: still ? 0 : x }} className="bleed">
         <div
           ref={track}
           role="region"
@@ -139,21 +131,54 @@ export function PopularCourses({
               step(e.key === 'ArrowRight' ? 1 : -1)
             }
           }}
-          className={`-mx-0.5 -my-1.5 flex select-none snap-x ${fits ? '' : 'cursor-grab active:cursor-grabbing'} snap-mandatory gap-5 overflow-x-auto overscroll-x-contain px-0.5 py-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}
+          className={`course-track ${fits ? '' : 'cursor-grab active:cursor-grabbing'}`}
         >
           {list.map((c, i) => (
-            <div
-              key={`${f}-${c.id}`}
-              className="flex shrink-0 basis-[86%] animate-fade-in snap-start @md:basis-[calc((100%_-_20px)/2)] @3xl:basis-[calc((100%_-_40px)/3)] @5xl:basis-[calc((100%_-_60px)/4)]"
-              style={{ animationDelay: `${Math.min(i, 4) * 60}ms` }}
-            >
+            <div key={`${f}-${c.id}`} className="course-item" style={{ '--i': i } as CSSProperties}>
               <PopularCard course={c} />
             </div>
           ))}
         </div>
-        {arrow(1)}
-      </div>
-      {!match.length && <p className="text-center text-sm text-muted">{t('noSubject')}</p>}
+      </motion.div>
+      {!fits && (
+        <Arrows
+          previous={t('prevCourses')}
+          next={t('nextCourses')}
+          onStep={step}
+          atStart={edge.start}
+          atEnd={edge.end}
+        />
+      )}
+    </div>
+  )
+}
+
+/** The subjects, set large as one line of text; the chosen one lights up in its colour. */
+function Subjects({
+  value,
+  onChange,
+}: {
+  value: SubjectFilter
+  onChange: (v: SubjectFilter) => void
+}) {
+  const t = useTranslations('home')
+  const s = useTranslations('subjects')
+  return (
+    <div role="group" aria-label={t('allScience')} className="subjects">
+      <button type="button" aria-pressed={value === 'all'} onClick={() => onChange('all')}>
+        {t('allScience')}
+      </button>
+      {SUBJECTS.map(({ id }) => (
+        <button
+          key={id}
+          type="button"
+          aria-pressed={value === id}
+          onClick={() => onChange(id)}
+          style={{ '--tint': GROUND[id] } as CSSProperties}
+        >
+          {s(id)}
+        </button>
+      ))}
     </div>
   )
 }

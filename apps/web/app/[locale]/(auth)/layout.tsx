@@ -3,7 +3,6 @@ import { Suspense } from 'react'
 import { PageSkeleton } from '@/components/ui/display'
 import { Logo } from '@/components/kit/course-bits'
 import { Equations, PageTransition } from '@/components/kit/motion'
-import { ThemeToggle } from '@/components/kit/theme-toggle'
 import { SiteFooter } from '@/components/shells/site-footer'
 import { Link } from '@/i18n/navigation'
 import { AuthSwitchLink } from '@/features/auth/auth-switch-link'
@@ -44,7 +43,6 @@ export default function AuthLayout({ children }: LayoutProps<'/[locale]'>) {
           </nav>
           <div className="flex-1" />
           <div className="hidden sm:block"></div>
-          <ThemeToggle />
           <Suspense fallback={null}>
             <AuthSwitchLink />
           </Suspense>

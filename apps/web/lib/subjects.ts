@@ -6,7 +6,7 @@ export const SUBJECTS = [
   { id: 'chemistry', icon: 'flask', art: 3, words: ['chemistry', 'রসায়ন'] },
   { id: 'math', icon: 'sigma', art: 2, words: ['math', 'গণিত'] },
   { id: 'biology', icon: 'leaf', art: 4, words: ['biology', 'জীব'] },
-  { id: 'ict', icon: 'cpu', art: 5, words: ['ict', 'programming', 'আইসিটি', 'তথ্য'] },
+  { id: 'ict', icon: 'cpu', art: 5, words: ['ict', 'programming', 'python', 'আইসিটি', 'তথ্য'] },
 ] as const satisfies readonly {
   id: string
   icon: IconName

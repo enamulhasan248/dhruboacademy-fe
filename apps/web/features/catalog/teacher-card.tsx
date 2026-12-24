@@ -1,26 +1,9 @@
 import { useTranslations } from 'next-intl'
-import type { TeacherProfile, TeacherSummary } from '@/lib/api/types'
+import type { TeacherProfile } from '@/lib/api/types'
 import { subjectOf, SUBJECTS } from '@/lib/subjects'
 import { Link } from '@/i18n/navigation'
 import { Avatar } from '@/components/ui/display'
 import { Icon } from '@/components/ui/icon'
-
-/** Prototype `mentorCard` (home): centred portrait, name and headline. The whole card links to the profile. */
-export function TeacherCard({ teacher: x }: { teacher: TeacherSummary }) {
-  const t = useTranslations('teachers')
-  return (
-    <div className="relative flex h-full min-w-0 flex-col items-center gap-1.5 glass px-3.5 pt-[22px] pb-[18px] text-center lift">
-      <Avatar name={x.fullName} url={x.avatarUrl} size={72} />
-      <Link
-        href={`/teachers/${x.id}`}
-        className="mt-2 text-[14px] font-semibold text-ink after:absolute after:inset-0 after:rounded-[18px]"
-      >
-        {x.fullName}
-      </Link>
-      <p className="text-xs text-muted">{x.headline ?? t('instructor')}</p>
-    </div>
-  )
-}
 
 /** Prototype `MentorsC` card (directory): name, subject tag, course count, bio and a round arrow. */
 export function MentorCard({ teacher: x }: { teacher: TeacherProfile }) {

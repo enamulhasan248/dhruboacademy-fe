@@ -99,7 +99,6 @@ function Editor({ data, courses }: { data: CarouselAdmin; courses: CourseRefs })
   const [dialog, setDialog] = useState<'publish' | 'discard' | null>(null)
   const [note, setNote] = useState('')
   const [history, setHistory] = useState(false)
-  const [theme, setTheme] = useState<'light' | 'dark'>('light')
   const [device, setDevice] = useState<'desktop' | 'phone'>('desktop')
   const [dragging, setDragging] = useState<number | null>(null)
   const dirty = JSON.stringify(d) !== JSON.stringify(pub)
@@ -351,11 +350,6 @@ function Editor({ data, courses }: { data: CarouselAdmin; courses: CourseRefs })
               <span className="size-[7px] animate-pulse rounded-full bg-[#10b981]" aria-hidden />
             </span>
             <div className="flex gap-1.5">
-              {(['light', 'dark'] as const).map((x) => (
-                <Chip key={x} on={theme === x} onClick={() => setTheme(x)}>
-                  {t(x)}
-                </Chip>
-              ))}
               {(['desktop', 'phone'] as const).map((x) => (
                 <Chip key={x} on={device === x} onClick={() => setDevice(x)}>
                   {t(x)}
@@ -363,9 +357,7 @@ function Editor({ data, courses }: { data: CarouselAdmin; courses: CourseRefs })
               ))}
             </div>
           </div>
-          <div
-            className={`${theme} flex justify-center overflow-hidden rounded-2xl border border-glass-edge bg-bg p-4 shadow-glass`}
-          >
+          <div className="flex justify-center overflow-hidden rounded-2xl border border-glass-edge bg-bg p-4 shadow-glass">
             <div className={device === 'phone' ? 'w-[300px]' : 'w-full'}>
               {preview.length ? (
                 <HeroCarousel
