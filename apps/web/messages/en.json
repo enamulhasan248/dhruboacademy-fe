@@ -273,7 +273,10 @@
     "locked": "Locked",
     "done": "Done",
     "notDone": "Not done",
-    "previewOf": "Free Preview: {title}"
+    "previewOf": "Free Preview: {title}",
+    "freeCount": "{n} free",
+    "legendFree": "Free to open",
+    "legendQuiz": "Quiz"
   },
   "reviews": {
     "stars": "{n} out of 5 stars",
@@ -420,14 +423,9 @@
     "ratingLabel": "Rated {n} out of 5",
     "ratingShort": "{average} average · {count, plural, one {# review} other {# reviews}}",
     "includes": "This course includes",
-    "chapters": "Chapters",
-    "lessons": "Lessons",
-    "videos": "Videos",
-    "pdfs": "PDFs",
-    "quizzes": "Quizzes",
     "overview": "Overview",
     "outline": "Chapter Curriculum",
-    "outlineHint": "Lessons marked Preview are free to open. Locked lessons unlock after purchase.",
+    "chapterCount": "{n, plural, one {# chapter} other {# chapters}}",
     "outlineEmpty": "The outline will appear here once lessons are published.",
     "teachers": "Teachers",
     "reviews": "Student reviews",
@@ -435,7 +433,6 @@
     "lifetime": "Lifetime access",
     "lifetimeBody": "Learn as long as the course exists.",
     "refund": "7-day refund",
-    "refundBody": "Contact support within 7 days of buying.",
     "related": "Related courses",
     "buyBox": "Buy this course",
     "buyNow": "Buy now",
@@ -448,7 +445,6 @@
     "notOnSale": "This course is no longer on sale.",
     "ownCourse": "You teach this course, so you can’t buy it.",
     "openStudio": "Open in Studio",
-    "pricing": "Pricing",
     "tryPreview": "Try Free Preview",
     "yourProgress": "Your progress"
   },

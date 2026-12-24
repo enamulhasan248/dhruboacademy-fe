@@ -6,7 +6,7 @@ import { courseRole } from '@/lib/auth/permissions'
 import { useSession } from '@/lib/auth/session'
 import { ButtonLink, TextLink } from '@/components/ui/button'
 import { Banner, Label, ProgressBar } from '@/components/ui/display'
-import { Icon, type IconName } from '@/components/ui/icon'
+import { Icon } from '@/components/ui/icon'
 import { Price } from '@/components/kit/course-bits'
 import { flatItems } from '@/components/kit/outline-tree'
 import { useOwned } from './use-owned'
@@ -69,23 +69,29 @@ export function BuyBox({ course, outline }: { course: CourseDetail; outline: Out
   if (v.kind === 'unavailable') return <Banner tone="warning">{t('notOnSale')}</Banner>
   const free = !Number(course.price)
   const firstFree = flatItems(outline).find((n) => n.isFreePreview)?.id
-  const features: [IconName, string][] = [
-    ['check', t('lifetime')],
-    ['book', c('lessonsCount', { n: course.counts.lessons })],
-    ['lock', h('trust1Body')],
-    ['back', t('refundBody')],
-  ]
+  const { lessons, pdfs, quizzes } = course.counts
+  const includes = [
+    lessons > 0 && c('lessonsCount', { n: lessons }),
+    pdfs > 0 && c('pdfCount', { n: pdfs }),
+    quizzes > 0 && c('quizCount', { n: quizzes }),
+    t('lifetime'),
+    !free && t('refund'),
+    !free && h('trust1Body'),
+  ].filter((x) => x !== false)
   return (
-    <div className="flex flex-col gap-3.5">
-      <div className="flex flex-col items-stretch gap-3 text-center">
-        <span className="text-sm text-body">{t('pricing')}</span>
-        <Price amount={course.price} className="text-[30px] font-bold tracking-tight" />
+    <div className="flex flex-col gap-4">
+      {/* Phones: the sticky bar already carries the price and the buy button. */}
+      <Price
+        amount={course.price}
+        className="font-[family-name:var(--font-heading)] text-[32px] leading-none font-bold tracking-tight max-lg:hidden"
+      />
+      <div className="flex flex-col gap-2.5">
         <ButtonLink
           variant="primary"
           full
           trailing="arrow"
           href={checkoutHref(course.slug, v.anonymous)}
-          className="py-[13px]"
+          className="py-[13px] max-lg:hidden"
         >
           {free ? t('enrollFree') : t('buyNow')}
         </ButtonLink>
@@ -95,20 +101,25 @@ export function BuyBox({ course, outline }: { course: CourseDetail; outline: Out
           </ButtonLink>
         )}
         {!free && (
-          <TextLink href={checkoutHref(course.slug, v.anonymous, true)} className="text-[12px]">
+          <TextLink
+            href={checkoutHref(course.slug, v.anonymous, true)}
+            className="self-center py-1 text-[12px]"
+          >
             {t('haveCoupon')}
           </TextLink>
         )}
       </div>
-      <div className="h-px bg-line" />
-      <ul className="flex flex-col gap-2.5">
-        {features.map(([icon, text]) => (
-          <li key={icon} className="flex items-center gap-2.5 text-[12px] text-body">
-            <Icon name={icon} size={16} className="text-ink" />
-            {text}
-          </li>
-        ))}
-      </ul>
+      <div className="flex flex-col gap-3 border-t border-line pt-4">
+        <h2 className="text-sm font-semibold tracking-normal">{t('includes')}</h2>
+        <ul className="grid gap-2.5 sm:max-lg:grid-cols-2">
+          {includes.map((text) => (
+            <li key={text} className="flex items-start gap-2.5 text-sm text-body">
+              <Icon name="check" size={16} className="mt-0.5 text-ok" />
+              {text}
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   )
 }

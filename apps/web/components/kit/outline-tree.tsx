@@ -48,7 +48,7 @@ export function OutlineTree({
   )
 }
 
-function counts(n: Item) {
+export function counts(n: Pick<Item, 'children'>) {
   const items = flatItems(n.children)
   return {
     lessons: items.filter((x) => x.nodeType === 'LESSON').length,
@@ -56,7 +56,8 @@ function counts(n: Item) {
   }
 }
 
-function Row({
+/** One outline row with its children. */
+export function Row({
   n,
   mode,
   slug,
@@ -122,7 +123,7 @@ function Row({
     <>
       <Icon name={nodeIcon(n.nodeType, n.contentKind)} size={16} className="text-muted" />
       <span className="min-w-0 flex-1 text-sm font-medium">{n.title}</span>
-      {n.durationSeconds != null && mode === 'learn' && (
+      {n.durationSeconds != null && mode !== 'preview' && (
         <span className="text-xs text-muted">{formatDuration(n.durationSeconds)}</span>
       )}
       {mode !== 'learn' &&
