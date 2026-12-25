@@ -391,61 +391,41 @@ html:has(.page-head) .trails {
   }
 }
 
-/* ---- mentors: cards hanging from the Pole Star ---- */
-.orbit {
-  --r: clamp(250px, 56svh, 620px);
-  --card-w: calc(var(--r) * 0.42);
-  --card-h: calc(var(--r) * 0.56);
-  height: 170svh;
-}
-.orbit-view {
-  position: sticky;
-  top: 0;
-  height: 100svh;
-  overflow: clip;
+/* ---- mentors: a fan of cards ---- */
+.coverflow {
+  display: grid;
+  justify-items: center;
+  isolation: isolate;
+  /* Out to the edges of the screen on phones; the cards' shadows still show below. */
+  margin-inline: -20px;
+  overflow-x: clip;
   touch-action: pan-y;
   user-select: none;
   cursor: grab;
   &:active {
     cursor: grabbing;
   }
-}
-.orbit-head {
-  position: absolute;
-  top: calc(var(--pole) + var(--r) * 0.2);
-  left: 50%;
-  width: min(var(--r) * 0.94, 90vw);
-  transform: translateX(-50%);
-  .title {
-    font-size: clamp(34px, calc(var(--r) * 0.115), 68px);
-  }
-  p {
-    font-size: clamp(15px, calc(var(--r) * 0.034), 19px);
-    max-width: 30ch;
-  }
-}
-.orbit-hub {
-  position: absolute;
-  z-index: 1;
-  top: var(--pole);
-  left: 50%;
-  width: 0;
-  height: 0;
   li {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 0;
-    height: 0;
-    transform-origin: 0 0;
+    position: relative;
+    grid-area: 1 / 1;
+    width: min(60cqw, 340px);
+    aspect-ratio: 308 / 390;
+    border-radius: 20px;
+    box-shadow: 0 24px 48px -12px rgb(0 0 0 / 0.45);
   }
-}
-.orbit-card {
-  position: absolute;
-  top: calc(var(--r) - var(--card-h) / 2);
-  left: calc(var(--card-w) / -2);
-  width: var(--card-w);
-  height: var(--card-h);
+  .shade,
+  .ring {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+  .shade {
+    background: rgb(0 0 0 / 0.55);
+  }
+  .ring {
+    box-shadow: inset 0 0 0 2px #fff;
+  }
 }
 .initial {
   width: 100%;
@@ -455,16 +435,6 @@ html:has(.page-head) .trails {
   font-weight: 700;
   line-height: 0.9;
   color: var(--night);
-}
-.orbit-foot {
-  position: absolute;
-  top: calc(var(--pole) + var(--r) + var(--card-h) / 2 + 2.4svh);
-  left: 0;
-  right: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 1.8svh;
-  padding: 0 20px;
 }
 .swap {
   animation: fade 220ms ease both;
@@ -502,13 +472,5 @@ html:has(.page-head) .trails {
   }
   .backdrop {
     opacity: 0.16;
-  }
-  .orbit {
-    --r: clamp(250px, 52svh, 480px);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .orbit {
-    height: 100svh;
   }
 }

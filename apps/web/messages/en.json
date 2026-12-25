@@ -296,8 +296,8 @@
       "title": "The sky turns. Dhrubo stays.",
       "body": "Dhrubo (ধ্রুব) is the Pole Star, the one star that holds still while the others circle it. Pick a course and start from there."
     },
-    "wheel": {
-      "label": "Mentors. Drag, or use the arrow buttons",
+    "coverflow": {
+      "label": "Mentors. Drag, or use the arrow keys",
       "previous": "Previous mentor",
       "next": "Next mentor"
     },
