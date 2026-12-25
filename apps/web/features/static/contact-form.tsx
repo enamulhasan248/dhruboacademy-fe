@@ -73,17 +73,11 @@ export function ContactForm({
   })
   const fields = fieldErrors(m.error)
   return (
-    <div className="flex flex-col gap-4 glass bg-white/72! p-5 sm:p-7 dark:border-[rgb(52_211_153/0.35)]! dark:bg-[linear-gradient(180deg,rgb(16_185_129/.06),rgb(14_22_20/.8))]!">
-      <div className="text-[12px] font-semibold tracking-[.08em] text-muted uppercase dark:-mx-1 dark:flex dark:items-center dark:gap-2.5 dark:border-b dark:border-line dark:pb-3.5 dark:text-base dark:tracking-normal dark:text-ink dark:normal-case [:lang(bn)_&]:tracking-normal">
-        <span
-          aria-hidden
-          className="hidden size-2 rounded-full bg-[#34d399] shadow-[0_0_8px_#34d399] dark:inline-block"
-        />
-        {L(T.title)}
-      </div>
+    <div className="flex flex-col gap-5 glass p-6 sm:p-9">
+      <h2 className="text-[26px] sm:text-[32px]">{L(T.title)}</h2>
       {sent ? (
         <div className="flex animate-fade-in flex-col items-start gap-3.5 py-[18px]" role="status">
-          <span className="flex size-[52px] items-center justify-center rounded-full bg-[#d1fae5] text-[#047857] dark:bg-[rgb(16_185_129/0.15)] dark:text-[#34d399]">
+          <span className="flex size-[52px] items-center justify-center rounded-full bg-cta text-white">
             <Icon name="check" size={26} />
           </span>
           <h3 className="text-xl">{L(T.sent)}</h3>
@@ -150,12 +144,7 @@ export function ContactForm({
           </Button>
         </form>
       )}
-      {!sent && note && (
-        <p className="flex items-center gap-1.5 text-[11.5px] text-muted dark:justify-center dark:text-center">
-          <Icon name="check" size={13} className="hidden text-[#34d399] dark:inline" />
-          {note}
-        </p>
-      )}
+      {!sent && note && <p className="text-[15px] text-muted">{note}</p>}
     </div>
   )
 }

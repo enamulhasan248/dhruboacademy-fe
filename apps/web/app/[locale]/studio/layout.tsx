@@ -15,12 +15,15 @@ export default function StudioLayout({ children }: { children: React.ReactNode }
     </PageBody>
   )
   return (
-    <Suspense fallback={fallback}>
-      <RequireArea area="studio" fallback={fallback}>
-        <StudioShell>
-          <Suspense fallback={fallback}>{children}</Suspense>
-        </StudioShell>
-      </RequireArea>
-    </Suspense>
+    // Its own colours for the whole area (globals.css), also while it loads.
+    <div data-theme="studio" className="contents">
+      <Suspense fallback={fallback}>
+        <RequireArea area="studio" fallback={fallback}>
+          <StudioShell>
+            <Suspense fallback={fallback}>{children}</Suspense>
+          </StudioShell>
+        </RequireArea>
+      </Suspense>
+    </div>
   )
 }

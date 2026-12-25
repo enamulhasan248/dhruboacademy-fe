@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl'
 import { courseNodes, type StudioCourse } from '@/lib/api/endpoints/studio'
 import { plainText } from '@/components/kit/rich-text'
 import { Card } from '@/components/ui/display'
+import { Icon } from '@/components/ui/icon'
 import { flatten } from './tree-rules'
 
 /** Publish checklist (W2-05 / W2-16). Only the first item blocks (COURSE_HAS_NO_PUBLISHED_LESSONS). */
@@ -37,19 +38,27 @@ export function Checklist({ items }: { items: { ok: boolean; label: string }[] }
   const t = useTranslations('studio.check')
   return (
     <Card>
-      <h2 className="text-base">{t('title')}</h2>
-      {items.map((i) => (
-        <div key={i.label} className="flex items-start gap-2 text-[12px]">
-          <span
-            className={`mt-0.5 size-4 shrink-0 rounded-[5px] border border-glass-edge ${i.ok ? 'bg-mint' : 'bg-yellow'}`}
-            aria-hidden
-          />
-          <span>
-            {i.label}
-            <span className="sr-only"> — {i.ok ? t('done') : t('todo')}</span>
-          </span>
-        </div>
-      ))}
+      <h2 className="text-lg">{t('title')}</h2>
+      <CheckRows items={items} />
     </Card>
   )
+}
+
+/** Done = a tick, still to do = an empty ring. */
+export function CheckRows({ items }: { items: { ok: boolean; label: string }[] }) {
+  const t = useTranslations('studio.check')
+  return items.map((i) => (
+    <div key={i.label} className="flex items-start gap-2.5 text-[15px]">
+      <span
+        className={`mt-0.5 flex size-[18px] shrink-0 items-center justify-center rounded-full ${i.ok ? 'bg-ok text-white' : 'border-2 border-accent'}`}
+        aria-hidden
+      >
+        {i.ok && <Icon name="check" size={11} />}
+      </span>
+      <span>
+        {i.label}
+        <span className="sr-only">, {i.ok ? t('done') : t('todo')}</span>
+      </span>
+    </div>
+  ))
 }

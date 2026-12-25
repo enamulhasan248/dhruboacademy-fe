@@ -357,7 +357,7 @@ function Editor({ data, courses }: { data: CarouselAdmin; courses: CourseRefs })
               ))}
             </div>
           </div>
-          <div className="flex justify-center overflow-hidden rounded-2xl border border-glass-edge bg-bg p-4 shadow-glass">
+          <div className="flex justify-center overflow-hidden rounded-2xl border border-glass-edge bg-bg p-4">
             <div className={device === 'phone' ? 'w-[300px]' : 'w-full'}>
               {preview.length ? (
                 <HeroCarousel
@@ -487,7 +487,7 @@ function SlideRow({
       onDragStart={onDragStart}
       onDragOver={(e) => e.preventDefault()}
       onDrop={onDrop}
-      className={`flex animate-fade-in flex-col gap-3.5 glass p-4 transition-opacity ${live ? '' : 'opacity-60'} ${dragging ? 'border-sky!' : ''}`}
+      className={`flex animate-fade-in flex-col gap-3.5 glass p-4 transition-opacity ${live ? '' : 'opacity-85'} ${dragging ? 'border-sky!' : ''}`}
     >
       <div className="flex items-center gap-3">
         <span title={t('drag')} className="cursor-grab text-muted">

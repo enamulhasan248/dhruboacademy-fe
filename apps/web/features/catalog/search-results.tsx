@@ -7,6 +7,7 @@ import { listCourses, searchCourses } from '@/lib/api/endpoints/catalog'
 import { TextLink } from '@/components/ui/button'
 import { QueryView } from '@/components/ui/query-view'
 import { CardGrid, CourseCard } from '@/components/kit/course-bits'
+import { PageHead } from '@/components/kit/sections'
 import { HeroSearch } from './hero-search'
 import { ownedProps, useOwned } from './use-owned'
 
@@ -27,36 +28,35 @@ export function SearchResults() {
   })
   const grid = (items: NonNullable<typeof all.data>['items']) => (
     <CardGrid>
-      {items.map((x, i) => (
-        <div key={x.id} className="flex animate-fade-in" style={{ animationDelay: `${i * 60}ms` }}>
-          <CourseCard course={x} {...ownedProps(owned.get(x.id), x.slug)} />
-        </div>
+      {items.map((x) => (
+        <CourseCard key={x.id} course={x} {...ownedProps(owned.get(x.id), x.slug)} />
       ))}
     </CardGrid>
   )
   return (
-    <div className="flex flex-col gap-6">
-      <h1 className="sr-only">{t('title')}</h1>
-      <HeroSearch key={q} initial={q} large />
+    <div className="flex flex-col gap-10">
+      <PageHead title={t('title')}>
+        <HeroSearch key={q} initial={q} />
+      </PageHead>
       {!q ? (
         <QueryView query={all}>{(p) => grid(p.items)}</QueryView>
       ) : (
         <QueryView query={results}>
           {(p) => (
             <>
-              <p className="text-[12px] font-semibold text-muted" aria-live="polite">
+              <p className="text-center text-[17px] text-body" aria-live="polite">
                 {t('count', { n: p.total, q })}
               </p>
               {p.total ? (
                 grid(p.items)
               ) : (
                 <>
-                  <div className="flex animate-fade-in flex-col gap-2 glass bg-[linear-gradient(100deg,rgb(255_255_255/.75),rgb(254_240_199/.6))]! dark:bg-[linear-gradient(100deg,rgb(14_22_20/.8),rgb(251_191_36/.12))]! p-[22px]">
-                    <h2 className="text-[19px]">{t('zeroTitle')}</h2>
+                  <div className="flex flex-col gap-2 glass p-7">
+                    <h2 className="text-[28px]">{t('zeroTitle')}</h2>
                     <p className="text-body">{t('zeroBody')}</p>
                     <TextLink href="/contact">{t('tellUs')}</TextLink>
                   </div>
-                  <h2 className="text-[19px]">{t('fullCatalog')}</h2>
+                  <h2 className="text-[28px]">{t('fullCatalog')}</h2>
                   <QueryView query={all}>{(all) => grid(all.items)}</QueryView>
                 </>
               )}

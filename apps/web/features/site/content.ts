@@ -23,12 +23,9 @@ export const DEFAULT_ABOUT: AboutContent = {
   ),
   storyUrl: '',
   image: {
-    light: '/art/about-map-light.jpg',
-    dark: '/art/about-map-dark.jpg',
-    alt: B(
-      'Map of Bangladesh with learning hubs connected across the country',
-      'সারা দেশে যুক্ত শিক্ষাকেন্দ্রসহ বাংলাদেশের মানচিত্র',
-    ),
+    light: '/art/earth.webp',
+    dark: '/art/earth.webp',
+    alt: B('The Earth from space, turned to Bangladesh', 'মহাকাশ থেকে দেখা পৃথিবী, সামনে বাংলাদেশ'),
   },
   caption: B('Empowering Learners Nationwide', 'সারা দেশের শিক্ষার্থীদের পাশে'),
   chips: [

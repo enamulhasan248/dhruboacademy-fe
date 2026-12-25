@@ -6,7 +6,7 @@ import { Avatar } from '@/components/ui/display'
 export function Stars({
   value,
   label,
-  className = 'text-[#f59e0b]',
+  className = 'text-amber',
 }: {
   value: number
   label: string
@@ -30,16 +30,16 @@ export function Stars({
 export function ReviewCard({ review, showCourse }: { review: Review; showCourse?: boolean }) {
   const t = useTranslations('reviews')
   return (
-    <figure className="flex flex-col gap-2.5 glass p-[22px] lift">
+    <figure className="flex flex-col gap-2.5 glass p-6">
       <Stars value={review.rating} label={t('stars', { n: review.rating })} />
-      {review.body && <blockquote className="text-sm text-body">{review.body}</blockquote>}
+      {review.body && <blockquote className="text-[17px] leading-snug">{review.body}</blockquote>}
       <figcaption className="flex items-center gap-2.5">
         <Avatar name={review.author.fullName} size={34} />
-        <span className="text-[12px]">
+        <span className="text-[15px]">
           <b className="font-semibold">{review.author.fullName}</b>
           {showCourse && (
             <>
-              {' · '}
+              {', '}
               <Link href={`/courses/${review.course.slug}`} className="text-muted underline">
                 {review.course.title}
               </Link>

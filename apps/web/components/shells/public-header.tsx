@@ -1,6 +1,7 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
+import type { ReactNode } from 'react'
 import { Link, usePathname, useRouter } from '@/i18n/navigation'
 import { switcherViews } from '@/lib/auth/permissions'
 import { DEFAULT_FOOTER, type FooterSection } from '@/features/site/home-page'
@@ -60,7 +61,8 @@ export function AvatarMenu() {
   )
 }
 
-export function PublicHeader() {
+/** Header of every public page. The logo stands in the middle: it is the star the sky turns round (site/sky.tsx). */
+export function PublicHeader({ action }: { action?: ReactNode }) {
   const t = useTranslations('nav')
   const { status } = useSession()
   const pathname = usePathname()
@@ -72,60 +74,65 @@ export function PublicHeader() {
     ...(status === 'authenticated' ? [{ href: '/account', label: t('myLearning') }] : []),
   ]
   return (
-    <header className="sticky top-2.5 z-30 mx-2.5 mt-2.5 print:hidden sm:top-3 sm:mx-7 sm:mt-4">
-      <div className="mx-auto flex max-w-page items-center gap-2.5 glass rounded-[18px]! px-3 py-2 sm:gap-4 sm:rounded-[22px]! sm:py-[9px] sm:pr-3 sm:pl-5">
-        <Logo />
-        <div className="flex-1" />
-        <nav aria-label={t('main')} className="hidden items-center gap-1 lg:flex">
-          {links.map((l) => (
-            <Link
-              key={l.href}
-              href={l.href}
-              aria-current={pathname.startsWith(l.href) ? 'page' : undefined}
-              className="rounded-full px-3.5 py-2 text-sm font-medium whitespace-nowrap text-body hover:text-ink aria-[current=page]:bg-accent/7 aria-[current=page]:font-semibold aria-[current=page]:text-ink dark:aria-[current=page]:bg-accent/12 dark:aria-[current=page]:text-accent"
-            >
-              {l.label}
-            </Link>
-          ))}
-        </nav>
-        <div className="flex-1" />
-        <div className="hidden lg:block"></div>
-        {status === 'authenticated' ? (
-          <AvatarMenu />
-        ) : status === 'anonymous' ? (
-          <div className="flex items-center gap-2">
-            <ButtonLink
-              size="sm"
-              href={{ pathname: '/login', query: { returnTo: pathname } }}
-              className="hidden rounded-full! sm:inline-flex"
-            >
-              {t('login')}
-            </ButtonLink>
-            <ButtonLink
-              size="sm"
-              variant="primary"
-              href="/register"
-              trailing="ne"
-              className="rounded-full!"
-            >
-              {t('signup')}
-            </ButtonLink>
-          </div>
-        ) : (
-          <div className="h-9 w-[70px]" aria-hidden />
-        )}
-        <div className="lg:hidden">
-          <Menu label={t('menu')} trigger={<Icon name="menu" size={22} />} width="w-[230px]">
-            {[
-              ...links,
-              { href: '/search', label: t('search') },
-              ...(status === 'anonymous' ? [{ href: '/login', label: t('login') }] : []),
-            ].map((l) => (
-              <Link key={l.href} href={l.href} className={`${menuItemClass} font-semibold`}>
+    <header className="bar sticky top-0 z-30 h-(--bar) px-5 print:hidden">
+      <div className="mx-auto grid h-full max-w-page grid-cols-[1fr_auto_1fr] items-center">
+        <div>
+          <nav aria-label={t('main')} className="-ml-3.5 hidden items-center lg:flex">
+            {links.map((l) => (
+              <Link
+                key={l.href}
+                href={l.href}
+                aria-current={pathname.startsWith(l.href) ? 'page' : undefined}
+                className="px-3.5 py-2 text-[16px] font-medium whitespace-nowrap text-body underline-offset-[7px] hover:text-ink aria-[current=page]:text-ink aria-[current=page]:underline aria-[current=page]:decoration-accent aria-[current=page]:decoration-2"
+              >
                 {l.label}
               </Link>
             ))}
-          </Menu>
+          </nav>
+          <div className="lg:hidden">
+            <Menu
+              label={t('menu')}
+              trigger={<Icon name="menu" size={22} />}
+              width="w-[230px]"
+              align="left"
+            >
+              {[
+                ...links,
+                { href: '/search', label: t('search') },
+                ...(status === 'anonymous' ? [{ href: '/login', label: t('login') }] : []),
+              ].map((l) => (
+                <Link key={l.href} href={l.href} className={`${menuItemClass} font-semibold`}>
+                  {l.label}
+                </Link>
+              ))}
+            </Menu>
+          </div>
+        </div>
+        {/* Puts the middle of the 34px mark on the pole. */}
+        <div className="self-start pt-[calc(var(--pole)-17px)]">
+          <Logo stacked />
+        </div>
+        <div className="flex items-center gap-2 justify-self-end whitespace-nowrap">
+          {action ??
+            (status === 'authenticated' ? (
+              <AvatarMenu />
+            ) : (
+              status === 'anonymous' && (
+                <>
+                  {/* On phones “Log in” is in the menu. */}
+                  <ButtonLink
+                    size="sm"
+                    href={{ pathname: '/login', query: { returnTo: pathname } }}
+                    className="max-sm:hidden"
+                  >
+                    {t('login')}
+                  </ButtonLink>
+                  <ButtonLink size="sm" variant="primary" href="/register">
+                    {t('signup')}
+                  </ButtonLink>
+                </>
+              )
+            ))}
         </div>
       </div>
     </header>
@@ -134,25 +141,24 @@ export function PublicHeader() {
 
 const PAYMENT_PARTNERS = ['bKash', 'Nagad', 'SSLCommerz'] as const
 
-/** Prototype `foot`: brand + tagline, site links, payment partners, copyright. */
 /** Public footer (W3-36: text and links set in the home page builder; the built-in ones until it is published). */
 export function Footer({ content = DEFAULT_FOOTER }: { content?: FooterSection }) {
   const t = useTranslations('footer')
   const links = content.links.filter((l) => l.on)
   return (
-    <footer className="relative mt-auto px-4 pt-7 pb-7 print:hidden sm:px-8 sm:pt-9 sm:pb-8">
+    <footer className="relative mt-auto bg-[linear-gradient(transparent,var(--night)_70px)] px-5 pt-[90px] pb-8 print:hidden">
       <div className="mx-auto flex max-w-page flex-col gap-[22px] border-t border-line pt-[26px]">
         <div className="flex flex-wrap items-start justify-between gap-6">
           <div className="flex max-w-[260px] flex-col gap-2.5">
             <Logo />
-            <p className="text-[12px] text-muted">{content.tagline}</p>
+            <p className="text-[15px] text-muted">{content.tagline}</p>
           </div>
           <nav aria-label={t('legal')} className="flex flex-wrap gap-x-[22px] gap-y-2 pt-1.5">
             {links.map((l, i) => (
               <Link
                 key={`${l.page}${i}`}
                 href={l.page}
-                className="text-[12px] text-body hover:text-ink"
+                className="text-[15px] text-body hover:text-ink"
               >
                 {l.label}
               </Link>
@@ -164,17 +170,17 @@ export function Footer({ content = DEFAULT_FOOTER }: { content?: FooterSection }
                 {PAYMENT_PARTNERS.map((x) => (
                   <span
                     key={x}
-                    className="rounded-md border border-line bg-chip px-[9px] py-1 text-[11px] font-bold text-ink"
+                    className="rounded-md bg-chip px-[9px] py-1 text-[13px] font-bold text-ink"
                   >
                     {x}
                   </span>
                 ))}
               </div>
-              {content.payNote && <p className="text-[11px] text-muted">{content.payNote}</p>}
+              {content.payNote && <p className="text-[15px] text-muted">{content.payNote}</p>}
             </div>
           )}
         </div>
-        <p className="text-center text-xs text-muted">{content.copy}</p>
+        <p className="text-center text-[15px] text-muted">{content.copy}</p>
       </div>
     </footer>
   )

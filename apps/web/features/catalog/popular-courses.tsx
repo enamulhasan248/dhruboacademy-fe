@@ -4,12 +4,11 @@ import { motion, useScroll, useTransform } from 'motion/react'
 import { useTranslations } from 'next-intl'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import type { CourseSummary } from '@/lib/api/types'
-import { subjectOf, SUBJECTS } from '@/lib/subjects'
-import { PopularCard } from '@/components/kit/course-bits'
+import { subjectOf } from '@/lib/subjects'
+import { CourseCard } from '@/components/kit/course-bits'
 import { Arrows } from '@/components/kit/arrows'
-import { GROUND } from '@/components/kit/subject-art'
 import { useStill } from '@/features/site/sky'
-import type { SubjectFilter } from './subject-chips'
+import { Subjects, type SubjectFilter } from './subjects'
 
 /**
  * Home “Popular courses” (W1-01, chosen on W3-36): the subjects as large words over a row of courses that runs to the
@@ -102,7 +101,9 @@ export function PopularCourses({
 
   return (
     <div className="flex flex-col gap-8 @3xl:gap-12">
-      {chips && courses.length > 1 && <Subjects value={f} onChange={setF} />}
+      {chips && courses.length > 1 && (
+        <Subjects label={t('allScience')} value={f} onChange={setF} />
+      )}
       {!match.length && <p className="text-center text-[16px] text-body">{t('noSubject')}</p>}
       {/* The row comes in from the right as the page scrolls to it, and runs to both edges of the screen. */}
       <motion.div ref={row} style={{ x: still ? 0 : x }} className="bleed">
@@ -135,7 +136,7 @@ export function PopularCourses({
         >
           {list.map((c, i) => (
             <div key={`${f}-${c.id}`} className="course-item" style={{ '--i': i } as CSSProperties}>
-              <PopularCard course={c} />
+              <CourseCard brief course={c} />
             </div>
           ))}
         </div>
@@ -149,36 +150,6 @@ export function PopularCourses({
           atEnd={edge.end}
         />
       )}
-    </div>
-  )
-}
-
-/** The subjects, set large as one line of text; the chosen one lights up in its colour. */
-function Subjects({
-  value,
-  onChange,
-}: {
-  value: SubjectFilter
-  onChange: (v: SubjectFilter) => void
-}) {
-  const t = useTranslations('home')
-  const s = useTranslations('subjects')
-  return (
-    <div role="group" aria-label={t('allScience')} className="subjects">
-      <button type="button" aria-pressed={value === 'all'} onClick={() => onChange('all')}>
-        {t('allScience')}
-      </button>
-      {SUBJECTS.map(({ id }) => (
-        <button
-          key={id}
-          type="button"
-          aria-pressed={value === id}
-          onClick={() => onChange(id)}
-          style={{ '--tint': GROUND[id] } as CSSProperties}
-        >
-          {s(id)}
-        </button>
-      ))}
     </div>
   )
 }

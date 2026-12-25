@@ -129,9 +129,7 @@ function Editor({ tpl }: { tpl: RoleTemplateView }) {
           ] as const
         ).map(([k, v]) => (
           <Card key={k}>
-            <span className="text-[11px] font-semibold tracking-[.06em] text-muted uppercase">
-              {k}
-            </span>
+            <span className="text-[13px] font-medium text-muted">{k}</span>
             <b className="text-base">{v}</b>
           </Card>
         ))}

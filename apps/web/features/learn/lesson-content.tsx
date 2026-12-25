@@ -192,8 +192,8 @@ function Attachments({ data }: { data: LearnerNode }) {
   const errorMessage = useErrorMessage()
   const [busy, setBusy] = useState<string | null>(null)
   return (
-    <section className="flex flex-col gap-1.5 bg-surface p-5">
-      <h2 className="text-base">{t('otherFiles')}</h2>
+    <section className="flex flex-col gap-2 rounded-[20px] bg-glass p-5">
+      <h2 className="text-lg">{t('otherFiles')}</h2>
       {data.revision!.attachments.map((a) => (
         <div key={a.mediaAssetId} className="flex flex-wrap items-center justify-between gap-2">
           <span className="flex items-center gap-2 text-sm">

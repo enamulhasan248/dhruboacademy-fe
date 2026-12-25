@@ -99,13 +99,13 @@ function Preview({
         </Banner>
       }
     >
-      <div className="mx-auto flex w-full max-w-[900px] flex-col gap-5 px-4 py-5 sm:px-8 sm:py-7">
+      <div className="mx-auto flex w-full max-w-[980px] flex-col gap-7 px-4 pt-7 sm:px-10 sm:pt-12 pb-10">
         {node.isPending ? (
           <PageSkeleton />
         ) : node.data ? (
           <>
             <TrackEvent name="lesson_view" courseId={course.id} nodeId={nodeId} />
-            <h1 className="text-[20px] sm:text-[28px]">
+            <h1 className="text-[clamp(28px,3.4vw,46px)] leading-[1.08] text-balance">
               {node.data.revision?.title ?? node.data.node.title}
             </h1>
             <LessonContent data={node.data} trackProgress={false} />

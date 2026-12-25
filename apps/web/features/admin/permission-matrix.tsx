@@ -106,7 +106,7 @@ export function PermissionMatrix({
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-[12.5px]">
                 <thead>
-                  <tr className="text-[11px] font-semibold tracking-[.06em] text-muted uppercase">
+                  <tr className="text-[13px] font-medium text-muted">
                     <th scope="col" className="px-4 py-2 text-left">
                       {t('menu')}
                     </th>
@@ -135,7 +135,7 @@ export function PermissionMatrix({
                             {differs && (
                               <span
                                 title={t('differs')}
-                                className="size-[7px] shrink-0 rounded-full bg-[#f59e0b]"
+                                className="size-[7px] shrink-0 rounded-full bg-amber"
                               />
                             )}
                             <span className="flex flex-col gap-0.5">

@@ -1,53 +1,25 @@
 import { useTranslations } from 'next-intl'
 import type { TeacherProfile } from '@/lib/api/types'
-import { subjectOf, SUBJECTS } from '@/lib/subjects'
 import { Link } from '@/i18n/navigation'
-import { Avatar } from '@/components/ui/display'
-import { Icon } from '@/components/ui/icon'
+import { Face } from '@/features/site/orbit'
 
-/** Prototype `MentorsC` card (directory): name, subject tag, course count, bio and a round arrow. */
-export function MentorCard({ teacher: x }: { teacher: TeacherProfile }) {
+/** A mentor in the directory: a tall portrait, then name, headline and course count. The name is the link. */
+export function MentorCard({ teacher: x, tint }: { teacher: TeacherProfile; tint: number }) {
   const t = useTranslations('teachers')
-  const s = useTranslations('subjects')
-  const subject = SUBJECTS.find((v) => v.id === subjectOf(x.headline))
   return (
-    <div className="relative flex h-full flex-col gap-4 glass p-5 lift sm:p-[26px] dark:border-[rgb(52_211_153/0.35)]! dark:bg-[linear-gradient(160deg,rgb(16_185_129/.07),rgb(14_22_20/.78))]!">
-      <div className="flex items-start gap-4">
-        <div className="flex min-w-0 flex-1 flex-col gap-2.5">
-          {subject && (
-            <span className="inline-flex items-center gap-1.5 self-start rounded-full border border-glass-edge bg-[#e0f2fe] px-3 py-1 text-[12px] font-semibold text-[#0c4a6e] dark:border-[rgb(52_211_153/0.3)] dark:bg-[rgb(16_185_129/0.1)] dark:text-[#34d399]">
-              <Icon name={subject.icon} size={13} />
-              {s(subject.id)}
-            </span>
-          )}
-          <h3 className="text-[19px] sm:text-[24px]">
-            <Link
-              href={`/teachers/${x.id}`}
-              className="after:absolute after:inset-0 after:rounded-[18px]"
-            >
-              {x.fullName}
-            </Link>
-          </h3>
-          <p className="flex flex-wrap items-center gap-1.5 text-[12.5px] text-body">
-            {x.headline && <span>{x.headline}</span>}
-            {x.headline && <span aria-hidden>·</span>}
-            <Icon name="book" size={14} />
-            {t('courseCount', { n: x.publishedCourseCount })}
-          </p>
-        </div>
-        <Avatar name={x.fullName} url={x.avatarUrl} size={100} />
+    <article className="mentor relative flex h-full flex-col gap-4">
+      <div className="aspect-[4/5]">
+        <Face teacher={x} tint={tint} />
       </div>
-      <div className="mt-auto flex items-end gap-4">
-        <p className="line-clamp-3 flex-1 text-[13.5px] text-ink/85 dark:text-body">
-          {x.bio ?? ''}
-        </p>
-        <span
-          aria-hidden
-          className="flex size-[46px] shrink-0 items-center justify-center rounded-full bg-cta text-white shadow-[0_6px_16px_rgb(30_27_75/0.25)] dark:shadow-[0_0_18px_rgb(25_201_143/0.45)]"
-        >
-          <Icon name="ne" size={20} />
-        </span>
+      <div className="flex flex-col gap-1">
+        <h3 className="text-[24px] leading-[1.15] text-balance">
+          <Link href={`/teachers/${x.id}`} className="after:absolute after:inset-0">
+            {x.fullName}
+          </Link>
+        </h3>
+        {x.headline && <p className="line-clamp-2 text-[16px] text-body">{x.headline}</p>}
+        <p className="text-[16px] text-muted">{t('courseCount', { n: x.publishedCourseCount })}</p>
       </div>
-    </div>
+    </article>
   )
 }

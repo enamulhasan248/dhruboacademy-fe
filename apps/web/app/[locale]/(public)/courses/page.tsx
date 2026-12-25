@@ -11,7 +11,7 @@ export async function generateMetadata() {
 
 export default function CoursesPage() {
   return (
-    <Section className="pt-7! sm:pt-12!">
+    <Section>
       <Suspense fallback={<PageSkeleton />}>
         <Catalog />
       </Suspense>

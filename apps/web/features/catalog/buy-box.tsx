@@ -60,13 +60,13 @@ export function BuyBox({ course, outline }: { course: CourseDetail; outline: Out
     return (
       <div className="flex flex-col gap-2.5">
         <Price amount={course.price} className="text-3xl font-bold" />
-        <p className="text-[12px] text-muted">{t('ownCourse')}</p>
+        <p className="text-[16px]">{t('ownCourse')}</p>
         <ButtonLink full href={`/studio/courses/${course.id}`}>
           {t('openStudio')}
         </ButtonLink>
       </div>
     )
-  if (v.kind === 'unavailable') return <Banner tone="warning">{t('notOnSale')}</Banner>
+  if (v.kind === 'unavailable') return <p className="text-[20px] font-semibold">{t('notOnSale')}</p>
   const free = !Number(course.price)
   const firstFree = flatItems(outline).find((n) => n.isFreePreview)?.id
   const { lessons, pdfs, quizzes } = course.counts
@@ -83,7 +83,7 @@ export function BuyBox({ course, outline }: { course: CourseDetail; outline: Out
       {/* Phones: the sticky bar already carries the price and the buy button. */}
       <Price
         amount={course.price}
-        className="font-[family-name:var(--font-heading)] text-[32px] leading-none font-bold tracking-tight max-lg:hidden"
+        className="text-[52px] leading-none font-bold tracking-[-.03em] max-lg:hidden"
       />
       <div className="flex flex-col gap-2.5">
         <ButtonLink
@@ -91,7 +91,7 @@ export function BuyBox({ course, outline }: { course: CourseDetail; outline: Out
           full
           trailing="arrow"
           href={checkoutHref(course.slug, v.anonymous)}
-          className="py-[13px] max-lg:hidden"
+          className="py-4 text-[18px] max-lg:hidden"
         >
           {free ? t('enrollFree') : t('buyNow')}
         </ButtonLink>
@@ -103,18 +103,18 @@ export function BuyBox({ course, outline }: { course: CourseDetail; outline: Out
         {!free && (
           <TextLink
             href={checkoutHref(course.slug, v.anonymous, true)}
-            className="self-center py-1 text-[12px]"
+            className="self-center py-1 text-[16px] underline underline-offset-4"
           >
             {t('haveCoupon')}
           </TextLink>
         )}
       </div>
       <div className="flex flex-col gap-3 border-t border-line pt-4">
-        <h2 className="text-sm font-semibold tracking-normal">{t('includes')}</h2>
+        <h2 className="text-[20px]">{t('includes')}</h2>
         <ul className="grid gap-2.5 sm:max-lg:grid-cols-2">
           {includes.map((text) => (
-            <li key={text} className="flex items-start gap-2.5 text-sm text-body">
-              <Icon name="check" size={16} className="mt-0.5 text-ok" />
+            <li key={text} className="flex items-start gap-2.5 text-[16px]">
+              <Icon name="check" size={18} className="mt-0.5" />
               {text}
             </li>
           ))}
@@ -130,7 +130,7 @@ export function MobileBuyBar({ course }: { course: CourseDetail }) {
   const v = useVariant(course)
   if (v.kind === 'teacher') return null
   return (
-    <div className="sticky bottom-3 z-20 mx-3 mb-3 flex items-center justify-between gap-3 glass bg-white/88! px-3.5 py-2.5 lg:hidden">
+    <div className="sticky bottom-3 z-20 mx-3 mb-3 flex items-center justify-between gap-3 rounded-full bg-surface py-2 pr-2 pl-6 lg:hidden">
       {v.kind === 'enrolled' ? (
         <>
           <b className="text-xl">{t('percentDone', { n: v.enrollment.progressPercent })}</b>

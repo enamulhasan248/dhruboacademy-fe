@@ -129,14 +129,13 @@ export function MediaUpload({
           const f = e.dataTransfer.files[0]
           if (f) start(f)
         }}
-        className={`flex flex-wrap items-center gap-3 rounded-xl border-[1.5px] border-dashed border-[#94a3b8] p-4 transition-colors ${over ? 'bg-yellow' : 'bg-white'} ${compact ? '' : 'sm:p-6'}`}
+        className={`flex flex-wrap items-center gap-3 rounded-xl border-[1.5px] border-dashed border-field p-4 transition-colors ${over ? 'bg-yellow' : 'bg-white'} ${compact ? '' : 'sm:p-6'}`}
       >
         <input
           ref={input}
           type="file"
           accept={LIMITS[kind].types.join(',')}
-          className="sr-only"
-          tabIndex={-1}
+          hidden
           onChange={(e) => {
             const f = e.target.files?.[0]
             if (f) start(f)

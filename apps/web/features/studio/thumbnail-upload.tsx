@@ -95,8 +95,7 @@ export function ThumbnailUpload({
           type="file"
           accept={LIMITS.IMAGE.types.join(',')}
           aria-label={t('thumbChoose')}
-          className="sr-only"
-          tabIndex={-1}
+          hidden
           onChange={(e) => {
             const f = e.target.files?.[0]
             if (f) pick(f)

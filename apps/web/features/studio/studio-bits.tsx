@@ -12,22 +12,25 @@ export function StudioCourseCard({ course }: { course: StudioCourse }) {
   const t = useTranslations('studio')
   const f = useFormat()
   return (
-    <article className="relative flex min-w-0 flex-col rule bg-white hover:bg-hover">
-      <Thumb course={{ ...course, thumbnailUrl: publicImage(course.thumbnailMediaId) }} />
-      <div className="flex flex-1 flex-col gap-2.5 p-4">
+    <article className="course group relative flex min-w-0 flex-col overflow-hidden glass lift">
+      <Thumb
+        course={{ ...course, thumbnailUrl: publicImage(course.thumbnailMediaId) }}
+        className="rounded-none!"
+      />
+      <div className="flex flex-1 flex-col gap-3 p-5">
         <div className="flex flex-wrap gap-1.5">
           <StatusBadge status={course.status} />
           {course.myRole === 'COURSE_ADMIN' && (
             <Tag color="bg-yellow">{t('nav.role.COURSE_ADMIN')}</Tag>
           )}
         </div>
-        <h3 className="text-base leading-tight">
+        <h3 className="text-[21px] leading-tight">
           <Link href={`/studio/courses/${course.id}`} className="after:absolute after:inset-0">
             {course.title}
           </Link>
         </h3>
         <div className="flex-1" />
-        <div className="flex justify-between text-[12px] text-muted">
+        <div className="flex justify-between text-sm text-muted">
           <span>{t('studentCount', { n: course.students ?? 0 })}</span>
           <span>{t('edited', { date: f.date(course.updatedAt) })}</span>
         </div>

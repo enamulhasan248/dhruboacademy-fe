@@ -108,30 +108,34 @@ function Player() {
     body = <ErrorState message={errorMessage(node.error)} onRetry={() => node.refetch()} />
   else {
     const d = node.data!
+    // A quiz has its own Next for questions, so these say where they lead.
+    const quiz = d.node.nodeType === 'QUIZ'
     const nextHref = d.nextId ? `/learn/${slug}/${d.nextId}` : null
     body = (
       <>
         <TrackEvent name="lesson_view" courseId={d.node.courseId} nodeId={d.node.id} />
-        {crumbs.length > 0 && <p className="text-xs text-muted">{crumbs.join(' / ')}</p>}
+        {crumbs.length > 0 && <p className="-mb-4 text-[15px] text-muted">{crumbs.join(' / ')}</p>}
         {d.node.nodeType === 'QUIZ' && d.node.quizId ? (
           <QuizFlow key={d.node.quizId} quizId={d.node.quizId} nextHref={nextHref} />
         ) : (
           <>
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h1 className="text-[20px] sm:text-[28px]">{d.revision?.title ?? d.node.title}</h1>
+              <h1 className="text-[clamp(28px,3.4vw,46px)] leading-[1.08] text-balance">
+                {d.revision?.title ?? d.node.title}
+              </h1>
               {status === 'COMPLETED' && (
-                <span className="flex items-center gap-1.5 text-xs text-muted">
-                  <Icon name="check" size={14} /> {t('completed')}
+                <span className="flex items-center gap-1.5 text-[15px] font-semibold text-link">
+                  <Icon name="check" size={16} /> {t('completed')}
                 </span>
               )}
             </div>
             <LessonContent key={d.node.id} data={d} trackProgress={counted} />
           </>
         )}
-        <div className="sticky bottom-3 flex flex-wrap justify-between gap-2 glass bg-white/80! p-2.5">
+        <div className="sticky bottom-0 flex flex-wrap justify-between gap-2 border-t border-line bg-bg py-4">
           {d.prevId ? (
             <ButtonLink icon="back" href={`/learn/${slug}/${d.prevId}`}>
-              {t('previous')}
+              {t(quiz ? 'previousLesson' : 'previous')}
             </ButtonLink>
           ) : (
             <span />
@@ -149,7 +153,7 @@ function Player() {
           )}
           {nextHref ? (
             <ButtonLink
-              variant="primary"
+              variant={quiz ? 'outline' : 'primary'}
               trailing="arrow"
               href={nextHref}
               onClick={() =>
@@ -159,7 +163,7 @@ function Player() {
                 complete.mutate()
               }
             >
-              {t('next')}
+              {t(quiz ? 'nextLesson' : 'next')}
             </ButtonLink>
           ) : (
             <ButtonLink variant="primary" href={`/learn/${slug}`}>
@@ -183,7 +187,7 @@ function Player() {
       backLabel={s.preview ? t('coursePage') : t('myLearning')}
       banner={<PreviewBanner course={s.course} />}
     >
-      <div className="mx-auto flex w-full max-w-[900px] flex-col gap-5 px-4 py-5 sm:px-8 sm:py-7">
+      <div className="mx-auto flex w-full max-w-[980px] flex-col gap-7 px-4 pt-7 sm:px-10 sm:pt-12">
         {body}
       </div>
     </LearnShell>

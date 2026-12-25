@@ -32,32 +32,25 @@ export default function CertificatePage() {
               </Button>
               <ButtonLink href={`/learn/${slug}`}>{t('back')}</ButtonLink>
             </div>
-            <article className="relative flex flex-col items-start gap-5 overflow-hidden glass bg-white! p-8 sm:p-14 print:break-inside-avoid">
-              <div
-                aria-hidden
-                className="absolute -top-10 -right-10 size-40 rounded-full bg-glow/70 blur-2xl"
-              />
-              <div
-                aria-hidden
-                className="absolute -bottom-12 left-1/3 size-28 rounded-full bg-[#c7d2fe]/70 blur-2xl"
-              />
+            <article
+              data-theme="paper"
+              className="flex flex-col items-start gap-5 rounded-[20px] bg-cream p-8 sm:p-14 print:break-inside-avoid"
+            >
               <div className="flex items-center gap-2">
                 <LogoMark />
                 <span className="text-xl font-bold">{c('brand')}</span>
               </div>
-              <p className="text-[11px] font-bold tracking-widest text-muted uppercase">
-                {t('label')}
-              </p>
-              <p className="text-sm">{t('certifies')}</p>
-              <h1 className="text-4xl sm:text-5xl">{x.studentName}</h1>
-              <p className="text-sm">{t('completed')}</p>
-              <h2 className="text-2xl sm:text-3xl">{x.courseTitle}</h2>
+              <p className="text-[17px] font-semibold">{t('label')}</p>
+              <p className="text-[17px]">{t('certifies')}</p>
+              <h1 className="text-[40px] leading-none sm:text-[68px]">{x.studentName}</h1>
+              <p className="text-[17px]">{t('completed')}</p>
+              <h2 className="text-[26px] sm:text-[36px]">{x.courseTitle}</h2>
               {x.teachers.length > 0 && (
-                <p className="text-sm">{t('taughtBy', { names: x.teachers.join(', ') })}</p>
+                <p className="text-[17px]">{t('taughtBy', { names: x.teachers.join(', ') })}</p>
               )}
-              <div className="relative mt-4 flex w-full flex-wrap justify-between gap-4 border-t border-line pt-4 text-xs">
+              <div className="mt-4 flex w-full flex-wrap justify-between gap-4 border-t border-line pt-4 text-[15px]">
                 <span>{t('date', { date: f.date(x.completedAt) })}</span>
-                <span className="font-mono">{t('number', { no: x.certificateNo })}</span>
+                <span className="tabular-nums">{t('number', { no: x.certificateNo })}</span>
               </div>
             </article>
           </>

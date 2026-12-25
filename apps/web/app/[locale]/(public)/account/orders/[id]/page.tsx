@@ -143,7 +143,7 @@ export default function OrderPage() {
                 />
               </>
             )}
-            <div className="bg-yellow p-5 text-sm print:hidden">{t('help')}</div>
+            <div className="rounded-[20px] bg-glass p-5 text-[15px] print:hidden">{t('help')}</div>
           </div>
         )
       }}

@@ -52,6 +52,7 @@ import {
   moveTargets,
   nodeChip,
 } from '@/features/studio/tree-rules'
+import { CheckRows } from '@/features/studio/checklist'
 import { useWorkspace } from '@/features/studio/use-workspace'
 
 type Dialogs =
@@ -157,15 +158,7 @@ export default function ContentPage() {
               </Card>
               <Card>
                 <h2 className="text-base">{t('checklist')}</h2>
-                {checklist.map(([ok, label]) => (
-                  <div key={label} className="flex items-start gap-2 text-[12px]">
-                    <span
-                      className={`mt-0.5 size-4 shrink-0 rounded-[5px] border border-glass-edge ${ok ? 'bg-mint' : 'bg-yellow'}`}
-                      aria-hidden
-                    />
-                    <span className={ok ? 'text-muted line-through' : ''}>{label}</span>
-                  </div>
-                ))}
+                <CheckRows items={checklist.map(([ok, label]) => ({ ok, label }))} />
               </Card>
             </div>
             <NodeDialogs

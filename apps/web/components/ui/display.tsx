@@ -5,20 +5,14 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { Button } from './button'
 import { Icon } from './icon'
 
-// Soft avatar / thumbnail grounds (prototype AVBG).
-export const PALETTE = ['bg-surface', 'bg-blue', 'bg-mint', 'bg-glow/50', 'bg-yellow'] as const
+// Avatar grounds and chart bars: the star colours of the subjects.
+export const PALETTE = ['bg-amber', 'bg-azure', 'bg-leaf', 'bg-coral', 'bg-cream'] as const
 const hash = (s: string) => [...s].reduce((a, c) => a + c.charCodeAt(0), 0)
 export const paletteFor = (s: string) => PALETTE[hash(s) % PALETTE.length]
 
-/** Prototype `LB`: small uppercase label. */
+/** Small quiet label over a value. */
 export function Label({ children, className }: { children: ReactNode; className?: string }) {
-  return (
-    <div
-      className={`text-[11px] font-semibold tracking-[.08em] text-muted uppercase [:lang(bn)_&]:tracking-normal [:lang(bn)_&]:normal-case ${className ?? ''}`}
-    >
-      {children}
-    </div>
-  )
+  return <div className={`text-[13px] font-medium text-muted ${className ?? ''}`}>{children}</div>
 }
 
 /** Prototype `tag`. */
@@ -33,7 +27,7 @@ export function Tag({
 }) {
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full border border-glass-edge px-2.5 py-[3px] text-xs leading-snug font-semibold whitespace-nowrap text-ink ${color ?? 'bg-surface'} ${className ?? ''}`}
+      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-[3px] text-xs leading-snug font-semibold whitespace-nowrap text-ink ${color ?? 'bg-surface'} ${className ?? ''}`}
     >
       {children}
     </span>
@@ -75,7 +69,7 @@ const initials = (name: string) =>
     .join('')
     .toUpperCase()
 
-/** Prototype `av`: round initials on a soft ground, or the photo, with a white ring. */
+/** Round photo, or initials on a star colour. */
 export function Avatar({
   name,
   url,
@@ -89,18 +83,13 @@ export function Avatar({
   if (url)
     return (
       // eslint-disable-next-line @next/next/no-img-element -- API image redirect, not a static asset
-      <img
-        src={url}
-        alt=""
-        style={style}
-        className={`shrink-0 rounded-full object-cover ${size >= 48 ? 'shadow-[0_0_0_3px_rgb(255_255_255/0.9),0_6px_16px_rgb(15_23_42/0.1)] dark:shadow-[0_0_0_2px_rgb(52_211_153/0.7),0_0_18px_rgb(16_185_129/0.35)]' : 'shadow-[0_0_0_2px_rgb(255_255_255/0.9)] dark:shadow-[0_0_0_1.5px_rgb(52_211_153/0.5)]'}`}
-      />
+      <img src={url} alt="" style={style} className="shrink-0 rounded-full object-cover" />
     )
   return (
     <span
       aria-hidden
       style={style}
-      className={`flex shrink-0 items-center justify-center rounded-full font-semibold text-accent ${paletteFor(name)} ${size >= 48 ? 'shadow-[0_0_0_3px_rgb(255_255_255/0.9),0_6px_16px_rgb(15_23_42/0.1)] dark:shadow-[0_0_0_2px_rgb(52_211_153/0.7),0_0_18px_rgb(16_185_129/0.35)]' : 'shadow-[0_0_0_2px_rgb(255_255_255/0.9)] dark:shadow-[0_0_0_1.5px_rgb(52_211_153/0.5)]'}`}
+      className={`flex shrink-0 items-center justify-center rounded-full font-bold text-white ${paletteFor(name)}`}
     >
       {initials(name)}
     </span>
@@ -111,12 +100,13 @@ export function Avatar({
 export function ProgressBar({
   percent,
   label,
-  color = 'bg-[linear-gradient(90deg,#38bdf8,#1e1b4b)] dark:bg-[linear-gradient(90deg,#059669,#34d399)]',
+  color = 'bg-cta',
 }: {
   percent: number
   label?: ReactNode
   color?: string
 }) {
+  const t = useTranslations('learn')
   const p = Math.max(0, Math.min(100, Math.round(percent)))
   // Grows from 0 on first paint (prototype BarC).
   const [shown, setShown] = useState(false)
@@ -128,6 +118,7 @@ export function ProgressBar({
     <div className="flex items-center gap-2.5">
       <div
         role="progressbar"
+        aria-label={t('progress', { n: p })}
         aria-valuenow={p}
         aria-valuemin={0}
         aria-valuemax={100}
@@ -161,10 +152,10 @@ export function Card({
 
 type Tone = 'info' | 'warning' | 'error' | 'success' | 'neutral'
 const TONES: Record<Tone, string> = {
-  info: 'bg-[#e0f2fe] text-[#0c4a6e] dark:bg-[rgb(56_189_248/0.12)] dark:text-[#bae6fd]',
-  warning: 'bg-[#fef3c7] text-[#78350f] dark:bg-[rgb(251_191_36/0.12)] dark:text-[#fde68a]',
-  error: 'bg-[#ffe4e6] text-[#881337] dark:bg-[rgb(244_63_94/0.14)] dark:text-[#fecdd3]',
-  success: 'bg-[#d1fae5] text-[#064e3b] dark:bg-[rgb(16_185_129/0.14)] dark:text-[#a7f3d0]',
+  info: 'bg-blue text-ink',
+  warning: 'bg-yellow text-ink',
+  error: 'bg-red text-ink',
+  success: 'bg-mint text-ink',
   neutral: 'bg-glass text-ink',
 }
 
@@ -181,7 +172,7 @@ export function Banner({
   return (
     <div
       role={tone === 'error' ? 'alert' : 'status'}
-      className={`flex animate-fade-in flex-wrap items-center gap-3 rounded-[14px] border border-glass-edge px-4 py-3 text-sm font-medium shadow-[0_4px_16px_rgb(15_23_42/0.04)] ${TONES[tone]}`}
+      className={`flex animate-fade-in flex-wrap items-center gap-3 rounded-[14px] border border-glass-edge px-4 py-3 text-sm font-medium ${TONES[tone]}`}
     >
       <Icon name={tone === 'error' || tone === 'warning' ? 'alert' : 'check'} />
       <div className="min-w-40 flex-1">{children}</div>
@@ -277,8 +268,8 @@ export function PageHeader({
   return (
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div className="flex flex-col gap-1">
-        <h1 className="text-2xl sm:text-[28px]">{title}</h1>
-        {sub && <p className="text-sm text-muted">{sub}</p>}
+        <h1 className="text-[28px] text-balance sm:text-[38px]">{title}</h1>
+        {sub && <p className="text-base text-body">{sub}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </div>
@@ -302,9 +293,9 @@ export function Kpi({
   const t = useTranslations('common')
   const bad = delta != null && (invert ? delta > 0 : delta < 0)
   return (
-    <div className="flex min-w-0 flex-col gap-1.5 glass p-[18px]">
+    <div className="flex min-w-0 flex-col justify-between gap-3 glass p-5">
       <Label>{label}</Label>
-      <div className="text-[24px] leading-tight font-bold tracking-tight sm:text-[30px]">
+      <div className="text-[28px] leading-none font-bold tracking-tight sm:text-[38px]">
         {value}
       </div>
       {delta != null && (

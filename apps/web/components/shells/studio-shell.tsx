@@ -1,6 +1,7 @@
 'use client'
 
 import { useQuery } from '@tanstack/react-query'
+import { motion } from 'motion/react'
 import { useTranslations } from 'next-intl'
 import { useParams } from 'next/navigation'
 import { useEffect, type ReactNode } from 'react'
@@ -22,7 +23,7 @@ const NAV: [string, 'dashboard' | 'courses' | 'earnings' | 'guide' | 'account', 
   ['/studio/account', 'account', 'user'],
 ]
 
-/** Prototype `E.sh.studio`: floating glass side nav (top strip on phones), course switcher, role badge. */
+/** Teacher studio: floating side nav (top strip on phones), course switcher, role. Chalkboard green and amber. */
 export function StudioShell({ children }: { children: ReactNode }) {
   const t = useTranslations('studio.nav')
   const pathname = usePathname()
@@ -40,16 +41,21 @@ export function StudioShell({ children }: { children: ReactNode }) {
   }, [user, router])
   const role = current?.myRole ?? (user?.role === 'PLATFORM_ADMIN' ? 'PLATFORM_ADMIN' : 'TEACHER')
   const item = (on: boolean) =>
-    `flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-sm whitespace-nowrap sm:justify-center lg:justify-start lg:px-3.5 ${on ? 'bg-cta font-semibold text-white' : 'font-medium text-body hover:bg-hover'}`
+    `relative isolate flex items-center gap-3 rounded-[12px] px-3 py-3 text-base whitespace-nowrap sm:justify-center lg:justify-start lg:px-4 ${on ? 'font-semibold text-white' : 'font-medium text-body hover:bg-hover hover:text-ink'}`
   return (
     <div className="flex min-h-dvh flex-col sm:flex-row">
       <nav
         aria-label={t('label')}
-        className="m-2.5 flex shrink-0 gap-1 overflow-x-auto glass p-1.5 sm:sticky sm:top-4 sm:my-4 sm:mr-0 sm:ml-4 sm:h-[calc(100dvh-32px)] sm:w-16 sm:flex-col sm:px-2.5 sm:py-4 lg:w-[220px]"
+        className="m-2.5 flex shrink-0 gap-1 overflow-x-auto glass p-1.5 sm:sticky sm:top-4 sm:my-4 sm:mr-0 sm:ml-4 sm:h-[calc(100dvh-32px)] sm:w-[76px] sm:flex-col sm:p-3 lg:w-[240px]"
       >
-        <Link href="/studio" className="hidden items-center gap-2 px-1.5 pb-[18px] sm:flex">
-          <LogoMark size={26} />
-          <span className="hidden font-bold tracking-tight lg:inline">{t('studio')}</span>
+        <Link
+          href="/studio"
+          className="mb-4 hidden items-center gap-3 rounded-[12px] bg-chip p-3 sm:flex sm:justify-center lg:justify-start"
+        >
+          <LogoMark size={28} />
+          <span className="hidden text-[19px] font-bold tracking-tight text-accent lg:inline">
+            {t('studio')}
+          </span>
         </Link>
         {NAV.filter(([href]) => canOpen(user, href)).map(([href, key, icon]) => (
           <Link
@@ -59,6 +65,14 @@ export function StudioShell({ children }: { children: ReactNode }) {
             aria-current={href === active ? 'page' : undefined}
             className={item(href === active)}
           >
+            {/* One marker for the whole menu: it slides to the page you open. */}
+            {href === active && (
+              <motion.span
+                layoutId="studio-nav"
+                transition={{ type: 'spring', duration: 0.35, bounce: 0.15 }}
+                className="absolute inset-0 -z-10 rounded-[12px] bg-cta"
+              />
+            )}
             <Icon name={icon} />
             <span className="sm:hidden lg:inline">{t(key)}</span>
           </Link>
@@ -69,7 +83,7 @@ export function StudioShell({ children }: { children: ReactNode }) {
         </Link>
       </nav>
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="mx-2.5 flex items-center justify-between gap-3 glass px-3.5 py-2 sm:mx-4 sm:mt-4">
+        <header className="flex items-center justify-between gap-3 px-4 pt-1 sm:px-8 sm:pt-5">
           <label className="flex min-w-0 items-center gap-2">
             <span className="sr-only">{t('switch')}</span>
             <select
@@ -91,11 +105,11 @@ export function StudioShell({ children }: { children: ReactNode }) {
           </label>
           <div className="flex items-center gap-3">
             <span className="hidden sm:inline">
-              <Tag color={role === 'TEACHER' ? 'bg-mint' : 'bg-yellow'}>{t(`role.${role}`)}</Tag>
+              <Tag color="bg-chip">{t(`role.${role}`)}</Tag>
             </span>
             {user && (
               <Link href="/studio/account" aria-label={t('account')}>
-                <Avatar name={user.fullName} url={user.avatarUrl} size={32} />
+                <Avatar name={user.fullName} url={user.avatarUrl} size={38} />
               </Link>
             )}
           </div>

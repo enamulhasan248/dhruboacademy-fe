@@ -4,13 +4,14 @@ import 'lenis/dist/lenis.css'
 import './sky.css'
 import { ReactLenis } from 'lenis/react'
 import { animate, motionValue } from 'motion/react'
-import { useEffect, useRef, useSyncExternalStore, type ReactNode } from 'react'
+import { Suspense, useEffect, useRef, useSyncExternalStore, type ReactNode } from 'react'
+import { usePathname } from '@/i18n/navigation'
 
-// The home page's one idea: Dhrubo (ধ্রুব) is the Pole Star. The logo in the header is that star and never moves;
+// The site's one idea: Dhrubo (ধ্রুব) is the Pole Star. The logo in the header is that star and never moves;
 // everything that turns on the page turns round it, and scrolling lengthens the star trails like a long exposure.
 
-/** Degrees the visitor has turned the sky by, with the hero carousel and with the mentors. */
-export const skyTurn = { hero: motionValue(0), orbit: motionValue(0) }
+/** Degrees the visitor has turned the sky by: with the hero carousel, with the mentors, and by going to other pages. */
+export const skyTurn = { hero: motionValue(0), orbit: motionValue(0), travel: motionValue(0) }
 
 const QUERY = '(prefers-reduced-motion: reduce)'
 const watch = (cb: () => void) => {
@@ -62,7 +63,8 @@ function Trails() {
       frame = 0
       const y = still ? 0 : scrollY
       const done = still ? 0.2 : Math.min(y / length, 1)
-      const turn = (y * 0.035 + skyTurn.hero.get() + skyTurn.orbit.get()) * RAD
+      const turn =
+        (y * 0.035 + skyTurn.hero.get() + skyTurn.orbit.get() + skyTurn.travel.get()) * RAD
       tail = still || Number.isNaN(tail) ? turn : tail + (turn - tail) * 0.09
       const smear = Math.max(-1, Math.min(1, turn - tail))
       const exposure = open.get() * (24 + 330 * done ** 2) * RAD
@@ -101,7 +103,7 @@ function Trails() {
     })
     ro.observe(el)
     ro.observe(document.body)
-    const off = [open, skyTurn.hero, skyTurn.orbit].map((v) => v.on('change', ask))
+    const off = [open, ...Object.values(skyTurn)].map((v) => v.on('change', ask))
     addEventListener('scroll', ask, { passive: true })
     // The shutter opens: points of light grow into trails.
     const intro = still
@@ -118,12 +120,32 @@ function Trails() {
   return <canvas ref={ref} aria-hidden className="trails" />
 }
 
-/** Home page shell: the sky, smooth scrolling (Lenis turns itself off for reduced motion), and the page's colours. */
+/** Each page further turns the sky a little further; the star stays. */
+function Travel() {
+  const pathname = usePathname()
+  const last = useRef(pathname)
+  useEffect(() => {
+    if (last.current === pathname) return
+    last.current = pathname
+    if (matchMedia(QUERY).matches) return
+    const go = animate(skyTurn.travel, skyTurn.travel.get() + 55, {
+      duration: 1.5,
+      ease: [0.23, 1, 0.32, 1],
+    })
+    return () => go.stop()
+  }, [pathname])
+  return null
+}
+
+/** What public pages stand in: the sky and smooth scrolling (Lenis turns itself off for reduced motion). */
 export function Sky({ children }: { children: ReactNode }) {
   return (
-    <ReactLenis root>
+    <ReactLenis root options={{ allowNestedScroll: true }}>
       <div className="sky">
         <Trails />
+        <Suspense fallback={null}>
+          <Travel />
+        </Suspense>
         {children}
       </div>
     </ReactLenis>

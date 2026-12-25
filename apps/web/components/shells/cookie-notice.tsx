@@ -21,7 +21,7 @@ export function CookieNotice() {
     <div
       role="region"
       aria-label={t('label')}
-      className="fixed right-4 bottom-4 left-4 z-40 flex print:hidden flex-wrap items-center gap-3 animate-fade-in rounded-[18px] border border-glass-edge bg-white/90 p-4 text-sm shadow-dialog backdrop-blur-xl sm:left-auto sm:max-w-md"
+      className="fixed right-4 bottom-4 left-4 z-40 flex print:hidden flex-wrap items-center gap-3 animate-fade-in rounded-[18px] bg-surface p-4 text-sm shadow-dialog sm:left-auto sm:max-w-md"
     >
       <p className="min-w-48 flex-1">
         {t('body')} <TextLink href="/privacy">{t('more')}</TextLink>
