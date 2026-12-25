@@ -2,6 +2,7 @@ import type { AboutContent } from '@/lib/api/endpoints/site'
 import { ButtonLink, buttonClass } from '@/components/ui/button'
 import { Icon } from '@/components/ui/icon'
 import { pick } from './content'
+import { Earth } from './earth'
 
 // Fixed labels (not editable) carry both languages here, so the admin preview can show either one.
 const FIXED = {
@@ -10,16 +11,17 @@ const FIXED = {
 }
 const TINTS = ['text-amber', 'text-coral', 'text-azure', 'text-leaf']
 
-/** W1-27 About (fixed layout): text beside the image, then four facts. Every text and image comes from `c`. */
+/** W1-27 About (fixed layout): text beside the turning Earth (or the image an admin put there), then
+ * four facts. Every text and image comes from `c`. */
 export function AboutBody({ c, locale }: { c: AboutContent; locale: string }) {
   const L = (x: Parameters<typeof pick>[0]) => pick(x, locale)
   const src = c.image.dark || c.image.light
   const chips = c.chips.map(L).filter(Boolean)
   return (
-    <section className="px-5 pt-6 pb-16 sm:pt-12 sm:pb-24">
+    <section className="overflow-x-clip px-5 pt-6 pb-16 sm:pt-12 sm:pb-24">
       <div className="mx-auto flex max-w-page flex-col gap-16 sm:gap-24">
         <div className="page-head grid items-center gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,.9fr)] lg:gap-16">
-          <div className="flex flex-col items-start gap-6">
+          <div className="relative z-1 flex flex-col items-start gap-6">
             {L(c.kicker) && <p className="text-[18px] font-medium text-accent">{L(c.kicker)}</p>}
             <h1 className="page-title">
               {L(c.title)} {L(c.highlight)}
@@ -53,15 +55,18 @@ export function AboutBody({ c, locale }: { c: AboutContent; locale: string }) {
             </div>
           </div>
           <figure className="flex flex-col gap-5">
-            {/* The built-in map is light on black: blended, only its lights are left in the sky. */}
-            {/* eslint-disable-next-line @next/next/no-img-element -- admin-uploaded image or static default */}
-            <img
-              src={src}
-              alt={L(c.image.alt)}
-              className={`max-h-[620px] w-full object-contain ${src.startsWith('/art/') ? 'mask-[radial-gradient(closest-side,#000_70%,transparent)] mix-blend-screen' : 'rounded-[20px]'}`}
-            />
+            {src.startsWith('/art/') ? (
+              <Earth alt={L(c.image.alt)} />
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element -- admin-uploaded image
+              <img
+                src={src}
+                alt={L(c.image.alt)}
+                className="max-h-[620px] w-full rounded-[20px] object-contain"
+              />
+            )}
             {(L(c.caption) || chips.length > 0) && (
-              <figcaption className="flex flex-col gap-1 text-center text-[16px] text-body">
+              <figcaption className="relative z-1 flex flex-col gap-1 text-center text-[16px] text-body">
                 {L(c.caption) && <b className="text-[20px] text-ink">{L(c.caption)}</b>}
                 {chips.length > 0 && <span className="text-balance">{chips.join(', ')}</span>}
               </figcaption>

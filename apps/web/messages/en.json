@@ -491,7 +491,9 @@
   "static": {
     "updated": "Draft text — the final wording will be supplied by Dhrubo Academy.",
     "about": {
-      "title": "About Dhrubo Academy"
+      "title": "About Dhrubo Academy",
+      "pause": "Stop the globe turning",
+      "play": "Turn the globe"
     },
     "terms": {
       "title": "Terms of use",

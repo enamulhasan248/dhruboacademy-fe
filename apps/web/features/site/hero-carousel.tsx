@@ -11,6 +11,7 @@ import {
 import { useTranslations } from 'next-intl'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from '@/i18n/navigation'
+import { PauseButton } from '@/components/kit/pause-button'
 import { groundOf, SubjectArt } from '@/components/kit/subject-art'
 import type { ShownSlide } from './carousel'
 import { skyTurn, useStill } from './sky'
@@ -113,16 +114,12 @@ export function HeroCarousel({
       </motion.div>
       {n > 1 && (
         <div className="mt-3 flex items-center justify-center gap-1">
-          <button
-            type="button"
-            aria-label={paused ? t('play') : t('pause')}
-            onClick={() => setPaused(!paused)}
-            className="flex size-8 items-center justify-center rounded-full text-body hover:text-ink motion-reduce:hidden"
-          >
-            <svg aria-hidden width="14" height="14" viewBox="0 0 14 14" fill="currentColor">
-              <path d={paused ? 'M3 1l10 6-10 6z' : 'M2 1h3.5v12H2zM8.5 1H12v12H8.5z'} />
-            </svg>
-          </button>
+          <PauseButton
+            paused={paused}
+            onToggle={() => setPaused(!paused)}
+            pause={t('pause')}
+            play={t('play')}
+          />
           <div role="group" aria-label={t('choose')} className="flex">
             {slides.map((s, k) => (
               <button
