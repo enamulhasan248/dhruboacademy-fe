@@ -1,19 +1,4 @@
-import { offTop, placeOf, restAt } from './turn'
-
-it('turns the orbit to a card by the shortest way round', () => {
-  expect(restAt(1, 30, 0)).toBe(-30)
-  // Eleven cards on is one card back.
-  expect(restAt(11, 30, 0)).toBe(30)
-  // Whole turns already made are kept, not unwound.
-  expect(restAt(0, 30, 725)).toBe(720)
-})
-
-it('measures how far a card is from the middle', () => {
-  expect(offTop(0)).toBe(0)
-  expect(offTop(370)).toBe(10)
-  expect(offTop(-30)).toBe(30)
-  expect(offTop(180)).toBe(180)
-})
+import { placeOf } from './turn'
 
 it('keeps a slide on both sides of the middle one, all the way round', () => {
   const places = (pos: number) => [0, 1, 2].map((k) => placeOf(k, pos, 3))
@@ -26,3 +11,9 @@ it('keeps a slide on both sides of the middle one, all the way round', () => {
 })
 
 it('keeps a single slide in the middle', () => expect(placeOf(0, 0, 1)).toBe(0))
+
+it('moves a mentor card from one end of the fan to the other only where it cannot be seen', () => {
+  // Six cards, the fewest there are: the jump is at three places out, and cards fade out by then.
+  expect(placeOf(3, 0.01, 6)).toBeCloseTo(2.99)
+  expect(placeOf(3, -0.01, 6)).toBeCloseTo(-2.99)
+})

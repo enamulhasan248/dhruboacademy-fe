@@ -1,7 +1,7 @@
 import { useTranslations } from 'next-intl'
 import type { TeacherProfile } from '@/lib/api/types'
 import { Link } from '@/i18n/navigation'
-import { Face } from '@/features/site/orbit'
+import { Face } from '@/features/site/mentors'
 
 /** A mentor in the directory: a tall portrait, then name, headline and course count. The name is the link. */
 export function MentorCard({ teacher: x, tint }: { teacher: TeacherProfile; tint: number }) {

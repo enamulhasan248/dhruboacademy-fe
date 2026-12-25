@@ -11,7 +11,7 @@ import { usePathname } from '@/i18n/navigation'
 // everything that turns on the page turns round it, and scrolling lengthens the star trails like a long exposure.
 
 /** Degrees the visitor has turned the sky by: with the hero carousel, with the mentors, and by going to other pages. */
-export const skyTurn = { hero: motionValue(0), orbit: motionValue(0), travel: motionValue(0) }
+export const skyTurn = { hero: motionValue(0), mentors: motionValue(0), travel: motionValue(0) }
 
 const QUERY = '(prefers-reduced-motion: reduce)'
 const watch = (cb: () => void) => {
@@ -64,7 +64,7 @@ function Trails() {
       const y = still ? 0 : scrollY
       const done = still ? 0.2 : Math.min(y / length, 1)
       const turn =
-        (y * 0.035 + skyTurn.hero.get() + skyTurn.orbit.get() + skyTurn.travel.get()) * RAD
+        (y * 0.035 + skyTurn.hero.get() + skyTurn.mentors.get() + skyTurn.travel.get()) * RAD
       tail = still || Number.isNaN(tail) ? turn : tail + (turn - tail) * 0.09
       const smear = Math.max(-1, Math.min(1, turn - tail))
       const exposure = open.get() * (24 + 330 * done ** 2) * RAD

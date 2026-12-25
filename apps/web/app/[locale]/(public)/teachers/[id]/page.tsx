@@ -6,7 +6,7 @@ import { PageSkeleton } from '@/components/ui/display'
 import { Breadcrumb } from '@/components/kit/breadcrumb'
 import { CardGrid, CourseCard } from '@/components/kit/course-bits'
 import { Section } from '@/components/kit/sections'
-import { Face } from '@/features/site/orbit'
+import { Face } from '@/features/site/mentors'
 
 const UUID = /^[0-9a-f-]{36}$/
 

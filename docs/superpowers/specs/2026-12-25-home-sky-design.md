@@ -22,7 +22,7 @@ page until they close into circles.
 | -------------------------------- | -------------------------------------------------------------------------------------------------------- |
 | `sky.tsx`, `sky.css`             | Star trails on a canvas, Lenis, colours. On every public page; off the home page it fades below the top. |
 | `hero-carousel.tsx`              | Looping slides; each step turns the sky. Pause button.                                                   |
-| `orbit.tsx`                      | Mentors hang from the star on a ring you drag.                                                           |
+| `mentors.tsx`                    | Mentors in a looping fan of cards you drag (Coverflow Drag, Originkit).                                  |
 | `constellation.tsx`              | Feature sections with 2 columns: a line joins the points as you scroll.                                  |
 | `quotes.tsx`                     | One large review at a time, chosen by name.                                                              |
 | `turn.ts`                        | The angle maths (tested).                                                                                |

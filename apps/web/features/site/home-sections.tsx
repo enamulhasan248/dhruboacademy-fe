@@ -24,7 +24,7 @@ import {
   type HomeReviews,
   type Pair,
 } from './home-page'
-import { MentorOrbit, Portrait } from './orbit'
+import { MentorCoverflow, Portrait } from './mentors'
 import { Quotes } from './quotes'
 
 /** What the sections show besides their own content: the published catalog, mentors and reviews. */
@@ -83,17 +83,11 @@ export function HomeSections({
           key={s.id}
           data-sec-id={s.id}
           // The mentors and a closing call to action stand in the open sky; the rest on a veil, so text stays easy to read.
-          className={`${isOrbit(s, data) || s.type === 'cta' ? 'open' : 'veil'} ${hl === s.id ? 'outline-2 -outline-offset-4 outline-sky outline-dashed' : ''}`}
+          className={`${s.type === 'mentors' || s.type === 'cta' ? 'open' : 'veil'} ${hl === s.id ? 'outline-2 -outline-offset-4 outline-sky outline-dashed' : ''}`}
         >
-          {isOrbit(s, data) ? (
-            <MentorOrbit teachers={mentorsOf(s, data)}>
-              <Head s={s} />
-            </MentorOrbit>
-          ) : (
-            <Frame s={s} pad={PADS[{ s: 1, m: 2, l: 3 }[s.style.pad] + gap]}>
-              <Body s={s} data={data} />
-            </Frame>
-          )}
+          <Frame s={s} pad={PADS[{ s: 1, m: 2, l: 3 }[s.style.pad] + gap]}>
+            <Body s={s} data={data} />
+          </Frame>
         </section>
       ))}
     </div>
@@ -108,9 +102,6 @@ const reviewsOf = (s: BodySection & { type: 'mentors' | 'reviews' }, data: HomeD
   s.mode === 'manual'
     ? s.ids.flatMap((id) => (data.reviews[id] ? [data.reviews[id]] : []))
     : data.autoReviews
-/** Fewer than three mentors would only chase each other round the star. */
-const isOrbit = (s: BodySection, data: HomeData): s is BodySection & { type: 'mentors' } =>
-  s.type === 'mentors' && mentorsOf(s, data).length > 2
 const isEmpty = (s: BodySection, data: HomeData) =>
   (s.type === 'mentors' && !mentorsOf(s, data).length) ||
   (s.type === 'reviews' && !reviewsOf(s, data).length)
@@ -266,22 +257,31 @@ function Body({ s, data }: { s: BodySection; data: HomeData }) {
         </>
       )
     }
-    case 'mentors':
+    case 'mentors': {
+      const list = mentorsOf(s, data)
       return (
         <>
-          <Head s={s} />
-          <ul className="flex flex-wrap justify-center gap-10">
-            {mentorsOf(s, data).map((x, i) => (
-              <li key={x.id} className="flex w-[240px] flex-col gap-4 text-center">
-                <span className="h-[320px]">
-                  <Portrait teacher={x} tint={i} />
-                </span>
-                <b className="text-[22px] leading-tight">{x.fullName}</b>
-              </li>
-            ))}
-          </ul>
+          <div className="clear">
+            <Head s={s} />
+          </div>
+          {/* One or two mentors would only be copies of each other in the fan. */}
+          {list.length > 2 ? (
+            <MentorCoverflow key={list.map((x) => x.id).join()} teachers={list} />
+          ) : (
+            <ul className="flex flex-wrap justify-center gap-10">
+              {list.map((x, i) => (
+                <li key={x.id} className="flex w-[240px] flex-col gap-4 text-center">
+                  <span className="h-[320px]">
+                    <Portrait teacher={x} tint={i} />
+                  </span>
+                  <b className="text-[22px] leading-tight">{x.fullName}</b>
+                </li>
+              ))}
+            </ul>
+          )}
         </>
       )
+    }
     case 'reviews': {
       const list = reviewsOf(s, data)
       return (
