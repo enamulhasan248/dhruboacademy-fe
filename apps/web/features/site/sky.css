@@ -589,6 +589,141 @@ html:has(.page-head) .trails {
   }
 }
 
+/* ---- the footer: a lit horizon that rises over the page, narrow at first, as it is scrolled to ---- */
+@property --sweep {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 360deg;
+}
+.footer {
+  --ground: color-mix(in srgb, var(--night) 42%, var(--color-black));
+  position: relative;
+  isolation: isolate;
+  margin-top: auto;
+  padding: 270px 20px 32px;
+  overflow: clip;
+}
+.footer-ground {
+  position: absolute;
+  /* Past the bottom, so only its top edge is lit. */
+  inset: 90px -12% -90px;
+  z-index: -1;
+  border-radius: 50% 50% 0 0 / 150px 150px 0 0;
+  background: var(--ground);
+  box-shadow:
+    0 -1px 6px color-mix(in srgb, var(--signal) 70%, transparent),
+    0 -18px 70px color-mix(in srgb, var(--signal) 38%, transparent),
+    inset 0 14px 60px color-mix(in srgb, var(--signal) 30%, transparent);
+  transform-origin: bottom;
+  pointer-events: none;
+}
+.footer-top {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 48px 32px;
+  align-items: center;
+}
+.footer-title {
+  grid-column: 1 / -1;
+  max-width: 14ch;
+  text-wrap: balance;
+  font-size: clamp(var(--text-5xl), 4.9vw, var(--text-8xl));
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+.footer .rise {
+  display: inline-block;
+}
+.footer-mark {
+  position: relative;
+  justify-self: center;
+  width: min(100%, 400px);
+  filter: drop-shadow(0 0 28px color-mix(in srgb, var(--signal) 45%, transparent));
+  /* The light behind it. */
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -45% -60% -75%;
+    background: radial-gradient(
+      closest-side,
+      color-mix(in srgb, var(--signal) 46%, transparent),
+      color-mix(in srgb, var(--signal) 20%, transparent) 45%,
+      transparent
+    );
+    pointer-events: none;
+  }
+  i {
+    position: relative;
+    display: block;
+    aspect-ratio: 1;
+    background: linear-gradient(var(--ink), color-mix(in srgb, var(--ink) 70%, var(--signal)));
+    mask:
+      conic-gradient(from 215deg, #000 var(--sweep), transparent calc(var(--sweep) + 40deg)),
+      url('/brand/logo-mark-large.webp') center / contain no-repeat;
+    mask-composite: intersect;
+  }
+}
+.footer .footer-end {
+  display: grid;
+  gap: 28px;
+  margin-top: 64px;
+  padding-top: 26px;
+  border-top: 1px solid var(--color-line);
+}
+@media (width >= 62.5rem) {
+  .footer-top {
+    grid-template-columns: 1.5fr 0.8fr 1.1fr;
+  }
+  .footer-title {
+    grid-column: auto;
+  }
+  .footer .footer-end {
+    grid-template-columns: 1fr auto 1fr;
+    align-items: end;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .footer-ground {
+    animation: horizon linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 90%;
+  }
+  /* Without scripts nothing would start them. */
+  @media (scripting: enabled) {
+    .footer .rise {
+      animation: come-in 800ms var(--ease-out-strong) calc(250ms + var(--i) * 70ms) both paused;
+    }
+    .footer-mark::before {
+      animation: fade 1400ms ease both paused;
+    }
+    .footer-mark i {
+      animation: sweep 1700ms cubic-bezier(0.5, 0, 0.15, 1) 150ms both paused;
+    }
+    .footer[data-seen] :is(.rise, .footer-mark i),
+    .footer[data-seen] .footer-mark::before {
+      animation-play-state: running;
+    }
+  }
+}
+@keyframes horizon {
+  from {
+    transform: translateY(70px) scaleX(0.5);
+  }
+}
+@keyframes come-in {
+  from {
+    opacity: 0;
+    filter: blur(10px);
+    transform: translateY(18px);
+  }
+}
+@keyframes sweep {
+  from {
+    --sweep: -40deg;
+  }
+}
+
 /* ---- phones ---- */
 @media (width < 48rem) {
   .hero {

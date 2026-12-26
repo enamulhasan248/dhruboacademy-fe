@@ -1,5 +1,5 @@
 import { Suspense } from 'react'
-import { homePage } from '@/lib/api/public'
+import { homePage, sitePage } from '@/lib/api/public'
 import { footerOf } from '@/features/site/home-page'
 import { Footer } from './public-header'
 
@@ -16,5 +16,6 @@ export function SiteFooter() {
 }
 
 async function LiveFooter() {
-  return <Footer content={footerOf((await homePage())?.content)} />
+  const [home, contact] = await Promise.all([homePage(), sitePage('contact')])
+  return <Footer content={footerOf(home?.content)} email={contact?.email} />
 }

@@ -229,7 +229,7 @@ export const DEFAULT_FOOTER: FooterSection = {
   ).map(([page, label]) => ({ page, label, on: true })),
   pay: true,
   payNote: '100% secure payment partners',
-  copy: '© 2026 Dhrubo Academy. All rights reserved.',
+  copy: '© 2026 Dhrubo Academy.',
 }
 
 /** Built-in home page: shown until an admin publishes one (today's board layout). */
@@ -431,6 +431,9 @@ export function newSection(type: (typeof EXTRA)[number], id: string): BodySectio
 
 export const footerOf = (c: HomePageContent | null | undefined) =>
   (c?.sections.find((s) => s.type === 'footer') as FooterSection | undefined) ?? DEFAULT_FOOTER
+
+/** The copyright line without its own “All rights reserved”: the footer adds that, with the credit. */
+export const copyLine = (copy: string) => copy.replace(/\s*all rights reserved\.?\s*$/i, '')
 
 // ---- what a section shows ----
 /** Published courses a course section shows, in order (unpublished or unknown ones never show). */

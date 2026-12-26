@@ -48,6 +48,8 @@
   --color-azure: #86b6ff;
   --color-leaf: #2fe3b4;
   --color-cream: #f3ecdc;
+  /* TrevioIT's orange, a little lighter to stay readable on the footer's glow. */
+  --color-trevio: #ff7d1f;
   --color-glass: #16244f;
   --color-glass-edge: transparent;
   --color-glass-hover: #1f3067;

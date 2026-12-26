@@ -1,6 +1,7 @@
 import type { CourseSummary } from '@/lib/api/types'
 import {
   contrastOf,
+  copyLine,
   coursesFor,
   DEFAULT_HOME,
   homeProblems,
@@ -76,4 +77,9 @@ it('blocks unreadable custom colours, missing required sections and a footer out
     sections: [DEFAULT_HOME.sections.at(-1)!, ...DEFAULT_HOME.sections.slice(0, -1)],
   }
   expect(homeProblems(footerFirst, catalog)).toEqual([{ section: 0, code: 'footerLast' }])
+})
+
+it('leaves “All rights reserved” to the footer, which adds it with the credit', () => {
+  expect(copyLine('© 2026 Dhrubo Academy. All rights reserved.')).toBe('© 2026 Dhrubo Academy.')
+  expect(copyLine('© 2026 Dhrubo Academy.')).toBe('© 2026 Dhrubo Academy.')
 })
