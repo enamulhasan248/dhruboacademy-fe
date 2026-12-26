@@ -91,11 +91,11 @@ export default function SitePagesPage() {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         {RULES.map(([icon, key]) => (
           <Card key={key}>
-            <span className="flex size-9 items-center justify-center rounded-[10px] border border-glass-edge bg-surface text-accent">
+            <span className="flex size-9 items-center justify-center rounded-lg border border-glass-edge bg-surface text-accent">
               <Icon name={icon} size={18} />
             </span>
             <h3 className="text-base">{t(`rules.${key}`)}</h3>
-            <p className="text-[12px] text-muted">{t(`rules.${key}Body`)}</p>
+            <p className="text-sm text-muted">{t(`rules.${key}Body`)}</p>
           </Card>
         ))}
       </div>

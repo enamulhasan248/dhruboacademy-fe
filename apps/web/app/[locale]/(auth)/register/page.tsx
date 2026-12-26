@@ -30,7 +30,7 @@ export default function RegisterPage() {
 
   return (
     <>
-      <h1 className="text-[28px]">{t('registerTitle')}</h1>
+      <h1 className="text-3xl">{t('registerTitle')}</h1>
       {error != null && !taken && !fields.password && (
         <Banner tone="error">{errorMessage(error)}</Banner>
       )}
@@ -78,7 +78,7 @@ export default function RegisterPage() {
             error={taken ? errorMessage(error) : fields.email && t('fieldInvalid')}
           />
           {taken && (
-            <p className="flex gap-2 text-[12px]">
+            <p className="flex gap-2 text-sm">
               <TextLink href="/login">{t('loginLink')}</TextLink>
               {t('or')}
               <TextLink href="/forgot">{t('forgotLink')}</TextLink>

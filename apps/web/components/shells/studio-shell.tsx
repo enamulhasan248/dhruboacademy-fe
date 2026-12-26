@@ -41,7 +41,7 @@ export function StudioShell({ children }: { children: ReactNode }) {
   }, [user, router])
   const role = current?.myRole ?? (user?.role === 'PLATFORM_ADMIN' ? 'PLATFORM_ADMIN' : 'TEACHER')
   const item = (on: boolean) =>
-    `relative isolate flex items-center gap-3 rounded-[12px] px-3 py-3 text-base whitespace-nowrap sm:justify-center lg:justify-start lg:px-4 ${on ? 'font-semibold text-white' : 'font-medium text-body hover:bg-hover hover:text-ink'}`
+    `relative isolate flex items-center gap-3 rounded-xl px-3 py-3 text-base whitespace-nowrap sm:justify-center lg:justify-start lg:px-4 ${on ? 'font-semibold text-white' : 'font-medium text-body hover:bg-hover hover:text-ink'}`
   return (
     <div className="flex min-h-dvh flex-col sm:flex-row">
       <nav
@@ -50,10 +50,10 @@ export function StudioShell({ children }: { children: ReactNode }) {
       >
         <Link
           href="/studio"
-          className="mb-4 hidden items-center gap-3 rounded-[12px] bg-chip p-3 sm:flex sm:justify-center lg:justify-start"
+          className="mb-4 hidden items-center gap-3 rounded-xl bg-chip p-3 sm:flex sm:justify-center lg:justify-start"
         >
           <LogoMark size={28} />
-          <span className="hidden text-[19px] font-bold tracking-tight text-accent lg:inline">
+          <span className="hidden text-xl font-bold tracking-tight text-accent lg:inline">
             {t('studio')}
           </span>
         </Link>
@@ -70,7 +70,7 @@ export function StudioShell({ children }: { children: ReactNode }) {
               <motion.span
                 layoutId="studio-nav"
                 transition={{ type: 'spring', duration: 0.35, bounce: 0.15 }}
-                className="absolute inset-0 -z-10 rounded-[12px] bg-cta"
+                className="absolute inset-0 -z-10 rounded-xl bg-cta"
               />
             )}
             <Icon name={icon} />

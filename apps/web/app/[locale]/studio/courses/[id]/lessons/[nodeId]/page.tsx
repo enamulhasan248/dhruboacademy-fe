@@ -262,7 +262,7 @@ function Editor({
                   <b>{main.originalFilename}</b>
                 </div>
               ) : (
-                <p className="text-[12px] text-muted">{t('needsFile')}</p>
+                <p className="text-sm text-muted">{t('needsFile')}</p>
               )}
               <Can perm="studio.media.upload">
                 <MediaUpload

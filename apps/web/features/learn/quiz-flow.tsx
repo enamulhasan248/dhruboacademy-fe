@@ -66,7 +66,7 @@ function QuizIntro({
         const pass = Number(q.passPercent)
         return (
           <div className="flex flex-col gap-5">
-            <h1 className="text-[clamp(28px,3.4vw,46px)] leading-[1.08] text-balance">{q.title}</h1>
+            <h1 className="text-title leading-[1.08] text-balance">{q.title}</h1>
             <div className="flex flex-wrap gap-x-12 gap-y-5">
               {[
                 [t('questions'), q.questionCount],
@@ -83,8 +83,8 @@ function QuizIntro({
                 [t('passMark'), pass ? `${pass}%` : t('noPassMark')],
               ].map(([label, value]) => (
                 <div key={String(label)} className="flex flex-col gap-1">
-                  <b className="text-[34px] leading-none tracking-tight">{value}</b>
-                  <span className="text-[15px] text-body">{label}</span>
+                  <b className="text-4xl leading-none tracking-tight">{value}</b>
+                  <span className="text-base text-body">{label}</span>
                 </div>
               ))}
             </div>
@@ -113,7 +113,7 @@ function QuizIntro({
             )}
             {q.inProgressAttemptId && <Banner tone="info">{t('unfinished')}</Banner>}
             {usedUp && (
-              <p className="text-[12px] text-muted">{t('usedUp', { max: q.maxAttempts ?? 0 })}</p>
+              <p className="text-sm text-muted">{t('usedUp', { max: q.maxAttempts ?? 0 })}</p>
             )}
             {start.isError && <Banner tone="error">{errorMessage(start.error)}</Banner>}
             <div className="flex flex-wrap gap-3">
@@ -267,17 +267,17 @@ function AttemptForm({
           <span className="sr-only">
             {t('questionOf', { n: i + 1, total: attempt.questions.length })}
           </span>
-          <div className="text-[clamp(22px,2.6vw,34px)] leading-[1.2] font-bold text-balance">
+          <div className="text-[length:clamp(var(--text-2xl),2.6vw,var(--text-4xl))] leading-[1.2] font-bold text-balance">
             <RichText doc={q.prompt} />
           </div>
-          <p className="mt-2 mb-2 text-[15px] text-muted">
+          <p className="mt-2 mb-2 text-base text-muted">
             {multi ? t('chooseAll') : t('chooseOne')}
           </p>
         </div>
         {q.options.map((o) => (
           <label
             key={o.id}
-            className="flex cursor-pointer items-center gap-4 rounded-[16px] bg-glass px-5 py-4 text-[17px] font-medium transition-colors duration-150 hover:bg-surface has-checked:bg-cta has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"
+            className="flex cursor-pointer items-center gap-4 rounded-2xl bg-glass px-5 py-4 text-lg font-medium transition-colors duration-150 hover:bg-surface has-checked:bg-cta has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"
           >
             <input
               type={multi ? 'checkbox' : 'radio'}
@@ -340,19 +340,19 @@ function QuizResult({
     <div className="flex flex-col gap-5">
       <div
         data-theme="paper"
-        className={`flex animate-fade-in flex-col gap-3 rounded-[20px] p-6 sm:p-10 ${pass && !passed ? 'bg-amber' : 'bg-leaf'}`}
+        className={`flex animate-fade-in flex-col gap-3 rounded-glass p-6 sm:p-10 ${pass && !passed ? 'bg-amber' : 'bg-leaf'}`}
       >
-        <h1 className="text-[20px]">{t('resultTitle')}</h1>
+        <h1 className="text-xl">{t('resultTitle')}</h1>
         <div className="text-[clamp(84px,13vw,168px)] leading-[0.85] font-bold tracking-[-0.05em]">
           {pct}%
         </div>
         {pass > 0 && (
-          <p className="mt-2 text-[20px] font-semibold">
+          <p className="mt-2 text-xl font-semibold">
             {passed ? t('passed') : t('notPassed', { pass })}
           </p>
         )}
       </div>
-      <h2 className="mt-3 text-[26px]">{t('review')}</h2>
+      <h2 className="mt-3 text-3xl">{t('review')}</h2>
       {attempt.questions.map((q, k) => {
         const chosen = q.options
           .filter((o) => q.selectedOptionIds.includes(o.id))
@@ -361,7 +361,7 @@ function QuizResult({
         return (
           <Card key={q.id}>
             <Label>{t('questionN', { n: k + 1 })}</Label>
-            <h3 className="text-[19px]">{plainText(q.prompt)}</h3>
+            <h3 className="text-xl">{plainText(q.prompt)}</h3>
             <div className="flex flex-wrap gap-2">
               <Tag color={q.isCorrect ? 'bg-mint' : 'bg-red'}>
                 {t('yourAnswer', { a: chosen.join(', ') || '—' })}

@@ -40,7 +40,7 @@ export default function EarningsPage() {
                 <Kpi label={t('paidOut')} value={f.money(e.paidOut)} />
                 <Kpi label={t('balance')} value={f.money(e.balance)} />
               </div>
-              <h2 className="pt-3 text-[24px]">{t('perCourse')}</h2>
+              <h2 className="pt-3 text-2xl">{t('perCourse')}</h2>
               <DataTable
                 rows={[...byCourse.entries()]}
                 rowKey={([k]) => k}
@@ -61,7 +61,7 @@ export default function EarningsPage() {
                   },
                 ]}
               />
-              <h2 className="pt-3 text-[24px]">{t('payouts')}</h2>
+              <h2 className="pt-3 text-2xl">{t('payouts')}</h2>
               <DataTable
                 rows={e.payouts}
                 rowKey={(p) => p.id}
@@ -78,7 +78,7 @@ export default function EarningsPage() {
                   { key: 's', header: t('status'), cell: (p) => <StatusBadge status={p.status} /> },
                 ]}
               />
-              <h2 className="pt-3 text-[24px]">{t('entries')}</h2>
+              <h2 className="pt-3 text-2xl">{t('entries')}</h2>
               <DataTable
                 rows={e.earnings.slice(0, 50)}
                 rowKey={(x) => x.id}

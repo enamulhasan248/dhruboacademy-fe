@@ -24,7 +24,7 @@ export function StudioCourseCard({ course }: { course: StudioCourse }) {
             <Tag color="bg-yellow">{t('nav.role.COURSE_ADMIN')}</Tag>
           )}
         </div>
-        <h3 className="text-[21px] leading-tight">
+        <h3 className="text-xl leading-tight">
           <Link href={`/studio/courses/${course.id}`} className="after:absolute after:inset-0">
             {course.title}
           </Link>

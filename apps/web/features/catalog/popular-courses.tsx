@@ -104,7 +104,7 @@ export function PopularCourses({
       {chips && courses.length > 1 && (
         <Subjects label={t('allScience')} value={f} onChange={setF} />
       )}
-      {!match.length && <p className="text-center text-[16px] text-body">{t('noSubject')}</p>}
+      {!match.length && <p className="text-center text-base text-body">{t('noSubject')}</p>}
       {/* The row comes in from the right as the page scrolls to it, and runs to both edges of the screen. */}
       <motion.div ref={row} style={{ x: still ? 0 : x }} className="bleed">
         <div

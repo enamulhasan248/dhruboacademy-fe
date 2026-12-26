@@ -12,7 +12,7 @@ export const paletteFor = (s: string) => PALETTE[hash(s) % PALETTE.length]
 
 /** Small quiet label over a value. */
 export function Label({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={`text-[13px] font-medium text-muted ${className ?? ''}`}>{children}</div>
+  return <div className={`text-sm font-medium text-muted ${className ?? ''}`}>{children}</div>
 }
 
 /** Prototype `tag`. */
@@ -172,7 +172,7 @@ export function Banner({
   return (
     <div
       role={tone === 'error' ? 'alert' : 'status'}
-      className={`flex animate-fade-in flex-wrap items-center gap-3 rounded-[14px] border border-glass-edge px-4 py-3 text-sm font-medium ${TONES[tone]}`}
+      className={`flex animate-fade-in flex-wrap items-center gap-3 rounded-rule border border-glass-edge px-4 py-3 text-sm font-medium ${TONES[tone]}`}
     >
       <Icon name={tone === 'error' || tone === 'warning' ? 'alert' : 'check'} />
       <div className="min-w-40 flex-1">{children}</div>
@@ -223,7 +223,7 @@ export function EmptyState({
       >
         <Icon name="book" size={26} />
       </div>
-      <h3 className="text-lg sm:text-[19px]">{title}</h3>
+      <h3 className="text-lg sm:text-xl">{title}</h3>
       {body && <p className="max-w-[420px] text-sm text-muted">{body}</p>}
       {action}
     </div>
@@ -244,7 +244,7 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
       >
         <Icon name="alert" size={26} />
       </div>
-      <h3 className="text-lg sm:text-[19px]">{t('errorTitle')}</h3>
+      <h3 className="text-lg sm:text-xl">{t('errorTitle')}</h3>
       <p className="max-w-[420px] text-sm text-muted">{message}</p>
       {onRetry && (
         <Button size="sm" onClick={onRetry}>
@@ -268,7 +268,7 @@ export function PageHeader({
   return (
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div className="flex flex-col gap-1">
-        <h1 className="text-[28px] text-balance sm:text-[38px]">{title}</h1>
+        <h1 className="text-3xl text-balance sm:text-5xl">{title}</h1>
         {sub && <p className="text-base text-body">{sub}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
@@ -295,9 +295,7 @@ export function Kpi({
   return (
     <div className="flex min-w-0 flex-col justify-between gap-3 glass p-5">
       <Label>{label}</Label>
-      <div className="text-[28px] leading-none font-bold tracking-tight sm:text-[38px]">
-        {value}
-      </div>
+      <div className="text-3xl leading-none font-bold tracking-tight sm:text-5xl">{value}</div>
       {delta != null && (
         <div className={`text-xs font-bold ${bad ? 'text-error' : 'text-ok'}`}>
           {delta > 0 ? '+' : ''}

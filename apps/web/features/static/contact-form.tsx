@@ -74,7 +74,7 @@ export function ContactForm({
   const fields = fieldErrors(m.error)
   return (
     <div className="flex flex-col gap-5 glass p-6 sm:p-9">
-      <h2 className="text-[26px] sm:text-[32px]">{L(T.title)}</h2>
+      <h2 className="text-3xl sm:text-4xl">{L(T.title)}</h2>
       {sent ? (
         <div className="flex animate-fade-in flex-col items-start gap-3.5 py-[18px]" role="status">
           <span className="flex size-[52px] items-center justify-center rounded-full bg-cta text-white">
@@ -144,7 +144,7 @@ export function ContactForm({
           </Button>
         </form>
       )}
-      {!sent && note && <p className="text-[15px] text-muted">{note}</p>}
+      {!sent && note && <p className="text-base text-muted">{note}</p>}
     </div>
   )
 }

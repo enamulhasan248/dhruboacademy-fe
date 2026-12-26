@@ -59,7 +59,7 @@ export default function FirstLoginPage() {
   const pw = fieldErrors(m.error).newPassword ?? fieldErrors(m.error).password
   return (
     <>
-      <h1 className="text-[28px]">{t('welcome', { name: user.fullName.split(' ')[0] })}</h1>
+      <h1 className="text-3xl">{t('welcome', { name: user.fullName.split(' ')[0] })}</h1>
       <p>{t('tempNote')}</p>
       {m.isError && !pw && <Banner tone="error">{errorMessage(m.error)}</Banner>}
       <form

@@ -244,7 +244,7 @@ function Editor({
         <div className="flex flex-col gap-2">
           <nav
             aria-label={t('breadcrumb')}
-            className="flex items-center gap-1.5 text-[12px] text-muted"
+            className="flex items-center gap-1.5 text-sm text-muted"
           >
             <Link href="/admin/site-pages" className="hover:text-ink">
               {t('title')}
@@ -253,7 +253,7 @@ function Editor({
             <span>{name}</span>
           </nav>
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-[20px] sm:text-[24px]">{t('editTitle', { page: name })}</h1>
+            <h1 className="text-xl sm:text-2xl">{t('editTitle', { page: name })}</h1>
             <span key={`${dirty}-${draftMatches}`} className="inline-flex animate-pop">
               {status}
             </span>
@@ -379,7 +379,7 @@ function Editor({
           {SCHEMA[page].map((sec) => (
             <Card key={sec.id}>
               <div className="flex items-center justify-between">
-                <h2 className="text-[14px]">{t(`sections.${sec.id}` as 'sections.heroText')}</h2>
+                <h2 className="text-base">{t(`sections.${sec.id}` as 'sections.heroText')}</h2>
               </div>
               {sec.image && (
                 <>
@@ -412,9 +412,9 @@ function Editor({
 
         <div className="flex min-w-0 flex-col gap-2.5 xl:sticky xl:top-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="flex items-center gap-2 text-[12px] font-semibold">
+            <span className="flex items-center gap-2 text-sm font-semibold">
               {t('livePreview')}
-              <span className="size-[7px] animate-pulse rounded-full bg-[#10b981]" aria-hidden />
+              <span className="size-[7px] animate-pulse rounded-full bg-ok" aria-hidden />
             </span>
             <div className="flex flex-wrap gap-1.5">
               {(['desktop', 'phone'] as const).map((x) => (
@@ -480,7 +480,7 @@ function ChangedDot() {
   return (
     <span
       title={t('changed')}
-      className="absolute top-1.5 -left-3 size-1.5 rounded-full bg-[#f59e0b]"
+      className="absolute top-1.5 -left-3 size-1.5 rounded-full bg-amber"
     />
   )
 }
@@ -614,7 +614,7 @@ export function ImageSlot({
   return (
     <div className="flex min-w-0 flex-col gap-2">
       <div className="flex items-center justify-between">
-        <span className="text-[12px] font-semibold">
+        <span className="text-sm font-semibold">
           {label}
           {required && <span className="text-error"> *</span>}
         </span>

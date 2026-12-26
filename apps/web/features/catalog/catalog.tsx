@@ -94,7 +94,7 @@ export function Catalog() {
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder={t('searchPlaceholder')}
-            className="min-w-0 flex-1 bg-transparent px-1 py-2.5 text-[17px] text-ink outline-none placeholder:text-muted focus-visible:shadow-none!"
+            className="min-w-0 flex-1 bg-transparent px-1 py-2.5 text-lg text-ink outline-none placeholder:text-muted focus-visible:shadow-none!"
           />
           <Button type="submit" variant="primary">
             {t('explore')}
@@ -114,7 +114,7 @@ export function Catalog() {
               type="button"
               aria-pressed={query.tag === tag}
               onClick={() => replace({ tag: query.tag === tag ? null : tag })}
-              className={`rounded-full px-3.5 py-1.5 text-[15px] font-medium ${query.tag === tag ? 'bg-cta text-white' : 'bg-chip text-body hover:bg-glow hover:text-ink'}`}
+              className={`rounded-full px-3.5 py-1.5 text-base font-medium ${query.tag === tag ? 'bg-cta text-white' : 'bg-chip text-body hover:bg-glow hover:text-ink'}`}
             >
               #{tag}
             </button>
@@ -123,7 +123,7 @@ export function Catalog() {
       )}
       {query.tag && (
         <div className="flex animate-fade-in items-center justify-between gap-3 glass py-3 pr-4 pl-5">
-          <span className="flex items-center gap-2 text-[16px]">
+          <span className="flex items-center gap-2 text-base">
             <Icon name="search" size={16} />
             {t.rich('taggedWith', { tag: query.tag, b: (x) => <b>#{x}</b> })}
           </span>
@@ -184,7 +184,7 @@ export function Catalog() {
                 total={page.total}
                 onPage={(p) => replace({ page: String(p) })}
               />
-              <p className="text-center text-[15px] text-muted" aria-live="polite">
+              <p className="text-center text-base text-muted" aria-live="polite">
                 {t('showing', { n: list.length, total: page.total })}
               </p>
             </>

@@ -114,7 +114,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
     <div className="flex flex-col gap-0.5 pb-2">
       {groups.map(([group, items]) => (
         <div key={group}>
-          <div className="px-3 pt-5 pb-1.5 text-[13px] text-muted">
+          <div className="px-3 pt-5 pb-1.5 text-sm text-muted">
             {t(`group.${group as 'overview'}`)}
           </div>
           {items.map(([href, key, icon]) => (
@@ -123,13 +123,13 @@ export function AdminShell({ children }: { children: ReactNode }) {
               href={href}
               onClick={() => setOpen(false)}
               aria-current={href === active ? 'page' : undefined}
-              className={`relative isolate flex items-center gap-3 rounded-[8px] px-3 py-2 text-[15px] ${href === active ? 'font-semibold text-accent' : 'text-body hover:bg-hover hover:text-ink'}`}
+              className={`relative isolate flex items-center gap-3 rounded-lg px-3 py-2 text-base ${href === active ? 'font-semibold text-accent' : 'text-body hover:bg-hover hover:text-ink'}`}
             >
               {href === active && (
                 <motion.span
                   layoutId="admin-nav"
                   transition={{ type: 'spring', duration: 0.3, bounce: 0.1 }}
-                  className="absolute inset-0 -z-10 rounded-[8px] bg-chip"
+                  className="absolute inset-0 -z-10 rounded-lg bg-chip"
                 />
               )}
               <Icon name={icon} size={17} />
@@ -148,7 +148,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
       >
         <div className="hidden h-10 items-center gap-2.5 px-2 sm:flex">
           <LogoMark size={28} />
-          <span className="text-[18px] font-bold tracking-tight">{t('console')}</span>
+          <span className="text-lg font-bold tracking-tight">{t('console')}</span>
         </div>
         <button
           type="button"
@@ -184,7 +184,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
               name="q"
               type="search"
               placeholder={t('searchPlaceholder')}
-              className={`${inputClass()} rounded-[8px]! bg-chip! py-2.5! pl-10!`}
+              className={`${inputClass()} rounded-lg! bg-chip! py-2.5! pl-10!`}
             />
             <Icon name="search" size={15} className="absolute top-[14px] left-[14px] text-muted" />
           </form>
@@ -197,7 +197,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
           >
             <Icon name="bell" size={21} />
             {count > 0 && (
-              <span className="absolute -top-0.5 -right-1.5 rounded-full bg-cta px-[5px] py-px text-[10px] font-bold text-white">
+              <span className="absolute -top-0.5 -right-1.5 rounded-full bg-cta px-[5px] py-px text-xs font-bold text-white">
                 {count}
               </span>
             )}

@@ -62,7 +62,7 @@ export function DataTable<T>({
                 <th
                   key={c.key}
                   scope="col"
-                  className={`border-b border-line px-4 py-3 text-[13px] font-medium whitespace-nowrap text-muted ${c.numeric ? 'text-right' : 'text-left'}`}
+                  className={`border-b border-line px-4 py-3 text-sm font-medium whitespace-nowrap text-muted ${c.numeric ? 'text-right' : 'text-left'}`}
                 >
                   {c.header}
                 </th>
@@ -124,7 +124,7 @@ export function Pager({
   const from = (page - 1) * pageSize + 1
   return (
     <nav aria-label={t('pagination')} className="flex flex-wrap items-center justify-between gap-3">
-      <p className="text-[12px] text-muted">
+      <p className="text-sm text-muted">
         {t('range', { from, to: Math.min(total, page * pageSize), total })}
       </p>
       <div className="flex gap-1.5">

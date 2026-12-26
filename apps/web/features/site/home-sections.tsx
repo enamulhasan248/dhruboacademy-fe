@@ -111,9 +111,9 @@ function Frame({ s, pad, children }: { s: BodySection; pad?: string; children: R
   const y = s.style
   const panel = {
     page: '',
-    glass: 'rounded-[28px] bg-(--raised) px-5 py-10 @3xl:p-14',
-    tint: 'rounded-[28px] bg-(--raised)/60 px-5 py-10 @3xl:p-14',
-    color: 'rounded-[28px] bg-(--s) px-5 py-10 text-ink @3xl:p-14',
+    glass: 'rounded-3xl bg-(--raised) px-5 py-10 @3xl:p-14',
+    tint: 'rounded-3xl bg-(--raised)/60 px-5 py-10 @3xl:p-14',
+    color: 'rounded-3xl bg-(--s) px-5 py-10 text-ink @3xl:p-14',
   }[y.bg]
   const ink = INK[toneFor(y, 'dark')]
   const vars =
@@ -144,10 +144,10 @@ function Head({ s, left = s.style.align === 'left' }: { s: BodySection; left?: b
     <div
       className={`flex flex-col gap-4 ${left ? 'items-start text-left' : 'items-center text-center'}`}
     >
-      {kicker && <p className="text-[17px] font-semibold text-link">{kicker}</p>}
+      {kicker && <p className="text-lg font-semibold text-link">{kicker}</p>}
       {s.title && <h2 className="title">{s.title}</h2>}
       {s.sub && (
-        <p className="max-w-[46ch] text-[18px] leading-snug text-pretty text-body @3xl:text-[21px]">
+        <p className="max-w-[46ch] text-lg leading-snug text-pretty text-body @3xl:text-xl">
           {s.sub}
         </p>
       )}
@@ -160,7 +160,7 @@ const paras = (t: string) =>
     .split(/\n\s*\n/)
     .filter((x) => x.trim())
     .map((x, i) => (
-      <p key={i} className="max-w-[60ch] text-[18px] leading-relaxed text-body">
+      <p key={i} className="max-w-[60ch] text-lg leading-relaxed text-body">
         {x.trim()}
       </p>
     ))
@@ -186,7 +186,7 @@ function Btn({
 }) {
   const href = b.label ? hrefOf(b.link, catalog) : null
   if (!href) return null
-  const cls = `${buttonClass({ variant: 'primary' })} text-[17px]! ${className ?? ''}`
+  const cls = `${buttonClass({ variant: 'primary' })} text-lg! ${className ?? ''}`
   return b.link.kind === 'url' ? (
     <a href={href} target="_blank" rel="noopener noreferrer" className={cls}>
       {b.label}
@@ -274,7 +274,7 @@ function Body({ s, data }: { s: BodySection; data: HomeData }) {
                   <span className="h-[320px]">
                     <Portrait teacher={x} tint={i} />
                   </span>
-                  <b className="text-[22px] leading-tight">{x.fullName}</b>
+                  <b className="text-2xl leading-tight">{x.fullName}</b>
                 </li>
               ))}
             </ul>
@@ -294,8 +294,8 @@ function Body({ s, data }: { s: BodySection; data: HomeData }) {
     case 'features': {
       const item = (x: (typeof s.items)[number]) => (
         <>
-          <h3 className="text-[27px] leading-[1.08] text-balance @3xl:text-[40px]">{x.t}</h3>
-          {x.s && <p className="mt-2 text-[17px] text-body @3xl:text-[19px]">{x.s}</p>}
+          <h3 className="text-3xl leading-[1.08] text-balance @3xl:text-5xl">{x.t}</h3>
+          {x.s && <p className="mt-2 text-lg text-body @3xl:text-xl">{x.s}</p>}
         </>
       )
       // Two columns: one either side of the line that joins them. More: a plain grid.
@@ -339,7 +339,7 @@ function Body({ s, data }: { s: BodySection; data: HomeData }) {
     }
     case 'imageText': {
       const pic = (
-        <div className="overflow-hidden rounded-[20px]">
+        <div className="overflow-hidden rounded-glass">
           <Picture img={s.img} alt={s.alt} className="aspect-video w-full object-cover" />
         </div>
       )
@@ -374,10 +374,10 @@ function Body({ s, data }: { s: BodySection; data: HomeData }) {
           >
             {s.items.map((x, i) => (
               <li key={i} className="flex flex-col items-center gap-2 text-center">
-                <b className="text-[46px] leading-none font-bold tracking-[-.04em] text-ink @3xl:text-[88px]">
+                <b className="text-6xl leading-none font-bold tracking-[-.04em] text-ink @3xl:text-8xl">
                   {x.v}
                 </b>
-                <span className="text-[17px] text-body">{x.l}</span>
+                <span className="text-lg text-body">{x.l}</span>
               </li>
             ))}
           </ul>
@@ -397,7 +397,7 @@ function Body({ s, data }: { s: BodySection; data: HomeData }) {
           <Faq
             items={s.items.map((x) => [
               x.q,
-              <p key={x.q} className="text-[17px] text-body">
+              <p key={x.q} className="text-lg text-body">
                 {x.a}
               </p>,
             ])}
@@ -411,12 +411,12 @@ function Body({ s, data }: { s: BodySection; data: HomeData }) {
           <ul className={`grid grid-cols-1 gap-5 @md:grid-cols-2 ${COLS[s.cols]}`}>
             {s.items.map((x, i) => {
               const href = hrefOf(x.link, catalog)
-              const title = <h3 className="text-[24px]">{x.t}</h3>
+              const title = <h3 className="text-2xl">{x.t}</h3>
               return (
                 <li key={i} className="course group relative flex flex-col gap-4">
                   {x.img.startsWith('/art/course-') ? (
                     <span
-                      className="poster aspect-video w-full rounded-[20px]"
+                      className="poster aspect-video w-full rounded-glass"
                       style={{ background: groundOf(x.t) }}
                     >
                       <SubjectArt
@@ -431,7 +431,7 @@ function Body({ s, data }: { s: BodySection; data: HomeData }) {
                         src={x.img}
                         alt=""
                         loading="lazy"
-                        className="aspect-video w-full rounded-[20px] object-cover"
+                        className="aspect-video w-full rounded-glass object-cover"
                       />
                     )
                   )}
@@ -452,7 +452,7 @@ function Body({ s, data }: { s: BodySection; data: HomeData }) {
                     ) : (
                       title
                     )}
-                    {x.s && <p className="text-[16px] text-body">{x.s}</p>}
+                    {x.s && <p className="text-base text-body">{x.s}</p>}
                   </div>
                 </li>
               )

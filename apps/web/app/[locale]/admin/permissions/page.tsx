@@ -63,12 +63,12 @@ export default function PermissionsPage() {
         ).map(([icon, title, body]) => (
           <Card key={title}>
             <div className="flex items-center gap-2.5">
-              <span className="flex size-[34px] items-center justify-center rounded-[10px] border border-glass-edge bg-surface text-accent">
+              <span className="flex size-[34px] items-center justify-center rounded-lg border border-glass-edge bg-surface text-accent">
                 <Icon name={icon} size={17} />
               </span>
               <h3 className="text-sm">{title}</h3>
             </div>
-            <p className="text-[11.5px] text-muted">{body}</p>
+            <p className="text-xs text-muted">{body}</p>
           </Card>
         ))}
       </div>
@@ -111,7 +111,7 @@ export default function PermissionsPage() {
                     <Avatar name={u.fullName} size={32} />
                     <span className="flex flex-col">
                       <b className="font-semibold">{u.fullName}</b>
-                      <span className="text-[11px] text-muted">{u.email}</span>
+                      <span className="text-xs text-muted">{u.email}</span>
                     </span>
                   </span>
                 ),
@@ -125,7 +125,7 @@ export default function PermissionsPage() {
                     <span className="flex-1">
                       <ProgressBar percent={(u.permissions.length / total) * 100} />
                     </span>
-                    <span className="text-[11px] font-semibold whitespace-nowrap">
+                    <span className="text-xs font-semibold whitespace-nowrap">
                       {u.permissions.length} / {total}
                     </span>
                   </span>
@@ -147,7 +147,7 @@ export default function PermissionsPage() {
                         <Tag color="bg-mint">{t('sameAsTemplate')}</Tag>
                       )}
                       {(u.permissionsFrom ?? 0) < tpl.version && (
-                        <span className="text-[11px] text-muted">
+                        <span className="text-xs text-muted">
                           {t('copiedFrom', { from: u.permissionsFrom ?? 0, now: tpl.version })}
                         </span>
                       )}

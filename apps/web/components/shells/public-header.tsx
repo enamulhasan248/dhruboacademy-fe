@@ -145,14 +145,14 @@ export function Footer({ content = DEFAULT_FOOTER }: { content?: FooterSection }
         <div className="flex flex-wrap items-start justify-between gap-6">
           <div className="flex max-w-[260px] flex-col gap-2.5">
             <Logo />
-            <p className="text-[15px] text-muted">{content.tagline}</p>
+            <p className="text-base text-muted">{content.tagline}</p>
           </div>
           <nav aria-label={t('legal')} className="flex flex-wrap gap-x-[22px] gap-y-2 pt-1.5">
             {links.map((l, i) => (
               <Link
                 key={`${l.page}${i}`}
                 href={l.page}
-                className="text-[15px] text-body hover:text-ink"
+                className="text-base text-body hover:text-ink"
               >
                 {l.label}
               </Link>
@@ -164,17 +164,17 @@ export function Footer({ content = DEFAULT_FOOTER }: { content?: FooterSection }
                 {PAYMENT_PARTNERS.map((x) => (
                   <span
                     key={x}
-                    className="rounded-md bg-chip px-[9px] py-1 text-[13px] font-bold text-ink"
+                    className="rounded-md bg-chip px-[9px] py-1 text-sm font-bold text-ink"
                   >
                     {x}
                   </span>
                 ))}
               </div>
-              {content.payNote && <p className="text-[15px] text-muted">{content.payNote}</p>}
+              {content.payNote && <p className="text-base text-muted">{content.payNote}</p>}
             </div>
           )}
         </div>
-        <p className="text-center text-[15px] text-muted">{content.copy}</p>
+        <p className="text-center text-base text-muted">{content.copy}</p>
       </div>
     </footer>
   )

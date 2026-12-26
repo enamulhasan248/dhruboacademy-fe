@@ -55,7 +55,7 @@ export function LearnShell({
           <ButtonLink href={backHref} size="sm" icon="back" aria-label={backLabel}>
             <span className="max-sm:hidden">{backLabel}</span>
           </ButtonLink>
-          <div className="min-w-0 flex-1 truncate text-[17px] font-semibold">{title}</div>
+          <div className="min-w-0 flex-1 truncate text-lg font-semibold">{title}</div>
           <LogoMark size={26} />
         </div>
         {percent == null ? (
@@ -84,13 +84,13 @@ export function LearnShell({
             type="button"
             aria-expanded={open}
             aria-label={open ? undefined : t('outline')}
-            className="hidden h-14 w-full items-center gap-3 px-[18px] text-[15px] font-semibold whitespace-nowrap hover:bg-hover sm:flex"
+            className="hidden h-14 w-full items-center gap-3 px-[18px] text-base font-semibold whitespace-nowrap hover:bg-hover sm:flex"
             onClick={() => setOpen((o) => !o)}
           >
             <Icon name="menu" />
             {open && t('outline')}
             {open && percent != null && (
-              <span className="ml-auto text-[13px] font-medium text-muted">
+              <span className="ml-auto text-sm font-medium text-muted">
                 {t('progress', { n: Math.round(percent) })}
               </span>
             )}
@@ -98,7 +98,7 @@ export function LearnShell({
           <button
             type="button"
             aria-expanded={drawer}
-            className="flex h-13 w-full items-center gap-3 px-4 text-[15px] font-semibold sm:hidden"
+            className="flex h-13 w-full items-center gap-3 px-4 text-base font-semibold sm:hidden"
             onClick={() => setDrawer((o) => !o)}
           >
             <Icon name="menu" />

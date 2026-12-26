@@ -37,8 +37,8 @@ export function Providers({ children }: { children: ReactNode }) {
           unstyled: true,
           classNames: {
             toast:
-              'flex w-full items-start gap-3 rounded-xl bg-cream px-[18px] py-3 text-sm font-semibold text-[#0b1638] shadow-dialog sm:w-[356px]',
-            error: 'bg-[#ff9aab]!',
+              'flex w-full items-start gap-3 rounded-xl bg-cream px-[18px] py-3 text-sm font-semibold text-white shadow-dialog sm:w-[356px]',
+            error: 'bg-error!',
             description: 'font-normal',
           },
         }}

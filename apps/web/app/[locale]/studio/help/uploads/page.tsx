@@ -30,7 +30,7 @@ export default function UploadGuidePage() {
         <h2 className="text-base">{t('pdfTitle')}</h2>
         <p className="text-sm">{t('pdfBody')}</p>
       </Card>
-      <p className="text-[12px] text-muted">{t('stuck')}</p>
+      <p className="text-sm text-muted">{t('stuck')}</p>
     </PageBody>
   )
 }

@@ -102,11 +102,11 @@ function Editor({
             <Avatar name={p.fullName} size={52} />
             <div className="flex flex-col gap-1">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-[22px]">{p.fullName}</h1>
+                <h1 className="text-2xl">{p.fullName}</h1>
                 <Tag color={p.role === 'ADMIN' ? 'bg-yellow' : 'bg-mint'}>{roleName}</Tag>
                 <StatusBadge status={p.status} />
               </div>
-              <span className="text-[11px] text-muted">{p.email}</span>
+              <span className="text-xs text-muted">{p.email}</span>
             </div>
           </div>
         </div>
@@ -144,7 +144,7 @@ function Editor({
           ] as const
         ).map(([k, v]) => (
           <Card key={k}>
-            <span className="text-[13px] font-medium text-muted">{k}</span>
+            <span className="text-sm font-medium text-muted">{k}</span>
             <b className="text-lg">{v}</b>
           </Card>
         ))}
@@ -169,7 +169,7 @@ function Editor({
           </Button>
         </div>
       </div>
-      <p className="text-[11px] text-muted">{t('rules')}</p>
+      <p className="text-xs text-muted">{t('rules')}</p>
       <PermissionMatrix
         area={area}
         keys={keys}
@@ -205,9 +205,7 @@ function Editor({
           ([k, list, color]) =>
             list.length > 0 && (
               <div key={k} className="flex flex-col gap-1.5">
-                <span className="text-[13px] font-medium text-muted">
-                  {t(k, { n: list.length })}
-                </span>
+                <span className="text-sm font-medium text-muted">{t(k, { n: list.length })}</span>
                 <div className="flex flex-wrap gap-1.5">
                   {list.slice(0, 12).map((x) => (
                     <Tag key={x} color={color}>

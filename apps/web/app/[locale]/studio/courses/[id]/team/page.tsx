@@ -55,7 +55,7 @@ function Team() {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg sm:text-[20px]">{t('title')}</h2>
+        <h2 className="text-lg sm:text-xl">{t('title')}</h2>
         <Can perm="studio.team.add">
           <Button size="sm" variant="primary" icon="plus" onClick={() => setAdding(true)}>
             {t('add')}
@@ -101,7 +101,7 @@ function Team() {
           />
         )}
       </QueryView>
-      <p className="text-[12px] text-muted">{t('adminNote')}</p>
+      <p className="text-sm text-muted">{t('adminNote')}</p>
       <Dialog open={adding} onClose={() => (setAdding(false), setQ(''))} title={t('add')}>
         <p className="text-sm">{t('addBody')}</p>
         <TextField

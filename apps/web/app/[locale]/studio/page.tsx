@@ -79,7 +79,7 @@ export default function StudioDashboard() {
                   value={list.filter((c) => c.status === 'PUBLISHED').length}
                 />
               </div>
-              <h2 className="pt-3 text-[24px]">{t('myCourses')}</h2>
+              <h2 className="pt-3 text-2xl">{t('myCourses')}</h2>
               <CardGrid>
                 {list.map((c) => (
                   <StudioCourseCard key={c.id} course={c} />
@@ -87,7 +87,7 @@ export default function StudioDashboard() {
               </CardGrid>
               <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
                 <Card>
-                  <h2 className="text-[20px]">{t('attention')}</h2>
+                  <h2 className="text-xl">{t('attention')}</h2>
                   {list.filter((c) => c.status !== 'PUBLISHED').length ? (
                     list
                       .filter((c) => c.status !== 'PUBLISHED')
@@ -112,7 +112,7 @@ export default function StudioDashboard() {
                   )}
                 </Card>
                 <Card>
-                  <h2 className="text-[20px]">{t('activity')}</h2>
+                  <h2 className="text-xl">{t('activity')}</h2>
                   {activity.length ? (
                     activity.map((r) => (
                       <div

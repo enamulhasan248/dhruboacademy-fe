@@ -416,7 +416,7 @@ function QuestionCard({
           />
         </div>
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-1.5 text-[12px] font-bold">
+          <legend className="mb-1.5 text-sm font-bold">
             {single ? t('optionsOne') : t('optionsMany')}
           </legend>
           {options.map((o, i) => (

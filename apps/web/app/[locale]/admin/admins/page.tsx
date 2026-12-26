@@ -140,7 +140,7 @@ export default function AdminAccountsPage() {
                     <Avatar name={u.fullName} size={32} />
                     <span className="flex flex-col">
                       <b className="font-semibold">{u.fullName}</b>
-                      <span className="text-[11px] text-muted">{u.email}</span>
+                      <span className="text-xs text-muted">{u.email}</span>
                     </span>
                   </span>
                 ),
@@ -191,7 +191,7 @@ export default function AdminAccountsPage() {
           />
         )}
       </QueryView>
-      <p className="text-[11px] text-muted">{t('superNote')}</p>
+      <p className="text-xs text-muted">{t('superNote')}</p>
     </>
   )
 }

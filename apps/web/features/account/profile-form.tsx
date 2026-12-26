@@ -93,7 +93,7 @@ export function ProfileForm({ teacher }: { teacher?: boolean }) {
             {t('removePhoto')}
           </Button>
         )}
-        <span className="text-[12px] text-muted">{t('photoHint')}</span>
+        <span className="text-sm text-muted">{t('photoHint')}</span>
       </div>
       <form
         className="flex flex-col gap-4"
@@ -180,7 +180,7 @@ function ChangePassword() {
   const f = fieldErrors(m.error)
   return (
     <Card as="section">
-      <h2 className="text-lg sm:text-[20px]">{t('changePassword')}</h2>
+      <h2 className="text-lg sm:text-xl">{t('changePassword')}</h2>
       {m.isError && !f.newPassword && <Banner tone="error">{errorMessage(m.error)}</Banner>}
       <form
         key={key}

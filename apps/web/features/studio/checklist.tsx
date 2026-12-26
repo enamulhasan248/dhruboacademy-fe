@@ -48,7 +48,7 @@ export function Checklist({ items }: { items: { ok: boolean; label: string }[] }
 export function CheckRows({ items }: { items: { ok: boolean; label: string }[] }) {
   const t = useTranslations('studio.check')
   return items.map((i) => (
-    <div key={i.label} className="flex items-start gap-2.5 text-[15px]">
+    <div key={i.label} className="flex items-start gap-2.5 text-base">
       <span
         className={`mt-0.5 flex size-[18px] shrink-0 items-center justify-center rounded-full ${i.ok ? 'bg-ok text-white' : 'border-2 border-accent'}`}
         aria-hidden

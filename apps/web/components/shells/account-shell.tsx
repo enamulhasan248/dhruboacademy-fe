@@ -39,7 +39,7 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
               key={x.href}
               href={x.href}
               aria-current={x.href === active ? 'page' : undefined}
-              className={`rounded-full px-5 py-2.5 text-[16px] font-semibold whitespace-nowrap transition-colors duration-200 ${x.href === active ? 'bg-cta text-white' : 'text-body hover:bg-hover'}`}
+              className={`rounded-full px-5 py-2.5 text-base font-semibold whitespace-nowrap transition-colors duration-200 ${x.href === active ? 'bg-cta text-white' : 'text-body hover:bg-hover'}`}
             >
               {x.label}
             </Link>

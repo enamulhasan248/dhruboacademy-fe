@@ -44,7 +44,7 @@ export function SearchResults() {
         <QueryView query={results}>
           {(p) => (
             <>
-              <p className="text-center text-[17px] text-body" aria-live="polite">
+              <p className="text-center text-lg text-body" aria-live="polite">
                 {t('count', { n: p.total, q })}
               </p>
               {p.total ? (
@@ -52,11 +52,11 @@ export function SearchResults() {
               ) : (
                 <>
                   <div className="flex flex-col gap-2 glass p-7">
-                    <h2 className="text-[28px]">{t('zeroTitle')}</h2>
+                    <h2 className="text-3xl">{t('zeroTitle')}</h2>
                     <p className="text-body">{t('zeroBody')}</p>
                     <TextLink href="/contact">{t('tellUs')}</TextLink>
                   </div>
-                  <h2 className="text-[28px]">{t('fullCatalog')}</h2>
+                  <h2 className="text-3xl">{t('fullCatalog')}</h2>
                   <QueryView query={all}>{(all) => grid(all.items)}</QueryView>
                 </>
               )}

@@ -46,7 +46,7 @@ export default function UserPage() {
           <div className="flex flex-wrap items-center gap-4">
             <Avatar name={u.fullName} url={u.avatarUrl} size={64} />
             <div className="flex min-w-0 flex-1 flex-col gap-1">
-              <h1 className="text-2xl sm:text-[28px]">{u.fullName}</h1>
+              <h1 className="text-2xl sm:text-3xl">{u.fullName}</h1>
               <div className="flex flex-wrap items-center gap-2 text-sm">
                 <span>{u.email}</span>
                 <StatusBadge status={u.role} />

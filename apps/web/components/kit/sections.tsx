@@ -53,11 +53,7 @@ export function PageHead({
   return (
     <div className="page-head flex flex-col items-center gap-5 pt-4 pb-4 text-center sm:pt-10 sm:pb-8">
       <h1 className="page-title">{title}</h1>
-      {sub && (
-        <p className="clear max-w-[52ch] text-[17px] text-balance text-body sm:text-[20px]">
-          {sub}
-        </p>
-      )}
+      {sub && <p className="clear max-w-[52ch] text-lg text-balance text-body sm:text-xl">{sub}</p>}
       {children}
     </div>
   )
@@ -76,7 +72,7 @@ export function Faq({ items }: { items: [string, ReactNode][] }) {
               className="transition-transform duration-300 ease-out-soft group-open:rotate-180"
             />
           </summary>
-          <div className="pb-4 text-[14px] text-body">{a}</div>
+          <div className="pb-4 text-base text-body">{a}</div>
         </details>
       ))}
     </div>

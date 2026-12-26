@@ -16,7 +16,7 @@ import { TrackEvent } from '@/features/catalog/track-event'
 import { BuyBox, MobileBuyBar, PreviewBanner } from './buy-box'
 import { Curriculum } from './curriculum'
 
-const H2 = 'text-[28px] sm:text-[38px]'
+const H2 = 'text-3xl sm:text-5xl'
 
 /** W1-04 body. Pure (no data fetching): rendered on the server for visitors and in the browser for owners. */
 export function CourseView({
@@ -49,12 +49,12 @@ export function CourseView({
               {course.status !== 'PUBLISHED' && <StatusBadge status={course.status} />}
             </div>
             {course.subtitle && (
-              <p className="clear max-w-[56ch] text-[17px] text-balance text-body sm:text-[20px]">
+              <p className="clear max-w-[56ch] text-lg text-balance text-body sm:text-xl">
                 {course.subtitle}
               </p>
             )}
             <Hashtags tags={course.hashtags} className="justify-center" />
-            <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-[16px]">
+            <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-base">
               {course.teachers.map((x) => (
                 <Link
                   key={x.id}
@@ -85,7 +85,7 @@ export function CourseView({
           <aside
             data-theme="paper"
             style={{ background: groundOf(course.title) }}
-            className="flex flex-col rounded-[20px] p-6 sm:p-8 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1"
+            className="flex flex-col rounded-glass p-6 sm:p-8 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1"
             aria-label={t('buyBox')}
           >
             <BuyBox course={course} outline={outline} />
@@ -93,7 +93,7 @@ export function CourseView({
           <div className="flex min-w-0 flex-col gap-16 pt-6">
             <Curriculum course={course} outline={outline} />
             {course.overview && (
-              <section className="flex max-w-[68ch] flex-col gap-5 text-[17px]">
+              <section className="flex max-w-[68ch] flex-col gap-5 text-lg">
                 <h2 className={H2}>{t('overview')}</h2>
                 <RichText doc={course.overview} />
               </section>
@@ -108,8 +108,8 @@ export function CourseView({
                 >
                   <Avatar name={x.fullName} url={x.avatarUrl} size={88} />
                   <div className="flex flex-col gap-1">
-                    <b className="text-[22px] font-semibold">{x.fullName}</b>
-                    {x.headline && <p className="text-[16px] text-body">{x.headline}</p>}
+                    <b className="text-2xl font-semibold">{x.fullName}</b>
+                    {x.headline && <p className="text-base text-body">{x.headline}</p>}
                   </div>
                 </Link>
               ))}
@@ -139,7 +139,7 @@ export function CourseView({
                   ))}
                 </div>
               ) : (
-                <p className="text-[17px] text-body">{t('noReviews')}</p>
+                <p className="text-lg text-body">{t('noReviews')}</p>
               )}
             </section>
             <section className="flex flex-col gap-5">
@@ -180,18 +180,18 @@ function PreviewFrame({ course, firstFree }: { course: CourseDetail; firstFree?:
       <Link
         href={`/courses/${course.slug}/preview/${firstFree.id}`}
         aria-label={t('preview')}
-        className="absolute inset-0 flex items-end rounded-[20px] p-4 sm:p-6"
+        className="absolute inset-0 flex items-end rounded-glass p-4 sm:p-6"
       >
         <span className="flex max-w-full items-center gap-4 rounded-full bg-bg py-2 pr-6 pl-2 text-ink">
           <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-cta text-white transition-transform duration-300 ease-out-soft group-hover:scale-110 sm:size-16">
             <Icon name="play" size={26} />
           </span>
           <span className="flex min-w-0 flex-col text-left">
-            <span className="truncate text-[16px] font-semibold sm:text-[18px]">
+            <span className="truncate text-base font-semibold sm:text-lg">
               {t('previewOf', { title: firstFree.title })}
             </span>
             {firstFree.durationSeconds != null && (
-              <span className="text-[15px] text-body tabular-nums">
+              <span className="text-base text-body tabular-nums">
                 {formatDuration(firstFree.durationSeconds)}
               </span>
             )}

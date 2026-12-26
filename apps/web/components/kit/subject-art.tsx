@@ -5,11 +5,11 @@ import { subjectOf, type SubjectId } from '@/lib/subjects'
 
 /** Colours of real stars, hot to cool, so the pictures and the sky behind them belong together. */
 export const GROUND: Record<SubjectId, string> = {
-  physics: '#ffb84a',
-  chemistry: '#ff7f5c',
-  math: '#86b6ff',
-  biology: '#2fe3b4',
-  ict: '#f3ecdc',
+  physics: 'var(--color-amber)',
+  chemistry: 'var(--color-coral)',
+  math: 'var(--color-azure)',
+  biology: 'var(--color-leaf)',
+  ict: 'var(--color-cream)',
 }
 const GROUNDS = Object.values(GROUND)
 /** Subject colour; other courses get one of the same colours by their title, always the same one. */

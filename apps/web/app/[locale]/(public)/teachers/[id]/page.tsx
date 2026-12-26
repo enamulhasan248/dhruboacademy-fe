@@ -33,15 +33,15 @@ async function Profile({ params }: PageProps<'/[locale]/teachers/[id]'>) {
         </div>
         <div className="flex flex-col gap-5">
           <h1 className="page-title">{x.fullName}</h1>
-          {x.headline && <p className="text-[20px] text-accent sm:text-[24px]">{x.headline}</p>}
+          {x.headline && <p className="text-xl text-accent sm:text-2xl">{x.headline}</p>}
           {x.bio && (
-            <p className="clear max-w-[60ch] text-[17px] leading-relaxed whitespace-pre-line text-body">
+            <p className="clear max-w-[60ch] text-lg leading-relaxed whitespace-pre-line text-body">
               {x.bio}
             </p>
           )}
         </div>
       </div>
-      <h2 className="text-[30px] sm:text-[44px]">{t('coursesTaught')}</h2>
+      <h2 className="text-3xl sm:text-6xl">{t('coursesTaught')}</h2>
       <CardGrid>
         {data.courses.map((c) => (
           <CourseCard key={c.id} course={c} />

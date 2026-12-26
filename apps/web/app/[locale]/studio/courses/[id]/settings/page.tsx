@@ -55,7 +55,7 @@ function Settings() {
   return (
     <div className="flex max-w-[820px] flex-col gap-4">
       <Card as="section">
-        <h2 className="text-lg sm:text-[20px]">{t('publishTitle')}</h2>
+        <h2 className="text-lg sm:text-xl">{t('publishTitle')}</h2>
         <Checklist items={check.items} />
         {publish.isError && <Banner tone="error">{errorMessage(publish.error)}</Banner>}
         {course!.status === 'PUBLISHED' ? (
@@ -77,7 +77,7 @@ function Settings() {
       </Card>
       {course!.status === 'PUBLISHED' && can('studio.courses.unpublish') && (
         <Card as="section">
-          <h2 className="text-lg sm:text-[20px]">{t('unpublishTitle')}</h2>
+          <h2 className="text-lg sm:text-xl">{t('unpublishTitle')}</h2>
           <p className="text-sm">{t('unpublishBody')}</p>
           <div>
             <Button onClick={() => setUnpub(true)}>{t('unpublish')}</Button>
@@ -85,8 +85,8 @@ function Settings() {
         </Card>
       )}
       <Can perm="studio.courses.delete">
-        <section className="flex flex-col gap-3 rounded-[20px] bg-red p-5">
-          <h2 className="text-lg text-error sm:text-[20px]">{t('deleteTitle')}</h2>
+        <section className="flex flex-col gap-3 rounded-glass bg-red p-5">
+          <h2 className="text-lg text-error sm:text-xl">{t('deleteTitle')}</h2>
           {students > 0 ? (
             <p className="text-sm">{t('deleteBlocked', { n: students })}</p>
           ) : (

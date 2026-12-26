@@ -150,7 +150,7 @@ export function MediaUpload({
         >
           {phase.s === 'done' ? t('replace') : t('choose')}
         </Button>
-        <span className="text-[12px] text-muted">
+        <span className="text-sm text-muted">
           {t('dropHint')} · {LIMITS[kind].label}
         </span>
       </div>

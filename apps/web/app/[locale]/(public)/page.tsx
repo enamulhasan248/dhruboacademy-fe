@@ -51,7 +51,7 @@ function Hero() {
         <p className="clear">{t('heroBody')}</p>
         <div className="relative flex shrink-0 justify-center gap-3">
           <Goo>
-            <ButtonLink href="/courses" variant="primary" className="text-[17px]!">
+            <ButtonLink href="/courses" variant="primary" className="text-lg!">
               {t('browse')}
             </ButtonLink>
           </Goo>
@@ -83,7 +83,7 @@ function Hero() {
 function FreePreview({ href }: { href: string }) {
   const t = useTranslations('home')
   return (
-    <ButtonLink href={href} className="text-[17px]!">
+    <ButtonLink href={href} className="text-lg!">
       {t('freePreview')}
     </ButtonLink>
   )
@@ -115,10 +115,10 @@ function Close() {
   return (
     <section className="open close">
       <h2 className="title">{t('sky.title')}</h2>
-      <p className="clear max-w-[46ch] text-[18px] leading-snug text-balance text-body sm:text-[21px]">
+      <p className="clear max-w-[46ch] text-lg leading-snug text-balance text-body sm:text-xl">
         {t('sky.body')}
       </p>
-      <ButtonLink href="/courses" variant="primary" className="text-[17px]!">
+      <ButtonLink href="/courses" variant="primary" className="text-lg!">
         {t('browse')}
       </ButtonLink>
     </section>

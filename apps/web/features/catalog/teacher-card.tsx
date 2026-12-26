@@ -12,13 +12,13 @@ export function MentorCard({ teacher: x, tint }: { teacher: TeacherProfile; tint
         <Face teacher={x} tint={tint} />
       </div>
       <div className="flex flex-col gap-1">
-        <h3 className="text-[24px] leading-[1.15] text-balance">
+        <h3 className="text-2xl leading-[1.15] text-balance">
           <Link href={`/teachers/${x.id}`} className="after:absolute after:inset-0">
             {x.fullName}
           </Link>
         </h3>
-        {x.headline && <p className="line-clamp-2 text-[16px] text-body">{x.headline}</p>}
-        <p className="text-[16px] text-muted">{t('courseCount', { n: x.publishedCourseCount })}</p>
+        {x.headline && <p className="line-clamp-2 text-base text-body">{x.headline}</p>}
+        <p className="text-base text-muted">{t('courseCount', { n: x.publishedCourseCount })}</p>
       </div>
     </article>
   )

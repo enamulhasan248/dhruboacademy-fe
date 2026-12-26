@@ -58,12 +58,12 @@ html:has(.page-head) .trails {
 }
 .page-title {
   max-width: 18ch;
-  font-size: clamp(42px, 6vw, 92px);
+  font-size: clamp(var(--text-5xl), 6vw, var(--text-8xl));
   line-height: 0.98;
   text-wrap: balance;
 }
 .sky .title {
-  font-size: clamp(40px, 6.2cqw, 88px);
+  font-size: clamp(var(--text-5xl), 6.2cqw, var(--text-8xl));
   line-height: 0.98;
   max-width: 16ch;
   text-wrap: balance;
@@ -184,7 +184,7 @@ html:has(.page-head) .trails {
   padding: 22px 0 40px;
   text-align: center;
   h1 {
-    font-size: clamp(38px, min(6vw, 10svh), 92px);
+    font-size: clamp(var(--text-5xl), min(6vw, 10svh), var(--text-8xl));
     line-height: 0.96;
     > span {
       display: block;
@@ -195,7 +195,7 @@ html:has(.page-head) .trails {
       > span {
         display: inline-block;
         text-wrap: balance;
-        animation: line-up 900ms cubic-bezier(0.23, 1, 0.32, 1) both;
+        animation: line-up 900ms var(--ease-out-strong) both;
       }
       + span > span {
         animation-delay: 110ms;
@@ -208,7 +208,7 @@ html:has(.page-head) .trails {
   min-height: calc(100svh - var(--bar));
   padding-bottom: 120px;
   h1 {
-    font-size: clamp(44px, 9vw, 150px);
+    font-size: clamp(var(--text-6xl), 9vw, 150px);
   }
 }
 .hero-offer {
@@ -223,7 +223,7 @@ html:has(.page-head) .trails {
   animation: fade 700ms ease 260ms both;
   p {
     max-width: 44ch;
-    font-size: 18px;
+    font-size: var(--text-lg);
     line-height: 1.35;
     color: var(--color-body);
     text-align: left;
@@ -257,7 +257,7 @@ html:has(.page-head) .trails {
   }
 }
 .hero-slides[aria-roledescription] {
-  animation: swing-in 1100ms cubic-bezier(0.23, 1, 0.32, 1) 160ms both;
+  animation: swing-in 1100ms var(--ease-out-strong) 160ms both;
 }
 @keyframes line-up {
   from {
@@ -296,9 +296,9 @@ html:has(.page-head) .trails {
   /* The admin preview has no --slide: it goes by its own width. */
   width: var(--slide, max(40cqw, min(78cqw, 234px)));
   overflow: hidden;
-  border-radius: 16px;
+  border-radius: var(--radius-2xl);
   background: var(--color-surface);
-  box-shadow: 0 24px 40px -14px rgb(0 0 0 / 0.5);
+  box-shadow: var(--shadow-card);
 }
 .slide-foot {
   display: flex;
@@ -326,7 +326,7 @@ html:has(.page-head) .trails {
   flex-wrap: wrap;
   justify-content: center;
   gap: 0 0.5em;
-  font-size: clamp(28px, 3.4vw, 60px);
+  font-size: clamp(var(--text-3xl), 3.4vw, var(--text-7xl));
   font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1.2;
@@ -343,7 +343,7 @@ html:has(.page-head) .trails {
     }
   }
   &.small {
-    font-size: clamp(20px, 2.2cqw, 28px);
+    font-size: clamp(var(--text-xl), 2.2cqw, var(--text-3xl));
     letter-spacing: -0.015em;
   }
 }
@@ -369,7 +369,7 @@ html:has(.page-head) .trails {
   width: min(78cqw, 400px);
   scroll-snap-align: start;
   /* On choosing another subject; closer together as the row goes on. */
-  animation: from-right 600ms cubic-bezier(0.23, 1, 0.32, 1)
+  animation: from-right 600ms var(--ease-out-strong)
     calc(min(var(--i), 4) * 60ms - min(var(--i), 4) * var(--i) * 5ms) both;
 }
 @keyframes from-right {
@@ -395,7 +395,7 @@ html:has(.page-head) .trails {
   position: relative;
   svg path {
     fill: none;
-    stroke: rgb(195 205 232 / 0.22);
+    stroke: color-mix(in srgb, var(--soft) 22%, transparent);
     stroke-width: 2;
   }
   svg .drawn {
@@ -423,7 +423,7 @@ html:has(.page-head) .trails {
     height: 18px;
     margin: -9px;
     border-radius: 50%;
-    background: #6b7db3;
+    background: color-mix(in srgb, var(--quiet) 68%, var(--night));
     transition:
       background-color 250ms ease,
       scale 400ms cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -472,8 +472,8 @@ html:has(.page-head) .trails {
     grid-area: 1 / 1;
     width: min(60cqw, 340px);
     aspect-ratio: 308 / 390;
-    border-radius: 20px;
-    box-shadow: 0 24px 48px -12px rgb(0 0 0 / 0.45);
+    border-radius: var(--radius-glass);
+    box-shadow: var(--shadow-card);
   }
   .shade,
   .ring {
@@ -486,7 +486,7 @@ html:has(.page-head) .trails {
     background: rgb(0 0 0 / 0.55);
   }
   .ring {
-    box-shadow: inset 0 0 0 2px #fff;
+    box-shadow: inset 0 0 0 2px var(--color-ink);
   }
 }
 .initial {
@@ -505,7 +505,7 @@ html:has(.page-head) .trails {
 /* ---- reviews ---- */
 .quote {
   max-width: 24ch;
-  font-size: clamp(28px, 5cqw, 64px);
+  font-size: clamp(var(--text-3xl), 5cqw, var(--text-7xl));
   font-weight: 600;
   line-height: 1.08;
   letter-spacing: -0.025em;
@@ -523,7 +523,7 @@ html:has(.page-head) .trails {
     padding-top: 30px;
     h1 {
       padding: 0 16px;
-      font-size: clamp(40px, 12.4vw, 64px);
+      font-size: clamp(var(--text-5xl), 12.4vw, var(--text-7xl));
     }
   }
   .hero-offer {
