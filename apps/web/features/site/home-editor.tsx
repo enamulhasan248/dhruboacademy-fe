@@ -536,7 +536,7 @@ function Preview({ d, pool, sel }: { d: HomePageContent; pool: Pool; sel: string
       catalog: pool.catalog,
       teachers: pool.teachers,
       reviews: Object.fromEntries(pool.reviews.map((r) => [r.id, r])),
-      autoReviews: pool.reviews.filter((r) => r.rating >= 4 && r.body?.trim()).slice(0, 3),
+      autoReviews: pool.reviews.filter((r) => r.rating >= 4 && r.body?.trim()).slice(0, 12),
     }),
     [pool],
   )
