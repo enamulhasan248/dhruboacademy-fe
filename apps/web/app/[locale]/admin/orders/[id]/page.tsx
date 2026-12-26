@@ -92,7 +92,13 @@ export default function AdminOrderPage() {
               },
               { key: 'a', header: t('amount'), numeric: true, cell: (p) => f.money(p.amount) },
               { key: 's', header: t('status'), cell: (p) => <StatusBadge status={p.status} /> },
-              { key: 'c', header: t('card'), cell: (p) => p.cardType ?? c('none') },
+              {
+                key: 'c',
+                header: t('card'),
+                cell: (p) =>
+                  [p.cardType, p.payerAccount, p.transactionId].filter(Boolean).join(' · ') ||
+                  c('none'),
+              },
               { key: 'w', header: t('when'), cell: (p) => f.dateTime(p.initiatedAt) },
               { key: 'r', header: t('failure'), cell: (p) => p.failureReason ?? c('none') },
             ]}

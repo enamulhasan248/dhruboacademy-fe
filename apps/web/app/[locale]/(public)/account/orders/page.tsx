@@ -35,7 +35,8 @@ export default function OrdersPage() {
     queryFn: () => myOrders({ status: status || undefined, page, pageSize: 20 }),
     placeholderData: keepPreviousData,
   })
-  const pendingLive = (o: OrderSummary) => o.status === 'PENDING' && Date.parse(o.expiresAt) > now
+  const pendingLive = (o: OrderSummary) =>
+    o.status === 'PENDING' && o.paymentStatus !== 'ON_HOLD' && Date.parse(o.expiresAt) > now
   return (
     <>
       <PageHeader title={t('title')} />

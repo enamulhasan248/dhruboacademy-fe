@@ -161,7 +161,10 @@
     "DUPLICATE": "This already exists.",
     "INVALID_DATA": "Some details aren't valid. Check them and try again.",
     "IDEMPOTENCY_IN_PROGRESS": "We're still processing your previous request. Please wait a moment.",
-    "PERMISSION_DENIED": "You don't have permission for this action. Ask the Super Admin if you need it."
+    "PERMISSION_DENIED": "You don't have permission for this action. Ask the Super Admin if you need it.",
+    "PAYMENT_METHOD_UNAVAILABLE": "This way of paying is not available right now.",
+    "TRANSACTION_ID_USED": "This transaction ID was already used. Check it and try again.",
+    "PAYMENT_FINAL": "This payment was already decided. Reload the page to see the result."
   },
   "nav": {
     "main": "Main",
@@ -318,14 +321,14 @@
     "step1": "Preview free",
     "step1Body": "Open any preview lesson, no account needed.",
     "step2": "Pay in BDT",
-    "step2Body": "One secure payment through SSLCommerz.",
+    "step2Body": "Pay online, for example with bKash.",
     "step3": "Learn at your pace",
     "step3Body": "Lifetime access, progress saved automatically.",
     "teachersTitle": "Meet the Teachers",
     "allTeachers": "All teachers",
     "reviewsTitle": "What HSC Science Students Say",
     "trust1": "Secure payment",
-    "trust1Body": "SSLCommerz — card and mobile banking",
+    "trust1Body": "Pay in BDT, for example with bKash",
     "trust2": "Lifetime access",
     "trust2Body": "Buy once, learn forever",
     "trust3": "7-day refund window",
@@ -743,7 +746,6 @@
     "note": "You pay on the secure SSLCommerz page. Access starts only after the payment is confirmed.",
     "owned": "You already own this course.",
     "goToCourse": "Go to course",
-    "ownCourse": "You are a teacher of this course, so you cannot buy it.",
     "notOnSale": "This course is no longer on sale.",
     "backToCatalog": "Back to catalog",
     "verifyFirst": "Please verify your email before buying.",
@@ -753,7 +755,15 @@
     "reload": "Reload",
     "pendingExists": "You have an unpaid order for this course ({no}). Paying now continues that order.",
     "redirecting": "Taking you to the secure payment page…",
-    "dontClose": "Please do not close this window."
+    "dontClose": "Please do not close this window.",
+    "payWith": "Pay with",
+    "methodBkash": "bKash",
+    "methodSslcommerz": "SSLCommerz (cards and mobile banking)",
+    "payBkash": "Continue to bKash payment",
+    "noteBkash": "You send the money with bKash, then give us the transaction ID. The course opens once our team approves the payment.",
+    "noMethods": "Payments are not available right now. Please try again later.",
+    "underReview": "We are checking your payment for this course ({no}). You don’t need to pay again.",
+    "seeStatus": "See status"
   },
   "result": {
     "start": "Start learning",
@@ -786,8 +796,8 @@
       "body": "You cancelled the payment. Your order is saved for a short time."
     },
     "review": {
-      "title": "Under review",
-      "body": "Your payment is being reviewed. We will email you soon."
+      "title": "We’re checking your payment",
+      "body": "{course} · {amount} · {no}. Our team is checking it and will email you. You don’t need to pay again."
     },
     "expired": {
       "title": "This order expired",
@@ -796,6 +806,11 @@
     "owned": {
       "title": "You already own this course",
       "body": "If you paid twice, our team will refund the second payment."
+    },
+    "rejected": {
+      "title": "We could not confirm your payment",
+      "body": "{course} · {amount} · {no}. If the money has left your account, contact us before you pay again.",
+      "reason": "Reason: {reason}"
     }
   },
   "learn": {
@@ -1519,7 +1534,8 @@
       "permissions": "Menu permissions",
       "templates": "Role templates",
       "admins": "Admin accounts",
-      "homePage": "Home page"
+      "homePage": "Home page",
+      "paymentMethods": "Payment methods"
     },
     "period": {
       "label": "Period",
@@ -1755,7 +1771,8 @@
       "overrideHint": "The order is older than the refund window.",
       "overrideReason": "Why the exception?",
       "create": "Create refund",
-      "createdToast": "Refund started"
+      "createdToast": "Refund started",
+      "manualOnly": "This order was paid by bKash, so send the money back by hand and enter the reference."
     },
     "payments": {
       "title": "Payment review",
@@ -1766,10 +1783,10 @@
         "failed": "Failed"
       },
       "hint": {
-        "review": "Payments the gateway flagged as risky. Release pays the order; Refuse means the money must go back.",
+        "review": "Payments waiting for a decision. For bKash, check that the transaction ID and the exact amount are in your bKash account before you approve.",
         "duplicates": "A second payment for an order that was already paid. Refund it from the order page.",
         "stuck": "Pending for too long. The reconcile job keeps asking the gateway; check the order if it lasts.",
-        "failed": "Failed, cancelled or expired attempts."
+        "failed": "Rejected, failed, cancelled or expired payments."
       },
       "empty": "Nothing here.",
       "order": "Order",
@@ -1778,14 +1795,20 @@
       "status": "Status",
       "risk": "Risk / reason",
       "when": "When",
-      "release": "Release",
-      "refuse": "Refuse",
+      "release": "Approve",
+      "refuse": "Reject",
       "refund": "Refund",
-      "releaseTitle": "Release payment for {no}?",
-      "refuseTitle": "Refuse payment for {no}?",
-      "releaseBody": "The order is paid and the student gets access.",
+      "releaseTitle": "Approve payment for {no}?",
+      "refuseTitle": "Reject payment for {no}?",
+      "releaseBody": "The order is paid, the student gets the course and an email.",
       "refuseBody": "The order stays unpaid; refund the money from the order page.",
-      "note": "Note (required)"
+      "student": "Student",
+      "details": "Payment details",
+      "from": "From {number}",
+      "trx": "TrxID {id}",
+      "gateway": "SSLCommerz",
+      "releaseBodyBkash": "Approve only if {amount} from {number} with transaction ID {id} is in your bKash account. The student gets the course and an email.",
+      "refuseBodyBkash": "The student does not get the course. They get an email with your reason and can send their details again. If some money arrived, return it with bKash."
     },
     "refunds": {
       "title": "Refunds",
@@ -2355,7 +2378,7 @@
       "copied": "Copied",
       "editPermissions": "Edit permissions",
       "allFixed": "All · cannot be changed",
-      "superNote": "The Super Admin always has every permission and is the only one who can open Menu permissions, Role templates and Admin accounts.",
+      "superNote": "The Super Admin always has every permission and is the only one who can open Payment methods, Menu permissions, Role templates and Admin accounts.",
       "groups": {
         "overview": "Overview",
         "people": "People",
@@ -2426,8 +2449,8 @@
         "resetPassword": "Reset password",
         "grant": "Grant access",
         "revoke": "Revoke access",
-        "release": "Release",
-        "refuse": "Refuse",
+        "release": "Approve payment",
+        "refuse": "Reject payment",
         "complete": "Complete",
         "cancel": "Cancel",
         "record": "Record payout",
@@ -2670,6 +2693,32 @@
       "liveNow": "Live now",
       "loadVersion": "Load into editor",
       "versionLoaded": "Version {v} loaded. Review it, then publish."
+    },
+    "paymentMethods": {
+      "title": "Payment methods",
+      "sub": "Choose how students can pay for courses. Free courses never need a payment.",
+      "noneOn": "No payment method is on, so students can’t buy paid courses right now.",
+      "bkash": "bKash (checked by your team)",
+      "bkashSub": "Students send the money to your number and give you the transaction ID. You approve it on the Payment review page.",
+      "enabled": "Accept bKash payments",
+      "number": "bKash number",
+      "numberHint": "Students send the money here. 11 digits, for example 01712345678.",
+      "accountType": "Account type",
+      "personal": "Personal (Send Money)",
+      "merchant": "Merchant (Payment)",
+      "qr": "QR code image (optional)",
+      "qrEmpty": "JPG, PNG or WebP, up to 2 MB",
+      "instructions": "Extra instructions (optional)",
+      "instructionsHint": "Shown to students under the steps.",
+      "save": "Save bKash settings",
+      "saveTitle": "Save bKash settings?",
+      "saveOn": "Students will send money to {number}. Check that the number and the QR code are yours.",
+      "saveOff": "Students will not be able to pay with bKash.",
+      "sslcommerz": "SSLCommerz",
+      "sslcommerzSub": "Cards, mobile banking and wallets, confirmed automatically.",
+      "sslcommerzEnabled": "Accept SSLCommerz payments",
+      "notConnected": "Not connected yet",
+      "notConnectedHint": "It can be switched on here once your SSLCommerz account is connected."
     }
   },
   "subjects": {
@@ -2678,5 +2727,33 @@
     "math": "Higher Math",
     "biology": "Biology",
     "ict": "ICT"
+  },
+  "bkash": {
+    "title": "Pay with bKash",
+    "order": "Order {no}",
+    "sendTitle": "1. Send the money",
+    "amount": "Exact amount",
+    "number": "bKash number",
+    "copy": "Copy number",
+    "copied": "Copied",
+    "qrAlt": "QR code for paying {number} with bKash",
+    "stepsPersonal": "Open bKash, choose Send Money, and send the exact amount to this number.",
+    "stepsMerchant": "Open bKash, choose Payment, and pay the exact amount to this number.",
+    "stepsQr": "You can also scan the QR code in the bKash app.",
+    "deadline": "Send your details below before {time}. If you run out of time, don’t pay again: start a new checkout and use the same transaction ID.",
+    "detailsTitle": "2. Tell us about your payment",
+    "payerNumber": "The bKash number you paid from",
+    "payerNumberHint": "11 digits, for example 01712345678",
+    "payerNumberInvalid": "Enter a bKash number with 11 digits, for example 01712345678.",
+    "transactionId": "Transaction ID (TrxID)",
+    "transactionIdHint": "It is in the bKash message and in your bKash statement.",
+    "transactionIdInvalid": "Enter the transaction ID exactly as bKash shows it: letters and numbers only.",
+    "submit": "Send for review",
+    "after": "Our team checks the payment and approves it. You get an email when your course is open.",
+    "rejected": "We could not confirm your last payment. Reason: {reason}",
+    "off": "bKash payments are not available right now. If you have already sent the money, contact us before you pay again.",
+    "expired": "This order has expired. If you have already sent the money, don’t pay again: start a new checkout and use the same transaction ID.",
+    "startAgain": "Start a new checkout",
+    "contact": "Contact us"
   }
 }

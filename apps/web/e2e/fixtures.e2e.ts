@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { test, expect } from '@playwright/test'
-import { P, call, flushRateLimits, login, mailBody, upload, waitMail, uid } from './lib'
+import { P, call, flushRateLimits, login, mailBody, sql, upload, waitMail, uid } from './lib'
 
 // Plan §1.2 fixtures, created through the real API (dev DB writes approved 2026-12-04). Run once:
 //   npx playwright test fixtures --project=chrome
@@ -17,6 +17,8 @@ test('create §1.2 fixtures', async ({ browser }) => {
   const save = () => { fs.mkdirSync(path.dirname(OUT), { recursive: true }); fs.writeFileSync(OUT, JSON.stringify(F, null, 1)) }
   const must = (r: { status: number; body: any }, what: string): any => { if (r.status >= 300) throw new Error(`${what}: ${r.status} ${JSON.stringify(r.body)}`); return r.body }
   const tag = uid()
+  // The suite buys through the SSLCommerz stub, which is off by default (D-059).
+  sql("insert into platform_settings (setting_key, value, updated_at) values ('payment_methods', json_object('sslcommerz', true), now(3)) on duplicate key update value = json_set(value, '$.sslcommerz', true)")
   await flushRateLimits()
   const adm = await login(P.ADM)
   const ca = await login(P.CA1)
