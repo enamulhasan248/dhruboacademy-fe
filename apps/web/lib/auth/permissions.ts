@@ -79,7 +79,9 @@ export function can(user: AuthUser | null, key: PermissionKey): boolean {
         ? 'admin.courses.view'
         : action === 'unpublish'
           ? 'admin.courses.unpublish'
-          : 'admin.courses.update'
+          : action === 'setPrice'
+            ? 'admin.courses.setPrice'
+            : 'admin.courses.update'
     return user.permissions.includes(k)
   }
   return user.permissions.includes(key)

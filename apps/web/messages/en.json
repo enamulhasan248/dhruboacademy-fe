@@ -1649,7 +1649,7 @@
       "teacherRole": "Teacher",
       "students": "Students",
       "orders": "Orders",
-      "coupons": "Coupons",
+      "pricing": "Pricing and coupons",
       "reviews": "Reviews",
       "history": "History",
       "changeAdminBody": "Pick a teacher of this course. The old admin stays on the course as a teacher.",
