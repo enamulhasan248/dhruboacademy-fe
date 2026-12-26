@@ -2,47 +2,71 @@
 
 import { useTranslations } from 'next-intl'
 import { useState, type CSSProperties } from 'react'
+import { PauseButton } from '@/components/kit/pause-button'
 import { Stars } from '@/features/reviews/review-card'
 import type { HomeData } from './home-sections'
+import { rowsOf } from './review-rows'
 
-/** One review at a time, set large; the names under it choose which. */
+/**
+ * Up to three rows of reviews drifting from right to left, blurred as they come in and go out (sky.css). They stop
+ * while pointed at or by the button; with reduced motion they stand still, each shown once.
+ */
 export function Quotes({ reviews }: { reviews: HomeData['autoReviews'] }) {
   const t = useTranslations('reviews')
   const h = useTranslations('home')
-  const [id, setId] = useState(reviews[0]!.id)
-  const r = reviews.find((x) => x.id === id) ?? reviews[0]!
+  const [paused, setPaused] = useState(false)
+  const moving = reviews.length > 1
   return (
-    <div className="flex flex-col items-center gap-10 text-center">
-      <figure className="flex flex-col items-center gap-5" aria-live="polite">
-        <Stars
-          value={r.rating}
-          label={t('stars', { n: r.rating })}
-          className="text-(--amber) [&_svg]:size-[22px]"
-        />
-        <blockquote key={r.id} className="quote">
-          {(r.body ?? '').split(/\s+/).map((w, i) => (
-            <span key={i} style={{ '--i': i } as CSSProperties}>
-              {w}{' '}
-            </span>
-          ))}
-        </blockquote>
-        <figcaption className="text-lg text-body">
-          <b className="font-bold text-ink">{r.author.fullName}</b>, {r.course.title}
-        </figcaption>
-      </figure>
-      {reviews.length > 1 && (
-        <div role="group" aria-label={h('chooseReview')} className="subjects small">
-          {reviews.map((x) => (
-            <button
-              key={x.id}
-              type="button"
-              aria-pressed={x.id === r.id}
-              onClick={() => setId(x.id)}
-            >
-              {x.author.fullName}
-            </button>
+    <div className="flex flex-col items-center gap-6">
+      <div
+        className="reviews bleed"
+        data-moving={moving || undefined}
+        data-paused={paused || undefined}
+      >
+        <div className="review-rows">
+          {rowsOf(reviews).map(({ items, once }, row) => (
+            <ul key={row} style={{ '--time': `${items.length * 5.5}s` } as CSSProperties}>
+              {items.map((r, i) => (
+                <li
+                  key={i}
+                  aria-hidden={i >= once || undefined}
+                  style={{ '--chars': r.body?.length ?? 0 } as CSSProperties}
+                >
+                  <figure className="flex flex-col gap-3">
+                    <Stars
+                      value={r.rating}
+                      label={t('stars', { n: r.rating })}
+                      className="text-amber [&_svg]:size-4"
+                    />
+                    <blockquote className="line-clamp-8 text-xl leading-snug font-medium text-pretty @3xl:line-clamp-5 @3xl:text-2xl">
+                      {r.body}
+                    </blockquote>
+                    <figcaption className="text-base text-body">
+                      <b className="block font-semibold text-ink">{r.author.fullName}</b>
+                      {r.course.title}
+                    </figcaption>
+                  </figure>
+                </li>
+              ))}
+            </ul>
           ))}
         </div>
+        {moving &&
+          [0, 1].map((side) => (
+            <span key={side} aria-hidden className="haze">
+              <i />
+              <i />
+              <i />
+            </span>
+          ))}
+      </div>
+      {moving && (
+        <PauseButton
+          paused={paused}
+          onToggle={() => setPaused(!paused)}
+          pause={h('pauseReviews')}
+          play={h('playReviews')}
+        />
       )}
     </div>
   )

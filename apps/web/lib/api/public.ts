@@ -128,7 +128,7 @@ export async function homeReviews() {
   cacheLife(LIFE)
   cacheTag('catalog')
   return listReviews({ minRating: 4, pageSize: 12 }).then(
-    (p) => p.items.filter((r) => r.body?.trim()).slice(0, 3),
+    (p) => p.items.filter((r) => r.body?.trim()),
     (e) => buildFallback(e, []),
   )
 }

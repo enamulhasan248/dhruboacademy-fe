@@ -386,7 +386,8 @@
     "nextCourses": "Next courses",
     "sliderLabel": "{title}: {n, plural, one {# course} other {# courses}}",
     "noneMatch": "No published course matches this section yet.",
-    "chooseReview": "Choose a review"
+    "pauseReviews": "Stop the reviews moving",
+    "playReviews": "Move the reviews"
   },
   "catalog": {
     "title": "All HSC Science Courses",
