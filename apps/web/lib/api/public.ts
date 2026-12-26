@@ -8,7 +8,7 @@ import {
 } from './endpoints/catalog'
 import { isApiError } from './errors'
 import { listReviews } from './endpoints/community'
-import { getSitePage, type SiteContent, type SitePageId } from './endpoints/site'
+import { getMarketing, getSitePage, type SiteContent, type SitePageId } from './endpoints/site'
 import { getCarousel, shownSlides } from '@/features/site/carousel'
 import { getHomePage } from '@/features/site/home-page'
 
@@ -120,6 +120,20 @@ export async function homeCarousel() {
     if (isApiError(e) && e.status === 404) return null
     return buildFallback(e, null)
   }
+}
+
+/**
+ * Pixel ID, verification codes and the site's own address (Admin → Meta & Google), tagged `site:marketing`.
+ * Every page reads this, so a failure must never break one: it goes without for a minute.
+ */
+export async function marketing() {
+  'use cache'
+  cacheLife(LIFE)
+  cacheTag('site:marketing')
+  return getMarketing().catch(() => {
+    cacheLife({ stale: 60, revalidate: 60, expire: 3600 })
+    return { origin: null, pixelId: null, domainCode: '', googleCode: '' }
+  })
 }
 
 /** Home testimonials: the newest visible 4–5 star reviews with text. */

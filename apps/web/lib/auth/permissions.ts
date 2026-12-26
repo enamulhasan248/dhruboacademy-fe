@@ -89,7 +89,7 @@ export function can(user: AuthUser | null, key: PermissionKey): boolean {
 type PageRule = [pattern: RegExp, need: PermissionKey[] | 'super' | 'open']
 /** Page → the view permissions that open it (any of them). First match wins; unknown pages are open. */
 const PAGES: PageRule[] = [
-  [/^\/admin\/(permissions|admins|payment-methods)(\/|$)/, 'super'],
+  [/^\/admin\/(permissions|admins|payment-methods|marketing)(\/|$)/, 'super'],
   [/^\/admin\/account$/, 'open'],
   [/^\/admin$/, ['admin.dashboard.view']],
   [/^\/admin\/users/, ['admin.users.view']],

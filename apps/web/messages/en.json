@@ -214,7 +214,7 @@
   },
   "cookie": {
     "label": "Cookie notice",
-    "body": "We use one first-party cookie to count visits and see which links bring people here. No advertising cookies.",
+    "body": "We use cookies to count visits and see which links bring people here, and Meta cookies to measure our ads.",
     "more": "Privacy",
     "ok": "OK"
   },
@@ -543,8 +543,8 @@
           "Your name, email, preferred language, purchases and learning progress. Payment card details are handled by SSLCommerz, never by us."
         ],
         [
-          "Analytics cookie",
-          "We set one first-party cookie (anon_id) to count visits and see which links bring people here. There are no advertising cookies."
+          "Cookies and ads",
+          "We set one first-party cookie (anon_id) to count visits and see which links bring people here. To measure our ads on Facebook and Instagram and show them to people who may be interested, we also use Meta’s cookies (_fbp and _fbc) and tell Meta when someone views a course, sends us a message, creates an account or buys a course. Your email and phone number are hashed (turned into a code) before they are sent to Meta."
         ],
         [
           "Who sees it",
@@ -1551,7 +1551,8 @@
       "templates": "Role templates",
       "admins": "Admin accounts",
       "homePage": "Home page",
-      "paymentMethods": "Payment methods"
+      "paymentMethods": "Payment methods",
+      "marketing": "Meta & Google"
     },
     "period": {
       "label": "Period",
@@ -2735,6 +2736,35 @@
       "sslcommerzEnabled": "Accept SSLCommerz payments",
       "notConnected": "Not connected yet",
       "notConnectedHint": "It can be switched on here once your SSLCommerz account is connected."
+    },
+    "marketing": {
+      "title": "Meta & Google",
+      "sub": "Connect the site to your Facebook and Instagram ads, and to Google Search. Changes apply within a few minutes.",
+      "testing": "A test event code is saved, so signups and purchases reach Meta marked as tests. Clear the code when you finish testing.",
+      "meta": "Meta ads tracking",
+      "metaSub": "Tells Meta when visitors view a course, sign up, send a message or buy, so your ads reach people like them. Find these codes in Meta Events Manager.",
+      "enabled": "Send visitor actions to Meta",
+      "pixelId": "Pixel ID",
+      "pixelIdHint": "Also called the dataset ID. Numbers only.",
+      "token": "Access token",
+      "tokenHint": "Events Manager, Settings, Conversions API, Generate access token.",
+      "tokenSaved": "Saved. Leave empty to keep it, or paste a new one to replace it.",
+      "testCode": "Test event code (optional)",
+      "testCodeHint": "Events Manager, Test events. Use it only while testing.",
+      "test": "Send test event",
+      "testHint": "Uses the saved codes, so save first. It needs a test event code.",
+      "testSent": "Meta accepted the event. It should show in Events Manager, Test events.",
+      "testFailed": "Meta refused the event: {reason}",
+      "codes": "Prove the site is yours",
+      "codesSub": "Paste the code, or the whole tag, that each site gives you. Then press Verify there.",
+      "domainCode": "Meta domain verification",
+      "domainCodeHint": "Business settings, Brand safety, Domains: the meta tag option.",
+      "googleCode": "Google Search Console",
+      "googleCodeHint": "Add the site as a URL prefix and choose the HTML tag option.",
+      "required": "Needed before tracking can be on.",
+      "invalid": "This does not look right. Copy it again.",
+      "save": "Save",
+      "saved": "Saved"
     }
   },
   "subjects": {
