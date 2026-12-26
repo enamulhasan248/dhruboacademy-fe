@@ -1,7 +1,7 @@
 import { request } from '@/lib/api/client'
 import type { Review } from '@/lib/api/endpoints/community'
 import type { CourseSummary, IsoDate } from '@/lib/api/types'
-import { CAROUSEL_PAGES, HTTPS, type CarouselPage } from './carousel'
+import { CAROUSEL_PAGES, HTTPS, pictureOf, type CarouselPage, type Pair } from './carousel'
 
 // Home page builder (W3-36): everything below the hero carousel, plus the footer of every public page.
 // Stored as site page 'homepage' (same draft / publish / history API as About and Contact). The API checks the
@@ -64,7 +64,6 @@ export const ICONS = [
 ] as const
 export const HASHTAG = /^[a-z0-9_]{2,30}$/
 
-export type Mode = 'light' | 'dark'
 export type HomeLink =
   | { kind: 'course'; courseId: string }
   | { kind: 'page'; page: CarouselPage }
@@ -75,6 +74,7 @@ export interface HomeButton {
 }
 export interface Look {
   bg: 'page' | 'glass' | 'tint' | 'color'
+  /** From when the site had a light mode: kept as saved, not shown. Same for the other `light` fields. */
   light: string
   dark: string
   tone: 'auto' | 'dark' | 'light'
@@ -86,13 +86,13 @@ interface Head {
   id: string
   on: boolean
   kicker: string
-  /** Where the small label shows: both modes, dark mode only, or nowhere. */
+  /** Whether the small label shows: `both` and `dark` do. */
   kShow: 'both' | 'dark' | 'none'
   title: string
   sub: string
   style: Look
 }
-export type Pair = { light: string; dark: string }
+export type { Pair }
 export type PopularSection = Head & {
   type: 'popular'
   mode: 'auto' | 'manual' | 'tag'
@@ -160,6 +160,10 @@ export type BodySection =
 export type HomeSection = BodySection | FooterSection
 export interface HomePageContent {
   page: { bg: 'brand' | 'solid'; light: string; dark: string; gap: 's' | 'm' | 'l' }
+  /** The headline above the carousel. */
+  hero: { line1: string; line2: string; body: string }
+  /** The last words of the page, shown unless its last section is a call to action. */
+  close: { title: string; body: string }
   sections: HomeSection[]
 }
 /** Reviews hand-picked on the home page, resolved by the API (visible ones only). */
@@ -183,11 +187,11 @@ const lum = (hex: string) => {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b
 }
 export const HEX = /^#[0-9a-f]{6}$/i
-export const toneFor = (y: Pick<Look, 'tone' | Mode>, m: Mode) =>
-  y.tone !== 'auto' ? y.tone : lum(y[m]) > 0.3 ? 'dark' : 'light'
-export function contrastOf(y: Pick<Look, 'tone' | Mode>, m: Mode) {
-  if (!HEX.test(y[m])) return 1
-  const [a, b] = [lum(y[m]), lum(INK[toneFor(y, m)].body)]
+export const toneFor = (y: Pick<Look, 'tone' | 'dark'>) =>
+  y.tone !== 'auto' ? y.tone : lum(y.dark) > 0.3 ? 'dark' : 'light'
+export function contrastOf(y: Pick<Look, 'tone' | 'dark'>) {
+  if (!HEX.test(y.dark)) return 1
+  const [a, b] = [lum(y.dark), lum(INK[toneFor(y)].body)]
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
 }
 
@@ -235,6 +239,15 @@ export const DEFAULT_FOOTER: FooterSection = {
 /** Built-in home page: shown until an admin publishes one (today's board layout). */
 export const DEFAULT_HOME: HomePageContent = {
   page: { bg: 'brand', light: '#f4f7fb', dark: '#060a09', gap: 'm' },
+  hero: {
+    line1: 'Master HSC Science.',
+    line2: 'Conquer Your Board Exams.',
+    body: 'Recorded classes, PDF notes, MCQ model tests & live mentorship in Bangla and English.',
+  },
+  close: {
+    title: 'The sky turns. Dhrubo stays.',
+    body: 'Dhrubo (ধ্রুব) is the Pole Star, the one star that holds still while the others circle it. Pick a course and start from there.',
+  },
   sections: [
     {
       id: 'popular',
@@ -298,8 +311,56 @@ export const DEFAULT_HOME: HomePageContent = {
       mode: 'auto',
       ids: [],
     },
+    {
+      id: 'faq',
+      type: 'faq',
+      ...head('FAQ', 'Questions students ask', '', 'none', look({ width: 'narrow' })),
+      items: [
+        {
+          q: 'When do I get access after paying?',
+          a: 'As soon as your payment is confirmed.',
+        },
+        {
+          q: 'Can I get a refund?',
+          a: 'Yes, within 7 days. Contact support and our team will process it.',
+        },
+        {
+          q: 'Can I preview before buying?',
+          a: 'Yes. Lessons marked Free Preview open without an account.',
+        },
+      ],
+    },
     DEFAULT_FOOTER,
   ],
+}
+
+/** Required too, but of types an admin may also add more of: known by their ids. After whom a missing one goes. */
+const REQUIRED_IDS = [
+  { id: 'why', type: 'features', after: 'popular' },
+  { id: 'faq', type: 'faq', after: 'reviews' },
+] as const
+export const isRequired = (s: HomeSection) =>
+  (REQUIRED as readonly string[]).includes(s.type) ||
+  REQUIRED_IDS.some((r) => r.id === s.id && r.type === s.type)
+
+/**
+ * A page saved before About us, the FAQ, the headline and the closing block were required, made complete: its first
+ * shown section of the type (else its first) becomes the required one, else the built-in one is added.
+ */
+export function withRequired(c: HomePageContent): HomePageContent {
+  const sections = [...c.sections]
+  for (const { id, type, after } of REQUIRED_IDS) {
+    const of = sections.filter((s) => s.type === type)
+    const own = of.find((s) => s.id === id) ?? of.find((s) => s.on) ?? of[0]
+    if (own) sections[sections.indexOf(own)] = { ...own, id, on: true } as HomeSection
+    else
+      sections.splice(
+        sections.findIndex((s) => s.type === after) + 1,
+        0,
+        DEFAULT_HOME.sections.find((s) => s.id === id)!,
+      )
+  }
+  return { ...c, hero: c.hero ?? DEFAULT_HOME.hero, close: c.close ?? DEFAULT_HOME.close, sections }
 }
 
 /** A new extra section with sample content to edit. */
@@ -467,6 +528,8 @@ export function homeProblems(d: HomePageContent, catalog: CourseSummary[]): Prob
       : l.kind === 'page'
         ? CAROUSEL_PAGES.includes(l.page)
         : known(l.courseId)
+  if (!d.hero.line1.trim()) p.push({ code: 'headline' })
+  if (!d.close.title.trim()) p.push({ code: 'closing' })
   d.sections.forEach((s, i) => {
     const add = (code: string) => p.push({ section: i, code })
     if (s.type === 'footer') {
@@ -483,9 +546,7 @@ export function homeProblems(d: HomePageContent, catalog: CourseSummary[]): Prob
       s.type !== 'imageText'
     )
       add('title')
-    if (s.style.bg === 'color')
-      for (const m of ['light', 'dark'] as const)
-        if (contrastOf(s.style, m) < 3) add(m === 'light' ? 'contrastLight' : 'contrastDark')
+    if (s.style.bg === 'color' && contrastOf(s.style) < 3) add('contrast')
     if ('mode' in s && s.mode === 'manual' && !s.ids.length) add('pick')
     if ('mode' in s && s.mode === 'tag' && !s.tag) add('tag')
     if ('items' in s && !s.items.length) add('items')
@@ -494,7 +555,7 @@ export function homeProblems(d: HomePageContent, catalog: CourseSummary[]): Prob
     if (s.type === 'stats' && s.items.some((x) => !x.v.trim() || !x.l.trim())) add('itemTitle')
     if (s.type === 'faq' && s.items.some((x) => !x.q.trim() || !x.a.trim())) add('itemTitle')
     if (s.type === 'text' && !s.body.trim()) add('body')
-    if (s.type === 'imageText' && !s.img.light) add('image')
+    if (s.type === 'imageText' && !pictureOf(s.img)) add('image')
     if (s.type === 'imageText' && !s.alt.trim()) add('alt')
     if (s.type === 'cta' && !s.btn.label.trim()) add('button')
     if ('btn' in s && s.btn.label.trim() && !linkOk(s.btn.link)) add('link')
@@ -502,6 +563,8 @@ export function homeProblems(d: HomePageContent, catalog: CourseSummary[]): Prob
   })
   for (const t of REQUIRED)
     if (d.sections.filter((s) => s.type === t).length !== 1) p.push({ code: 'required' })
+  for (const r of REQUIRED_IDS)
+    if (!d.sections.some((s) => s.id === r.id && s.type === r.type)) p.push({ code: 'required' })
   return p
 }
 

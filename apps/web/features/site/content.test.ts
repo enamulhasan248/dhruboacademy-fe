@@ -21,7 +21,9 @@ test('English is required; Bangla is not (removed)', () => {
 
 test('checks lengths, contact formats and the required image', () => {
   const long = setPath(DEFAULT_ABOUT, 'highlight.en', 'x'.repeat(25))
-  expect(validate('about', setPath(long, 'image.light', ''), false)).toEqual({
+  expect(
+    validate('about', setPath(setPath(long, 'image.light', ''), 'image.dark', ''), false),
+  ).toEqual({
     'highlight|en': 'tooLong',
     'image.light': 'image',
   })

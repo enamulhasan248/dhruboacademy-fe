@@ -17,7 +17,7 @@ import { Dialog } from '@/components/ui/dialog'
 import { SelectField, Switch, TextArea, TextField, inputClass } from '@/components/ui/form'
 import { Icon, type IconName } from '@/components/ui/icon'
 import { QueryView } from '@/components/ui/query-view'
-import { CAROUSEL_PAGES, HTTPS } from './carousel'
+import { CAROUSEL_PAGES, HTTPS, pictureOf, setPicture } from './carousel'
 import {
   adminHomePage,
   contrastOf,
@@ -30,10 +30,11 @@ import {
   HOME,
   homeProblems,
   ICONS,
+  isRequired,
   newSection,
   publishHomePage,
-  REQUIRED,
   saveHomeDraft,
+  withRequired,
   type BodySection,
   type FooterSection,
   type HomeButton,
@@ -42,7 +43,6 @@ import {
   type HomePageContent,
   type HomeSection,
   type Look,
-  type Mode,
   type SectionType,
 } from './home-page'
 import { PREVIEW_READY, type PreviewMessage } from './home-preview'
@@ -67,7 +67,6 @@ const TYPE_ICON: Record<SectionType, IconName> = {
   faq: 'quiz',
   cards: 'layers',
 }
-const isRequired = (t: SectionType) => (REQUIRED as readonly string[]).includes(t)
 type Patch<S> = (p: Partial<S>) => void
 interface Pool {
   catalog: HomeData['catalog']
@@ -75,7 +74,7 @@ interface Pool {
   reviews: HomeData['autoReviews']
 }
 
-/** W3-36 Home page builder: sections below the carousel and the footer, in light and dark; drafts, publish, history. */
+/** W3-36 Home page builder: sections below the carousel and the footer, the headline, the closing block; drafts, publish, history. */
 export function HomeEditor() {
   const page = useQuery({
     queryKey: KEY,
@@ -126,10 +125,11 @@ function Editor({ data, pool }: { data: HomePageAdmin; pool: Pool }) {
   const f = useFormat()
   const qc = useQueryClient()
   const errorMessage = useErrorMessage()
-  const live = data.content ?? DEFAULT_HOME
-  const [saved, setSaved] = useState<HomePageContent>(() => clone(data.draft ?? live))
+  const live = data.content ? withRequired(data.content) : DEFAULT_HOME
+  const start = data.draft ? withRequired(data.draft) : live
+  const [saved, setSaved] = useState<HomePageContent>(() => clone(start))
   const [hasDraft, setHasDraft] = useState(!!data.draft)
-  const [d, setD] = useState<HomePageContent>(() => clone(data.draft ?? live))
+  const [d, setD] = useState<HomePageContent>(() => clone(start))
   const [sel, setSel] = useState<string | null>('popular')
   const [adding, setAdding] = useState(false)
   const [history, setHistory] = useState(false)
@@ -170,7 +170,11 @@ function Editor({ data, pool }: { data: HomePageAdmin; pool: Pool }) {
   const addSection = (type: (typeof EXTRA)[number]) => {
     const id = newId(type)
     upd((x) => {
-      const at = sel ? x.sections.findIndex((s) => s.id === sel) + 1 : x.sections.length - 1
+      // Below the headline, the section chosen, or else at the end (the footer stays last).
+      const at =
+        sel && sel !== 'close'
+          ? x.sections.findIndex((s) => s.id === sel) + 1
+          : x.sections.length - 1
       x.sections.splice(Math.min(Math.max(at, 0), x.sections.length - 1), 0, newSection(type, id))
     })
     setSel(id)
@@ -190,16 +194,11 @@ function Editor({ data, pool }: { data: HomePageAdmin; pool: Pool }) {
   }
 
   const problems = homeProblems(d, pool.catalog)
-  const warnings = d.sections.flatMap((s) =>
-    s.type !== 'footer' && s.on && s.style.bg === 'color'
-      ? (['light', 'dark'] as const).flatMap((m) => {
-          const r = contrastOf(s.style, m)
-          return r >= 3 && r < 4.5
-            ? [t('lowContrast', { name: nameOf(s), mode: t(m), r: r.toFixed(1) })]
-            : []
-        })
-      : [],
-  )
+  const warnings = d.sections.flatMap((s) => {
+    if (s.type === 'footer' || !s.on || s.style.bg !== 'color') return []
+    const r = contrastOf(s.style)
+    return r >= 3 && r < 4.5 ? [t('lowContrast', { name: nameOf(s), r: r.toFixed(1) })] : []
+  })
   const problemText = () =>
     `${t('fixFirst')} ${problems.map((p) => (p.section === undefined ? t(`problems.${p.code}` as 'problems.title') : t('problemOn', { name: nameOf(d.sections[p.section]), problem: t(`problems.${p.code}` as 'problems.title') }))).join(' · ')}`
 
@@ -353,7 +352,7 @@ function Editor({ data, pool }: { data: HomePageAdmin; pool: Pool }) {
                     <Button
                       size="sm"
                       onClick={() => {
-                        setD(clone(h.content))
+                        setD(withRequired(clone(h.content)))
                         setHistory(false)
                         setMsg({ tone: 'warning', text: t('versionLoaded', { v: h.version }) })
                       }}
@@ -373,22 +372,64 @@ function Editor({ data, pool }: { data: HomePageAdmin; pool: Pool }) {
       <div className="grid grid-cols-1 items-start gap-[22px] xl:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
         <fieldset disabled={!canUpdate} className="flex min-w-0 flex-col gap-3">
           <PageLook d={d} upd={upd} />
-          <div className="flex items-center gap-2.5 glass p-3 opacity-80">
-            <Icon name="lock" size={15} className="text-muted" />
-            <span className="flex min-w-0 flex-1 flex-col">
-              <b className="text-sm font-semibold">{t('heroRow')}</b>
-              <span className="text-xs text-muted">{t('heroRowSub')}</span>
-            </span>
-            <ButtonLink size="sm" href="/admin/site-pages/home">
+          <TextRow
+            name={t('heroRow')}
+            sub={t('heroRowSub')}
+            open={sel === 'hero'}
+            onToggle={() => setSel(sel === 'hero' ? null : 'hero')}
+          >
+            {(['line1', 'line2', 'body'] as const).map((k) => (
+              <TextField
+                key={k}
+                label={t(`hero.${k}`)}
+                value={d.hero[k]}
+                maxLength={k === 'body' ? 160 : 60}
+                onChange={(e) => {
+                  const v = e.target.value
+                  upd((x) => void (x.hero[k] = v))
+                }}
+              />
+            ))}
+            <ButtonLink size="sm" href="/admin/site-pages/home" className="self-start">
               {t('editCarousel')}
             </ButtonLink>
-          </div>
+          </TextRow>
           {d.sections.map((s, k) => (
             <div key={s.id} className="contents">
+              {s.type === 'footer' && (
+                <TextRow
+                  name={t('closeRow')}
+                  sub={t('closeRowSub')}
+                  open={sel === 'close'}
+                  onToggle={() => setSel(sel === 'close' ? null : 'close')}
+                >
+                  <TextField
+                    label={t('heading')}
+                    value={d.close.title}
+                    maxLength={80}
+                    onChange={(e) => {
+                      const v = e.target.value
+                      upd((x) => void (x.close.title = v))
+                    }}
+                  />
+                  <TextArea
+                    label={t('text')}
+                    value={d.close.body}
+                    maxLength={240}
+                    rows={3}
+                    onChange={(e) => {
+                      const v = e.target.value
+                      upd((x) => void (x.close.body = v))
+                    }}
+                  />
+                </TextRow>
+              )}
               {s.type === 'footer' &&
                 (adding ? (
                   <AddPicker
-                    hint={sel && sel !== 'footer' ? t('addHint') : t('addHintEnd')}
+                    hint={
+                      sel && sel !== 'footer' && sel !== 'close' ? t('addHint') : t('addHintEnd')
+                    }
                     onPick={addSection}
                     onClose={() => setAdding(false)}
                   />
@@ -609,11 +650,7 @@ function PageLook({
   return (
     <Card>
       <div className="flex items-center justify-between">
-        <h2 className="flex items-center gap-2 text-base">
-          <Icon name="sun" size={15} />
-          <Icon name="moon" size={15} />
-          {t('pageLook')}
-        </h2>
+        <h2 className="flex items-center gap-2 text-base">{t('pageLook')}</h2>
         <span className="text-xs text-muted">{t('pageLookHint')}</span>
       </div>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -638,16 +675,11 @@ function PageLook({
         />
       </div>
       {d.page.bg === 'solid' && (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {(['light', 'dark'] as const).map((m) => (
-            <ColorField
-              key={m}
-              label={t(m === 'light' ? 'lightMode' : 'darkMode')}
-              value={d.page[m]}
-              onChange={(v) => upd((x) => void (x.page[m] = v))}
-            />
-          ))}
-        </div>
+        <ColorField
+          label={t('color')}
+          value={d.page.dark}
+          onChange={(v) => upd((x) => void (x.page.dark = v))}
+        />
       )}
     </Card>
   )
@@ -741,6 +773,48 @@ function TypeIcon({ type }: { type: SectionType }) {
 const iconBtn =
   'flex size-[28px] shrink-0 items-center justify-center rounded-lg border border-line bg-chip text-ink disabled:opacity-35'
 
+/** The headline or the closing block: always in its place, only its words are edited. */
+function TextRow({
+  name,
+  sub,
+  open,
+  onToggle,
+  children,
+}: {
+  name: string
+  sub: string
+  open: boolean
+  onToggle: () => void
+  children: ReactNode
+}) {
+  return (
+    <div className={`flex flex-col overflow-hidden glass p-0! ${open ? 'ring-3 ring-ring' : ''}`}>
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={onToggle}
+        className="flex items-center gap-2.5 px-3 py-2.5 text-left"
+      >
+        <Icon name="lock" size={16} className="text-muted" />
+        <span className="flex min-w-0 flex-1 flex-col">
+          <b className="text-sm font-semibold">{name}</b>
+          <span className="text-xs text-muted">{sub}</span>
+        </span>
+        <Icon
+          name="chev"
+          size={15}
+          className={`text-muted transition-transform ${open ? 'rotate-90' : ''}`}
+        />
+      </button>
+      {open && (
+        <div className="flex animate-fade-in flex-col gap-3.5 border-t border-line px-3.5 pt-3.5 pb-4">
+          {children}
+        </div>
+      )}
+    </div>
+  )
+}
+
 function SectionRow({
   s,
   k,
@@ -774,7 +848,7 @@ function SectionRow({
 }) {
   const t = useTranslations('admin.homePage')
   const footer = s.type === 'footer'
-  const req = isRequired(s.type)
+  const req = isRequired(s)
   const hidden = !s.on
   return (
     <div
@@ -889,24 +963,17 @@ function HeadEd({ s, patch }: { s: BodySection; patch: Patch<HomeSection> }) {
   const t = useTranslations('admin.homePage')
   return (
     <div className="flex flex-col gap-2.5">
-      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-[2fr_1fr]">
-        <TextField
-          label={t('kicker')}
-          value={s.kicker}
-          maxLength={40}
-          onChange={(e) => patch({ kicker: e.target.value })}
-        />
-        <SelectField
-          label={t('kShow')}
-          value={s.kShow}
-          options={[
-            ['both', t('kShowBoth')],
-            ['dark', t('kShowDark')],
-            ['none', t('kShowNone')],
-          ]}
-          onChange={(e) => patch({ kShow: e.target.value as 'both' })}
-        />
-      </div>
+      <TextField
+        label={t('kicker')}
+        value={s.kicker}
+        maxLength={40}
+        onChange={(e) => patch({ kicker: e.target.value })}
+      />
+      <Switch
+        label={t('kShow')}
+        checked={s.kShow !== 'none'}
+        onChange={(on) => patch({ kShow: on ? 'both' : 'none' })}
+      />
       <TextField
         label={t('heading')}
         value={s.title}
@@ -925,24 +992,10 @@ function HeadEd({ s, patch }: { s: BodySection; patch: Patch<HomeSection> }) {
 
 function LookEd({ y, set }: { y: Look; set: (p: Partial<Look>) => void }) {
   const t = useTranslations('admin.homePage')
-  const ratioTag = (m: Mode) => {
-    const r = contrastOf(y, m)
-    return (
-      <span className="flex items-center gap-1.5 text-xs text-muted">
-        {t('contrast')}
-        <Tag color={r >= 4.5 ? 'bg-mint' : r >= 3 ? 'bg-yellow' : 'bg-red'}>
-          {r >= 4.5 ? '✓' : r >= 3 ? '!' : '✕'} {r.toFixed(1)}:1
-        </Tag>
-      </span>
-    )
-  }
+  const r = contrastOf(y)
   return (
     <div className="flex flex-col gap-3 rounded-rule border border-line bg-surface/40 p-3.5">
-      <b className="flex items-center gap-2 text-sm">
-        <Icon name="sun" size={14} />
-        <Icon name="moon" size={14} />
-        {t('look')}
-      </b>
+      <b className="text-sm">{t('look')}</b>
       <SelectField
         label={t('bg')}
         value={y.bg}
@@ -956,15 +1009,19 @@ function LookEd({ y, set }: { y: Look; set: (p: Partial<Look>) => void }) {
       />
       {y.bg === 'color' && (
         <div className="grid animate-fade-in grid-cols-1 gap-3 sm:grid-cols-2">
-          {(['light', 'dark'] as const).map((m) => (
-            <ColorField
-              key={m}
-              label={t(m === 'light' ? 'colorLight' : 'colorDark')}
-              value={y[m]}
-              onChange={(v) => set({ [m]: v })}
-              extra={ratioTag(m)}
-            />
-          ))}
+          <ColorField
+            label={t('color')}
+            value={y.dark}
+            onChange={(dark) => set({ dark })}
+            extra={
+              <span className="flex items-center gap-1.5 text-xs text-muted">
+                {t('contrast')}
+                <Tag color={r >= 4.5 ? 'bg-mint' : r >= 3 ? 'bg-yellow' : 'bg-red'}>
+                  {r >= 4.5 ? '✓' : r >= 3 ? '!' : '✕'} {r.toFixed(1)}:1
+                </Tag>
+              </span>
+            }
+          />
           <SelectField
             label={t('tone')}
             value={y.tone}
@@ -1436,26 +1493,21 @@ function ContentEd({ s, patch, pool }: { s: BodySection; patch: Patch<HomeSectio
               </>
             )}
           />
-          <span className="text-sm font-semibold">{t('sidePic')}</span>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {(['light', 'dark'] as const).map((m) => (
-              <div key={m} className="flex flex-col gap-2">
-                <ImageSlot
-                  label={t(m === 'light' ? 'imgLight' : 'imgDark')}
-                  src={s.img[m]}
-                  original={s.img[m]}
-                  empty={t('optional')}
-                  onChange={(url) => patch({ img: { ...s.img, [m]: url } })}
-                  onRemove={() => patch({ img: { ...s.img, [m]: '' } })}
-                />
-                <Switch
-                  label={t('sideIn', { mode: t(m) })}
-                  checked={s.side[m]}
-                  onChange={(v) => patch({ side: { ...s.side, [m]: v } })}
-                />
-              </div>
-            ))}
-          </div>
+          <ImageSlot
+            label={t('sidePic')}
+            src={pictureOf(s.img)}
+            original={pictureOf(s.img)}
+            empty={t('optional')}
+            onChange={(url) =>
+              patch({ img: setPicture(s.img, url), side: { ...s.side, dark: true } })
+            }
+            onRemove={() => patch({ img: setPicture(s.img, '') })}
+          />
+          <Switch
+            label={t('sideShow')}
+            checked={s.side.dark}
+            onChange={(dark) => patch({ side: { ...s.side, dark } })}
+          />
         </div>
       )
     case 'text':
@@ -1482,20 +1534,14 @@ function ContentEd({ s, patch, pool }: { s: BodySection; patch: Patch<HomeSectio
             value={s.body}
             onChange={(e) => patch({ body: e.target.value })}
           />
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {(['light', 'dark'] as const).map((m) => (
-              <ImageSlot
-                key={m}
-                label={t(m === 'light' ? 'imgLight' : 'imgDark')}
-                src={s.img[m]}
-                original={s.img[m]}
-                required={m === 'light'}
-                empty={t(m === 'light' ? 'requiredImg' : 'optional')}
-                onChange={(url) => patch({ img: { ...s.img, [m]: url } })}
-                onRemove={m === 'dark' ? () => patch({ img: { ...s.img, dark: '' } }) : undefined}
-              />
-            ))}
-          </div>
+          <ImageSlot
+            label={t('picture')}
+            src={pictureOf(s.img)}
+            original={pictureOf(s.img)}
+            required
+            empty={t('requiredImg')}
+            onChange={(url) => patch({ img: setPicture(s.img, url) })}
+          />
           <p className="text-xs text-muted">{t('imgHint')}</p>
           <TextField
             label={t('alt')}

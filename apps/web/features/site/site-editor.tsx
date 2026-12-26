@@ -30,9 +30,11 @@ import { TextArea, TextField } from '@/components/ui/form'
 import { Icon } from '@/components/ui/icon'
 import { QueryView } from '@/components/ui/query-view'
 import { AboutBody } from './about-body'
+import { pictureOf, setPicture } from './carousel'
 import { ContactBody } from './contact-body'
 import {
   clone,
+  DEFAULT_ABOUT,
   diffCount,
   getPath,
   SCHEMA,
@@ -383,24 +385,25 @@ function Editor({
               </div>
               {sec.image && (
                 <>
-                  <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-                    <ImageSlot
-                      label={t('imageLight')}
-                      required
-                      src={about.image.light}
-                      original={(pub as AboutContent).image.light}
-                      error={errors['image.light'] && t('errors.image')}
-                      onChange={(url) => set('image.light', url)}
-                    />
-                    <ImageSlot
-                      label={t('imageDark')}
-                      src={about.image.dark}
-                      original={(pub as AboutContent).image.dark}
-                      empty={t('imageDarkEmpty')}
-                      onChange={(url) => set('image.dark', url)}
-                      onRemove={() => set('image.dark', '')}
-                    />
-                  </div>
+                  <ImageSlot
+                    label={t('image')}
+                    src={pictureOf(about.image)}
+                    original={pictureOf((pub as AboutContent).image)}
+                    error={errors['image.light'] && t('errors.image')}
+                    onChange={(url) =>
+                      set('image', { ...about.image, ...setPicture(about.image, url) })
+                    }
+                    // Without a picture of its own the page shows the turning globe.
+                    onRemove={
+                      pictureOf(about.image).startsWith('/art/')
+                        ? undefined
+                        : () =>
+                            set('image', {
+                              ...about.image,
+                              ...setPicture(about.image, DEFAULT_ABOUT.image.dark),
+                            })
+                    }
+                  />
                   <p className="text-xs text-muted">{t('imageRules')}</p>
                 </>
               )}

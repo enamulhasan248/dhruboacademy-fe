@@ -10,7 +10,7 @@ import { isApiError } from './errors'
 import { listReviews } from './endpoints/community'
 import { getMarketing, getSitePage, type SiteContent, type SitePageId } from './endpoints/site'
 import { getCarousel, shownSlides } from '@/features/site/carousel'
-import { getHomePage } from '@/features/site/home-page'
+import { getHomePage, withRequired } from '@/features/site/home-page'
 
 // Server-side reads for public pages (Arch §5 ISR): cached, tagged `catalog` / `course:<id>`; the API calls
 // POST /api/revalidate on publish, price change or outline edits. Anonymous only (no token on the server).
@@ -157,7 +157,7 @@ export async function homePage() {
   cacheTag('site:homepage')
   try {
     const live = await getHomePage()
-    return { content: live.content, reviews: live.reviews }
+    return { content: withRequired(live.content), reviews: live.reviews }
   } catch (e) {
     if (isApiError(e) && e.status === 404) return null
     return buildFallback(e, null)

@@ -1,6 +1,7 @@
 import type { AboutContent } from '@/lib/api/endpoints/site'
 import { ButtonLink, buttonClass } from '@/components/ui/button'
 import { Icon } from '@/components/ui/icon'
+import { pictureOf } from './carousel'
 import { pick } from './content'
 import { Earth } from './earth'
 
@@ -15,7 +16,7 @@ const TINTS = ['text-amber', 'text-coral', 'text-azure', 'text-leaf']
  * four facts. Every text and image comes from `c`. */
 export function AboutBody({ c, locale }: { c: AboutContent; locale: string }) {
   const L = (x: Parameters<typeof pick>[0]) => pick(x, locale)
-  const src = c.image.dark || c.image.light
+  const src = pictureOf(c.image)
   const chips = c.chips.map(L).filter(Boolean)
   return (
     <section className="overflow-x-clip px-5 pt-6 pb-16 sm:pt-12 sm:pb-24">

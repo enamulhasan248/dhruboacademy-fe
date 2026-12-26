@@ -393,12 +393,12 @@ html:has(.page-head) .trails {
 }
 .constellation {
   position: relative;
-  svg path {
+  > svg path {
     fill: none;
     stroke: color-mix(in srgb, var(--soft) 22%, transparent);
     stroke-width: 2;
   }
-  svg .drawn {
+  > svg .drawn {
     stroke: var(--color-amber);
     stroke-width: 3;
     stroke-linecap: round;
