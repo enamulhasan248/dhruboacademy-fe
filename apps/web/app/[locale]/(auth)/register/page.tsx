@@ -6,6 +6,7 @@ import { useState } from 'react'
 import { anonId } from '@/lib/analytics'
 import { register } from '@/lib/api/endpoints/auth'
 import { fieldErrors, isApiError } from '@/lib/api/errors'
+import { pixelEvent } from '@/lib/meta-pixel'
 import { useErrorMessage } from '@/lib/api/use-error-message'
 import { useSession } from '@/lib/auth/session'
 import { useRouter } from '@/i18n/navigation'
@@ -48,6 +49,7 @@ export default function RegisterPage() {
               fullName: v.fullName,
               anonId: anonId(),
             })
+            pixelEvent('CompleteRegistration', {}, `reg-${tokens.user.id}`)
             signIn(tokens)
             router.replace({ pathname: '/verify', query: returnTo ? { returnTo } : {} })
           } catch (err) {

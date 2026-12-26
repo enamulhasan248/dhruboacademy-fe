@@ -203,6 +203,23 @@ export const paymentMethodSettings = () => get<PaymentMethodSettings>('/admin/pa
 export const saveBkash = (body: BkashSettings) =>
   request<PaymentMethodSettings>('/admin/payment-methods/bkash', { method: 'PUT', body })
 
+/** Meta & Google page (D-060, Super Admin only). The access token is write-only. */
+export interface MarketingSettings {
+  enabled: boolean
+  pixelId: string
+  hasToken: boolean
+  testEventCode: string
+  domainCode: string
+  googleCode: string
+}
+export const marketingSettings = () => get<MarketingSettings>('/admin/marketing')
+/** An empty `accessToken` keeps the saved one. */
+export const saveMarketing = (
+  body: Omit<MarketingSettings, 'hasToken'> & { accessToken: string },
+) => request<MarketingSettings>('/admin/marketing', { method: 'PUT', body })
+export const testMarketing = () =>
+  request<{ sent: boolean; error: string | null }>('/admin/marketing/test', { method: 'POST' })
+
 export interface RefundRow {
   id: Id
   orderId: Id

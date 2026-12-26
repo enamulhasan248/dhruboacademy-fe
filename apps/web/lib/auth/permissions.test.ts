@@ -110,6 +110,8 @@ it('menu permissions open pages; Admins have no studio permissions, the Super Ad
   const sup: AuthUser = { ...admin, isSuperAdmin: true }
   expect(canOpen(sup, '/admin/permissions/templates')).toBe(true)
   expect(canOpen(sup, '/admin/payment-methods')).toBe(true)
+  expect(canOpen(a, '/admin/marketing')).toBe(false)
+  expect(canOpen(sup, '/admin/marketing')).toBe(true)
   expect(can(sup, 'admin.settings.update')).toBe(true)
   expect(canAccess(sup, 'studio')).toBe(true)
   expect(canOpen(sup, '/studio/courses/c1/content')).toBe(true)

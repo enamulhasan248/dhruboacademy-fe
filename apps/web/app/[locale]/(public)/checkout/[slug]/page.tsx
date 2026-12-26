@@ -28,6 +28,8 @@ import { QueryView } from '@/components/ui/query-view'
 import { TeacherLine, Thumb } from '@/components/kit/course-bits'
 import { Section } from '@/components/kit/sections'
 import { TrackEvent } from '@/features/catalog/track-event'
+import { PixelEvent } from '@/components/meta-pixel'
+import { coursePixel, pixelEvent } from '@/lib/meta-pixel'
 import { useOwned } from '@/features/catalog/use-owned'
 import type { CourseDetail } from '@/lib/api/types'
 import { useMountTime } from '@/features/auth/countdown'
@@ -102,6 +104,9 @@ function Checkout({ course, reload }: { course: CourseDetail; reload: () => void
         },
         keys.current.order,
       )
+      // Nothing to pay (free course or a full coupon): a Lead, with the id the server's copy has.
+      if (order.status === 'PAID' && !Number(order.totalAmount))
+        pixelEvent('Lead', coursePixel({ ...course, price: 0 }), `lead-${order.id}`)
       if (order.status === 'PAID' || order.payments.at(-1)?.status === 'ON_HOLD')
         return { done: order.id }
       if (method === 'BKASH') return { bkash: order.id }
@@ -190,6 +195,7 @@ function Checkout({ course, reload }: { course: CourseDetail; reload: () => void
   return (
     <Section>
       <TrackEvent name="checkout_start" courseId={course.id} />
+      <PixelEvent name="InitiateCheckout" params={coursePixel(course)} />
       <nav aria-label={t('title')} className="flex gap-2 text-base text-muted">
         <Link href="/courses" className="hover:underline">
           {t('courses')}

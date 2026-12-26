@@ -67,6 +67,7 @@ const GROUPS: [string, Item[]][] = [
     'system',
     [
       ['/admin/settings', 'settings', 'cog'],
+      ['/admin/marketing', 'marketing', 'globe'], // Super Admin only (canOpen)
       ['/admin/audit', 'audit', 'file'],
       ['/admin/jobs', 'jobs', 'clock'],
       ['/admin/monitoring', 'monitoring', 'shield'],

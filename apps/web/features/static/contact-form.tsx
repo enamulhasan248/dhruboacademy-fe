@@ -6,6 +6,7 @@ import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import { sendContact } from '@/lib/api/endpoints/community'
 import { fieldErrors } from '@/lib/api/errors'
+import { pixelEvent } from '@/lib/meta-pixel'
 import { useErrorMessage } from '@/lib/api/use-error-message'
 import { useSession } from '@/lib/auth/session'
 import { Button } from '@/components/ui/button'
@@ -60,14 +61,17 @@ export function ContactForm({
   const [sent, setSent] = useState(false)
   const [reachError, setReachError] = useState(false)
   const m = useMutation({
-    mutationFn: (v: Record<string, string>) => {
+    mutationFn: async (v: Record<string, string>) => {
       const reach = v.reach.trim()
-      return sendContact({
+      const eventId = crypto.randomUUID()
+      await sendContact({
         name: v.name,
         ...(EMAIL.test(reach) ? { email: reach } : { phone: reach }),
         message: v.message,
         locale: locale === 'bn' ? 'bn' : 'en',
+        eventId,
       })
+      pixelEvent('Lead', {}, eventId)
     },
     onSuccess: () => (setSent(true), toast.success(L(T.sent))),
   })

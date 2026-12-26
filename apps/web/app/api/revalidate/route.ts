@@ -4,8 +4,8 @@ import { revalidateTag } from 'next/cache'
 // Called by the API after publish, price change, unpublish or outline edits (Arch §8 Caching):
 // POST /api/revalidate  x-revalidate-secret: <REVALIDATE_SECRET>  { "tags": ["course:<id>", "catalog"] }
 // Site pages: "site:about" / "site:contact" / "site:home" (home carousel) / "site:homepage"
-// (home page builder) after an admin publishes.
-const TAG = /^(catalog|course:[0-9a-f-]{36}|site:(about|contact|home|homepage))$/
+// (home page builder) after an admin publishes; "site:marketing" after Meta & Google is saved.
+const TAG = /^(catalog|course:[0-9a-f-]{36}|site:(about|contact|home|homepage|marketing))$/
 
 function authorized(header: string | null) {
   const secret = process.env.REVALIDATE_SECRET

@@ -86,6 +86,15 @@ export interface SitePageRow {
 export const getSitePage = <P extends SitePageId>(page: P) =>
   request<SitePublished<P>>(`/site-pages/${page}`)
 
+/** Public: what every page needs for Meta and Google (`pixelId` is null while tracking is off). */
+export const getMarketing = () =>
+  request<{
+    origin: string | null
+    pixelId: string | null
+    domainCode: string
+    googleCode: string
+  }>('/marketing')
+
 export const adminSitePages = () => request<SitePageRow[]>('/admin/site-pages')
 export const adminSitePage = <P extends SitePageId>(page: P) =>
   request<SitePageAdmin<P>>(`/admin/site-pages/${page}`)

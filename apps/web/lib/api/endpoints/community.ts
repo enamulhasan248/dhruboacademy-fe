@@ -48,6 +48,8 @@ export const sendContact = (body: {
   phone?: string
   message: string
   locale: Locale
+  /** Also given to the Meta Pixel, so the message counts once. */
+  eventId: string
 }) => request<void>('/contact', { method: 'POST', body })
 
 export const certificate = (courseId: Id) =>

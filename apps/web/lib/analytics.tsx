@@ -67,7 +67,7 @@ export function AnalyticsTracker() {
     const body: Record<string, string> = { anonId: anonId(), landingPath: location.pathname }
     for (const [k, v] of Object.entries(UTM)) {
       const value = q.get(k)
-      if (value) body[v] = value.slice(0, 150)
+      if (value) body[v] = value.slice(0, k.endsWith('clid') ? 255 : 150) // a cut-off ad click id is useless
     }
     if (document.referrer && !document.referrer.startsWith(location.origin))
       body.referrer = document.referrer.slice(0, 1000)

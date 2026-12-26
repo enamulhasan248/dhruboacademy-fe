@@ -13,6 +13,8 @@ import { RichText } from '@/components/kit/rich-text'
 import { Faq } from '@/components/kit/sections'
 import { ReviewCard, Stars } from '@/features/reviews/review-card'
 import { TrackEvent } from '@/features/catalog/track-event'
+import { PixelEvent } from '@/components/meta-pixel'
+import { coursePixel } from '@/lib/meta-pixel'
 import { BuyBox, MobileBuyBar, PreviewBanner } from './buy-box'
 import { Curriculum } from './curriculum'
 
@@ -37,6 +39,7 @@ export function CourseView({
   return (
     <>
       <TrackEvent name="course_view" courseId={course.id} />
+      <PixelEvent name="ViewContent" params={coursePixel(course)} />
       <PreviewBanner course={course} />
       <div className="mx-auto flex w-full max-w-page flex-col gap-10 px-5 py-5 sm:py-8">
         <div className="page-head flex flex-col gap-6">
