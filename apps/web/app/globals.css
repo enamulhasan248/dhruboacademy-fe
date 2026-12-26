@@ -322,6 +322,7 @@ html:has([data-theme='admin']),
     --color-orange: #fbd7c6;
     --color-red: #fbd0d8;
     --color-blue: #d3e2fb;
+    --color-error: #b3243f;
     color-scheme: light;
   }
   /* Its ink is --night, which is white above. */
