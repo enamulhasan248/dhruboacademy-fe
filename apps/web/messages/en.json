@@ -376,18 +376,12 @@
       "label": "Featured",
       "choose": "Choose slide",
       "slideOf": "{n} of {total}: {alt}",
-      "previous": "Previous slide",
-      "next": "Next slide",
-      "pause": "Pause slides",
-      "play": "Play slides",
       "details": "Details"
     },
     "prevCourses": "Previous courses",
     "nextCourses": "Next courses",
     "sliderLabel": "{title}: {n, plural, one {# course} other {# courses}}",
-    "noneMatch": "No published course matches this section yet.",
-    "pauseReviews": "Stop the reviews moving",
-    "playReviews": "Move the reviews"
+    "noneMatch": "No published course matches this section yet."
   },
   "catalog": {
     "title": "All HSC Science Courses",

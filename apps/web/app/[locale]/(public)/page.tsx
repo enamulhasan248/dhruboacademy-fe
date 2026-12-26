@@ -70,7 +70,7 @@ function Hero() {
                 <div className="slide-foot" />
               </div>
             </div>
-            <div className="h-10" />
+            <div className="h-8" />
           </div>
         }
       >

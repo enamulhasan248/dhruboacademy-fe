@@ -552,14 +552,6 @@ html:has(.page-head) .trails {
     li {
       flex: none;
     }
-    &[data-paused] ul {
-      animation-play-state: paused;
-    }
-    @media (hover: hover) and (pointer: fine) {
-      &:hover ul {
-        animation-play-state: paused;
-      }
-    }
   }
 }
 /* Blur at either end, stronger towards the edge: each layer blurs what the one below left. It lies beside the masked
