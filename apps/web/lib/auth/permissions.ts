@@ -12,7 +12,8 @@ export function canAccess(user: AuthUser | null, area: Area): boolean {
     case 'account':
       return !!user
     case 'studio':
-      return user?.role === 'TEACHER' || user?.role === 'PLATFORM_ADMIN'
+      // Admins never, only the Super Admin: course content is the teachers' (D-056).
+      return user?.role === 'TEACHER' || !!user?.isSuperAdmin
     case 'admin':
       return user?.role === 'PLATFORM_ADMIN'
   }
@@ -61,29 +62,19 @@ export function afterLoginPath(user: AuthUser, returnTo: string | null | undefin
 
 /** View switcher entries in the avatar menu (Brief §2.6 rule 2), excluding the shared student items. */
 export function switcherViews(user: AuthUser | null): ('admin' | 'studio' | 'student')[] {
-  if (user?.role === 'PLATFORM_ADMIN') return ['admin', 'studio', 'student']
+  if (user?.isSuperAdmin) return ['admin', 'studio', 'student']
+  if (user?.role === 'PLATFORM_ADMIN') return ['admin', 'student']
   if (user?.role === 'TEACHER') return ['studio', 'student']
   return []
 }
 
 // ---- Menu permissions (W3-32…35). UX only: the API's PermissionGuard is the real check. ----
 
-/** Same rule as the API (permissions.service allows): admins in the studio use their admin course rights. */
+/** Same rule as the API (permissions.service allows): only the Super Admin has both areas; Admins have no studio permissions. */
 export function can(user: AuthUser | null, key: PermissionKey): boolean {
   if (!user) return false
   if (user.isSuperAdmin) return true
-  if (user.role === 'PLATFORM_ADMIN' && key.startsWith('studio.')) {
-    const action = key.split('.')[2]
-    const k: PermissionKey =
-      action === 'view'
-        ? 'admin.courses.view'
-        : action === 'unpublish'
-          ? 'admin.courses.unpublish'
-          : action === 'setPrice'
-            ? 'admin.courses.setPrice'
-            : 'admin.courses.update'
-    return user.permissions.includes(k)
-  }
+  if (user.role === 'PLATFORM_ADMIN' && key.startsWith('studio.')) return false
   return user.permissions.includes(key)
 }
 

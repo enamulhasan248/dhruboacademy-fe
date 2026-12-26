@@ -37,12 +37,12 @@ const teacher: AuthUser = {
 }
 const admin: AuthUser = { ...base, role: 'PLATFORM_ADMIN', permissions: ['admin.dashboard.view'] }
 
-it('lets higher roles see lower areas and never the reverse', () => {
+it('opens the studio to teachers and the Super Admin, and the admin area to admins only', () => {
   expect([null, student, teacher, admin].map((u) => canAccess(u, 'studio'))).toEqual([
     false,
     false,
     true,
-    true,
+    false,
   ])
   expect([null, student, teacher, admin].map((u) => canAccess(u, 'admin'))).toEqual([
     false,
@@ -72,7 +72,8 @@ it('returns to the original page only when safe and allowed', () => {
   expect(afterLoginPath(student, '/checkout/python')).toBe('/checkout/python')
   expect(afterLoginPath(student, '/admin/users')).toBe('/account')
   expect(afterLoginPath(student, '/studio')).toBe('/account')
-  expect(afterLoginPath(admin, '/studio/courses')).toBe('/studio/courses')
+  expect(afterLoginPath(admin, '/studio/courses')).toBe('/admin')
+  expect(afterLoginPath(teacher, '/studio/courses')).toBe('/studio/courses')
   for (const evil of ['//evil.com', 'https://evil.com', '/\\evil.com', '']) {
     expect(afterLoginPath(student, evil)).toBe('/account')
   }
@@ -81,10 +82,11 @@ it('returns to the original page only when safe and allowed', () => {
 it('builds the view switcher per role', () => {
   expect(switcherViews(student)).toEqual([])
   expect(switcherViews(teacher)).toEqual(['studio', 'student'])
-  expect(switcherViews(admin)).toEqual(['admin', 'studio', 'student'])
+  expect(switcherViews(admin)).toEqual(['admin', 'student'])
+  expect(switcherViews({ ...admin, isSuperAdmin: true })).toEqual(['admin', 'studio', 'student'])
 })
 
-it('menu permissions open pages; admins in the studio use their admin course rights', () => {
+it('menu permissions open pages; Admins have no studio permissions, the Super Admin has all', () => {
   const t: AuthUser = { ...teacher, permissions: ['studio.courses.view', 'studio.content.view'] }
   expect(canOpen(t, '/studio/courses/c1/content')).toBe(true)
   expect(canOpen(t, '/studio/courses/c1/media')).toBe(false)
@@ -94,9 +96,12 @@ it('menu permissions open pages; admins in the studio use their admin course rig
   expect(canOpen(a, '/admin/site-pages')).toBe(true)
   expect(canOpen(a, '/admin/site-pages/about')).toBe(false)
   expect(canOpen(a, '/admin/permissions')).toBe(false)
-  expect(can(a, 'studio.content.view')).toBe(true)
-  expect(can(a, 'studio.content.delete')).toBe(false)
+  expect(can(a, 'studio.content.view')).toBe(false)
+  expect(canOpen(a, '/admin/courses/c1')).toBe(true)
   const sup: AuthUser = { ...admin, isSuperAdmin: true }
   expect(canOpen(sup, '/admin/permissions/templates')).toBe(true)
   expect(can(sup, 'admin.settings.update')).toBe(true)
+  expect(canAccess(sup, 'studio')).toBe(true)
+  expect(canOpen(sup, '/studio/courses/c1/content')).toBe(true)
+  expect(can(sup, 'studio.content.update')).toBe(true)
 })

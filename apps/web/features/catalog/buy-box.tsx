@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl'
 import type { CourseDetail, OutlineNode } from '@/lib/api/types'
-import { courseRole } from '@/lib/auth/permissions'
+import { canAccess, courseRole } from '@/lib/auth/permissions'
 import { useSession } from '@/lib/auth/session'
 import { ButtonLink, TextLink } from '@/components/ui/button'
 import { Banner, Label, ProgressBar } from '@/components/ui/display'
@@ -16,7 +16,7 @@ function useVariant(course: CourseDetail) {
   const enrollment = useOwned().get(course.id)
   const role = courseRole(user, course.id)
   if (enrollment?.status === 'ACTIVE') return { kind: 'enrolled' as const, enrollment }
-  if (role) return { kind: 'teacher' as const }
+  if (role && canAccess(user, 'studio')) return { kind: 'teacher' as const }
   if (course.status !== 'PUBLISHED') return { kind: 'unavailable' as const }
   return { kind: 'buy' as const, anonymous: status !== 'authenticated' }
 }

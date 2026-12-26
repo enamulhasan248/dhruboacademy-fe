@@ -7,7 +7,7 @@ import { StudioShell } from '@/components/shells/studio-shell'
 
 export const metadata: Metadata = { robots: { index: false } }
 
-/** Studio (T, CA; platform admins too). Everyone else gets the ordinary 404 (D-011). */
+/** Studio (T, CA; the Super Admin; Admins never, D-056). Everyone else gets the ordinary 404 (D-011). */
 export default function StudioLayout({ children }: { children: React.ReactNode }) {
   const fallback = (
     <PageBody>
