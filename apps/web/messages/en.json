@@ -288,10 +288,10 @@
     "write": "Rate this course",
     "ratingLabel": "Your rating",
     "bodyLabel": "What did you think? (optional)",
-    "submit": "Save review",
-    "saved": "Thanks! Your review is saved.",
+    "once": "You can review this course only once. You can’t change your review after you submit it.",
+    "submit": "Submit review",
     "more": "Show more reviews",
-    "savedToast": "Review saved"
+    "savedToast": "Thanks! Your review is saved."
   },
   "home": {
     "metaTitle": "Dhrubo Academy — Master HSC Science",
