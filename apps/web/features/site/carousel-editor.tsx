@@ -72,6 +72,8 @@ export function CarouselEditor() {
                     title: c.title,
                     status: c.status,
                     thumbnailUrl: publicImage(c.thumbnailMediaId),
+                    hashtags: c.hashtags,
+                    students: c.students,
                   },
                 ]),
               )}

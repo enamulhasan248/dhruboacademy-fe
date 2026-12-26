@@ -110,8 +110,11 @@ export async function homeCarousel() {
   cacheTag('site:home')
   cacheTag('catalog')
   try {
-    const live = await getCarousel()
-    const slides = shownSlides(live.content, live.courses)
+    const [live, list] = await Promise.all([getCarousel(), catalog()])
+    const courses = { ...live.courses }
+    for (const { id, hashtags, studentCount } of list)
+      if (courses[id]) courses[id] = { ...courses[id], hashtags, students: studentCount }
+    const slides = shownSlides(live.content, courses)
     return slides.length ? { slides, interval: live.content.interval } : null
   } catch (e) {
     if (isApiError(e) && e.status === 404) return null

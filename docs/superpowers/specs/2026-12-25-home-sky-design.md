@@ -18,15 +18,17 @@ page until they close into circles.
 
 ## Parts (`apps/web/features/site`)
 
-| File                             | Does                                                                                                     |
-| -------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `sky.tsx`, `sky.css`             | Star trails on a canvas, Lenis, colours. On every public page; off the home page it fades below the top. |
-| `hero-carousel.tsx`              | Looping slides; each step turns the sky. Pause button.                                                   |
-| `mentors.tsx`                    | Mentors in a looping fan of cards you drag (Coverflow Drag, Originkit).                                  |
-| `constellation.tsx`              | Feature sections with 2 columns: a line joins the points as you scroll.                                  |
-| `quotes.tsx`                     | One large review at a time, chosen by name.                                                              |
-| `turn.ts`                        | The angle maths (tested).                                                                                |
-| `components/kit/subject-art.tsx` | Drawings for courses without a photo, one per subject.                                                   |
+| File                                 | Does                                                                                                                              |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| `sky.tsx`, `sky.css`                 | Star trails on a canvas, Lenis, colours. On every public page; off the home page it fades below the top.                          |
+| `hero-carousel.tsx`                  | Looping coverflow of course cards (2026-12-26); each step turns the sky. Pause button.                                            |
+| `goo.tsx`                            | “Browse Courses” as liquid that reaches for the pointer (Venom Button, Originkit), in the button colour.                          |
+| `mentors.tsx`                        | Mentors in a looping fan of cards you drag (Coverflow Drag, Originkit).                                                           |
+| `constellation.tsx`                  | Feature sections with 2 columns: a line joins the points as you scroll.                                                           |
+| `quotes.tsx`                         | One large review at a time, chosen by name.                                                                                       |
+| `turn.ts`                            | The angle maths (tested).                                                                                                         |
+| `components/shells/scribble-nav.tsx` | The menu: a hand-drawn loop round the open page, which runs along one line to the word pointed at (Scribble Loop Nav, Originkit). |
+| `components/kit/subject-art.tsx`     | Drawings for courses without a photo, one per subject.                                                                            |
 
 ## Compared with
 

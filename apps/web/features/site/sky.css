@@ -175,12 +175,9 @@ html:has(.page-head) .trails {
 
 /* ---- hero ---- */
 .hero {
-  /* Whatever the bar, the words and the dots leave free, at 16:9; on low screens it runs past the bottom instead. */
-  --slide: clamp(
-    min(100vw - 40px, 680px),
-    calc((100svh - 432px) * 16 / 9),
-    min(100vw - 40px, 1240px)
-  );
+  /* The front card's width: what the bar, the words, the card's foot and the buttons leave free, its picture at 16:9;
+     on low screens it runs past the bottom instead. */
+  --slide: clamp(min(78vw, 480px), calc((100svh - 580px) * 16 / 9), min(78vw, 640px));
   display: flex;
   flex-direction: column;
   gap: 26px;
@@ -215,6 +212,9 @@ html:has(.page-head) .trails {
   }
 }
 .hero-offer {
+  /* Over the carousel, for the liquid button's strands. */
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -228,6 +228,32 @@ html:has(.page-head) .trails {
     color: var(--color-body);
     text-align: left;
     text-wrap: balance;
+  }
+}
+/* ---- the liquid button (goo.tsx): it draws the button itself, and has 210px round it to reach into ---- */
+.goo {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  isolation: isolate;
+  canvas {
+    position: absolute;
+    inset: -210px;
+    z-index: -1;
+    width: calc(100% + 420px);
+    max-width: none;
+    height: calc(100% + 420px);
+    pointer-events: none;
+    @media print {
+      display: none;
+    }
+  }
+  @media screen {
+    &[data-live] > a {
+      background: none;
+      scale: none;
+      transition: none;
+    }
   }
 }
 .hero-slides[aria-roledescription] {
@@ -249,13 +275,49 @@ html:has(.page-head) .trails {
     transform: translateY(90px) rotate(-5deg);
   }
 }
-.slide {
-  display: block;
-  width: 100%;
-  height: 100%;
+/* The front card and two smaller ones on either side, turned towards it and lost at the edges. */
+.slides {
+  container-type: inline-size;
+  display: grid;
+  justify-items: center;
+  isolation: isolate;
+  width: min(100%, var(--slide, 100%) * 2.5);
+  margin-inline: auto;
+  /* Room for the shadows, which the mask would cut. */
+  padding-block: 8px 44px;
+  mask: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent);
+  touch-action: pan-y;
+  user-select: none;
+}
+.slide-card {
+  container-type: inline-size;
+  position: relative;
+  grid-area: 1 / 1;
+  /* The admin preview has no --slide: it goes by its own width. */
+  width: var(--slide, max(40cqw, min(78cqw, 234px)));
   overflow: hidden;
-  border-radius: 20px;
+  border-radius: 16px;
   background: var(--color-surface);
+  box-shadow: 0 24px 40px -14px rgb(0 0 0 / 0.5);
+}
+.slide-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 76px;
+  padding-inline: 16px;
+  text-align: left;
+}
+/* The mark of the slide on show fills until the next one comes; its end is what moves the carousel on. */
+.slide-time {
+  animation: slide-time linear both;
+  transform-origin: left;
+}
+@keyframes slide-time {
+  from {
+    transform: scaleX(0);
+  }
 }
 
 /* ---- popular courses ---- */
