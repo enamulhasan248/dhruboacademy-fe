@@ -63,6 +63,7 @@ export function ProfileForm({ teacher }: { teacher?: boolean }) {
   }
 
   if (!user) return null
+  const student = user.role === 'STUDENT'
   const f = fieldErrors(save.error)
   return (
     <div className="flex flex-col gap-6">
@@ -123,7 +124,8 @@ export function ProfileForm({ teacher }: { teacher?: boolean }) {
             required
             maxLength={254}
             autoComplete="email"
-            hint={t('emailHint')}
+            disabled={student} // a disabled field is not submitted
+            hint={t(student ? 'emailLocked' : 'emailHint')}
             error={
               save.error && (save.error as { code?: string }).code === 'EMAIL_TAKEN'
                 ? errorMessage(save.error)
