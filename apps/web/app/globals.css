@@ -407,6 +407,9 @@ html:has([data-theme='admin']),
     color: var(--color-link);
     text-decoration: underline;
   }
+  .rich-editor .tableWrapper {
+    overflow-x: auto;
+  }
   .rich-editor table {
     width: 100%;
     border-collapse: collapse;

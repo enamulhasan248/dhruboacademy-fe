@@ -84,7 +84,8 @@ function Toolbar({ editor }: { editor: Editor }) {
     }),
   })
   const chain = () => editor.chain().focus()
-  const items: [string, boolean, () => void, string?][] = [
+  // An action (not an on/off format) has no active state, so no aria-pressed.
+  const items: [string, boolean | undefined, () => void, string?][] = [
     ['H2', s.h2, () => chain().toggleHeading({ level: 2 }).run()],
     ['H3', s.h3, () => chain().toggleHeading({ level: 3 }).run()],
     ['B', s.bold, () => chain().toggleBold().run(), 'font-bold'],
@@ -110,6 +111,16 @@ function Toolbar({ editor }: { editor: Editor }) {
           : chain().insertTable({ rows: 3, cols: 2, withHeaderRow: true }).run(),
     ],
   ]
+  if (s.table) {
+    // Tiptap refuses to delete the only row or column left; that removes the table instead.
+    const removeTable = () => chain().deleteTable().run()
+    items.push(
+      [t('addRow'), undefined, () => chain().addRowAfter().run()],
+      [t('removeRow'), undefined, () => chain().deleteRow().run() || removeTable()],
+      [t('addColumn'), undefined, () => chain().addColumnAfter().run()],
+      [t('removeColumn'), undefined, () => chain().deleteColumn().run() || removeTable()],
+    )
+  }
   return (
     <div
       role="toolbar"
