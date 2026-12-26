@@ -11,12 +11,13 @@ import {
   checkCoupon,
   createOrder,
   myOrders,
+  paymentMethods,
   payOrder,
+  type PaymentMethod,
   type Quote,
 } from '@/lib/api/endpoints/commerce'
 import { isApiError } from '@/lib/api/errors'
 import { useErrorMessage } from '@/lib/api/use-error-message'
-import { courseRole } from '@/lib/auth/permissions'
 import { useSession } from '@/lib/auth/session'
 import { useFormat } from '@/lib/format/use-format'
 import { Link, useRouter } from '@/i18n/navigation'
@@ -63,6 +64,17 @@ function Checkout({ course, reload }: { course: CourseDetail; reload: () => void
   const pending = pendingOrders.data?.items.find(
     (o) => o.courseId === course.id && Date.parse(o.expiresAt) > now,
   )
+  // Sent and waiting for an admin (manual bKash): the order stays open however long that takes.
+  const underReview = pendingOrders.data?.items.find(
+    (o) => o.courseId === course.id && o.paymentStatus === 'ON_HOLD',
+  )
+  const methods = useQuery({ queryKey: ['commerce', 'methods'], queryFn: paymentMethods })
+  const choices: PaymentMethod[] = [
+    ...(methods.data?.bkash ? (['BKASH'] as const) : []),
+    ...(methods.data?.sslcommerz ? (['SSLCOMMERZ'] as const) : []),
+  ]
+  const [chosen, setChosen] = useState<PaymentMethod | null>(null)
+  const method = chosen && choices.includes(chosen) ? chosen : choices[0]
 
   const [code, setCode] = useState('')
   const [quote, setQuote] = useState<Quote | null>(null)
@@ -90,7 +102,9 @@ function Checkout({ course, reload }: { course: CourseDetail; reload: () => void
         },
         keys.current.order,
       )
-      if (order.status === 'PAID') return { done: order.id }
+      if (order.status === 'PAID' || order.payments.at(-1)?.status === 'ON_HOLD')
+        return { done: order.id }
+      if (method === 'BKASH') return { bkash: order.id }
       keys.current.pay ??= newIdempotencyKey()
       return { gatewayUrl: (await payOrder(order.id, keys.current.pay)).gatewayUrl }
     },
@@ -98,6 +112,8 @@ function Checkout({ course, reload }: { course: CourseDetail; reload: () => void
       if ('done' in r) {
         qc.invalidateQueries({ queryKey: ['learning'] })
         router.push({ pathname: '/checkout/result', query: { order: r.done! } })
+      } else if ('bkash' in r) {
+        router.push({ pathname: '/checkout/bkash', query: { order: r.bkash! } })
       } else {
         setRedirecting(true) // W1-19, then the gateway's secure page
         window.location.assign(r.gatewayUrl!)
@@ -126,32 +142,44 @@ function Checkout({ course, reload }: { course: CourseDetail; reload: () => void
             </ButtonLink>
           ),
         }
-      : courseRole(user, course.id) || errCode === 'OWN_COURSE'
-        ? { tone: 'error', text: t('ownCourse') }
-        : course.status !== 'PUBLISHED' || errCode === 'COURSE_NOT_PURCHASABLE'
+      : course.status !== 'PUBLISHED' || errCode === 'COURSE_NOT_PURCHASABLE'
+        ? {
+            tone: 'error',
+            text: t('notOnSale'),
+            action: (
+              <ButtonLink size="sm" variant="dark" href="/courses">
+                {t('backToCatalog')}
+              </ButtonLink>
+            ),
+          }
+        : !user?.emailVerifiedAt || errCode === 'EMAIL_NOT_VERIFIED'
           ? {
-              tone: 'error',
-              text: t('notOnSale'),
+              tone: 'warning',
+              text: resend.isSuccess ? t('verifySent') : t('verifyFirst'),
               action: (
-                <ButtonLink size="sm" variant="dark" href="/courses">
-                  {t('backToCatalog')}
-                </ButtonLink>
+                <Button
+                  size="sm"
+                  variant="dark"
+                  pending={resend.isPending}
+                  disabled={resend.isSuccess}
+                  onClick={() => resend.mutate()}
+                >
+                  {t('resend')}
+                </Button>
               ),
             }
-          : !user?.emailVerifiedAt || errCode === 'EMAIL_NOT_VERIFIED'
+          : underReview
             ? {
-                tone: 'warning',
-                text: resend.isSuccess ? t('verifySent') : t('verifyFirst'),
+                tone: 'info',
+                text: t('underReview', { no: underReview.orderNo }),
                 action: (
-                  <Button
+                  <ButtonLink
                     size="sm"
                     variant="dark"
-                    pending={resend.isPending}
-                    disabled={resend.isSuccess}
-                    onClick={() => resend.mutate()}
+                    href={{ pathname: '/checkout/result', query: { order: underReview.id } }}
                   >
-                    {t('resend')}
-                  </Button>
+                    {t('seeStatus')}
+                  </ButtonLink>
                 ),
               }
             : errCode === 'PAYMENT_ATTEMPTS_EXCEEDED'
@@ -274,6 +302,25 @@ function Checkout({ course, reload }: { course: CourseDetail; reload: () => void
               <dd>{f.money(total)}</dd>
             </div>
           </dl>
+          {!free && choices.length > 0 && (
+            <fieldset className="flex flex-col gap-2">
+              <legend className="mb-2 text-base font-bold">{t('payWith')}</legend>
+              {choices.map((m) => (
+                <Checkbox
+                  key={m}
+                  type="radio"
+                  name="method"
+                  checked={m === method}
+                  onChange={() => setChosen(m)}
+                  label={t(m === 'BKASH' ? 'methodBkash' : 'methodSslcommerz')}
+                />
+              ))}
+            </fieldset>
+          )}
+          {!free && methods.isSuccess && !method && (
+            <Banner tone="warning">{t('noMethods')}</Banner>
+          )}
+          {methods.isError && <Banner tone="error">{errorMessage(methods.error)}</Banner>}
           <Checkbox
             checked={agree}
             onChange={(e) => setAgree(e.target.checked)}
@@ -289,15 +336,21 @@ function Checkout({ course, reload }: { course: CourseDetail; reload: () => void
             variant="primary"
             full
             trailing="arrow"
-            disabled={!agree || !!blocked || pay.isSuccess}
+            disabled={!agree || !!blocked || pay.isSuccess || (!free && !method)}
             pending={pay.isPending}
             onClick={() => pay.mutate()}
           >
-            {pay.isPending ? t('wait') : free ? t('enrollFree') : t('pay')}
+            {pay.isPending
+              ? t('wait')
+              : free
+                ? t('enrollFree')
+                : t(method === 'SSLCOMMERZ' ? 'pay' : 'payBkash')}
           </Button>
         </Card>
       </div>
-      <p className="text-base text-muted">{t('note')}</p>
+      {!free && method && (
+        <p className="text-base text-muted">{t(method === 'BKASH' ? 'noteBkash' : 'note')}</p>
+      )}
     </Section>
   )
 }

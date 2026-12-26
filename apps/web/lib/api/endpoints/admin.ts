@@ -9,7 +9,7 @@ import type {
   UserRole,
   UserStatus,
 } from '../types'
-import type { Order } from './commerce'
+import type { BkashAccount, Order, PaymentMethod } from './commerce'
 import type {
   AuditQuery,
   AuditRow,
@@ -171,7 +171,11 @@ export interface PaymentRow {
   orderStatus: string
   courseTitle: string
   userId: Id
+  student: { id: Id; fullName: string; email: string }
   tranId: string
+  method: PaymentMethod
+  payerAccount: string | null
+  transactionId: string | null
   amount: Money
   refunded: Money
   status: PaymentStatus
@@ -188,6 +192,16 @@ export const payments = (tab: PaymentTab, page = 1) =>
   get<Page<PaymentRow>>('/admin/payments', { tab, page, pageSize: 20 })
 export const reviewPayment = (id: Id, decision: 'release' | 'refuse', note: string) =>
   post<unknown>(`/admin/payments/${id}/${decision}`, { note })
+
+// ---- Payment methods (Super Admin only, D-059) ----
+export type BkashSettings = BkashAccount & { enabled: boolean }
+export interface PaymentMethodSettings {
+  bkash: BkashSettings
+  sslcommerz: { enabled: boolean; connected: boolean }
+}
+export const paymentMethodSettings = () => get<PaymentMethodSettings>('/admin/payment-methods')
+export const saveBkash = (body: BkashSettings) =>
+  request<PaymentMethodSettings>('/admin/payment-methods/bkash', { method: 'PUT', body })
 
 export interface RefundRow {
   id: Id

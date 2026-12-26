@@ -37,6 +37,7 @@ const GROUPS: [string, Item[]][] = [
     [
       ['/admin/orders', 'orders', 'coin'],
       ['/admin/payments', 'payments', 'alert'],
+      ['/admin/payment-methods', 'paymentMethods', 'card'], // Super Admin only (canOpen)
       ['/admin/refunds', 'refunds', 'back'],
       ['/admin/coupons', 'coupons', 'star'],
       ['/admin/revenue-shares', 'shares', 'chart'],

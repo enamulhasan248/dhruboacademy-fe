@@ -27,6 +27,14 @@ it('trusts only the server state of the order and its last payment', () => {
   )
 })
 
+it('a bKash payment waits for review, then is rejected, whatever happened to the order meanwhile', () => {
+  for (const s of ['PENDING', 'EXPIRED'] as const) {
+    expect(outcomeOf(order(s, [{ status: 'ON_HOLD', method: 'BKASH' }]), 0)).toBe('review')
+    expect(outcomeOf(order(s, [{ status: 'FAILED', method: 'BKASH' }]), 0)).toBe('rejected')
+  }
+  expect(outcomeOf(order('PAID', [{ status: 'FAILED', method: 'BKASH' }]), 0)).toBe('success')
+})
+
 it('says "waiting for the bank" after a minute instead of spinning forever', () => {
   expect(outcomeOf(order('PENDING', [{ status: 'PENDING' }]), 59_000)).toBe('confirming')
   expect(outcomeOf(order('PENDING', [{ status: 'PENDING' }]), 61_000)).toBe('pendingLong')

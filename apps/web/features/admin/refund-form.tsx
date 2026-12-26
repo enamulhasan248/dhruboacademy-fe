@@ -24,6 +24,7 @@ export function RefundForm({ order, onDone }: { order: AdminOrder; onDone: () =>
   const remaining = Number(order.totalAmount) - Number(order.refundedAmount)
   const [amount, setAmount] = useState(String(remaining))
   const [method, setMethod] = useState<'GATEWAY' | 'MANUAL'>('MANUAL')
+  const byHand = order.payments.some((p) => p.status === 'VALIDATED' && p.method === 'BKASH')
   const [reference, setReference] = useState('')
   const [reason, setReason] = useState('')
   const [revoke, setRevoke] = useState(true)
@@ -77,15 +78,19 @@ export function RefundForm({ order, onDone }: { order: AdminOrder; onDone: () =>
         />
         <div className="flex flex-col gap-1.5">
           <span className="text-sm font-bold">{t('method')}</span>
-          <Segmented
-            label={t('method')}
-            value={method}
-            onChange={setMethod}
-            options={[
-              ['MANUAL', t('manual')],
-              ['GATEWAY', t('gateway')],
-            ]}
-          />
+          {byHand ? (
+            <p className="text-sm">{t('manualOnly')}</p>
+          ) : (
+            <Segmented
+              label={t('method')}
+              value={method}
+              onChange={setMethod}
+              options={[
+                ['MANUAL', t('manual')],
+                ['GATEWAY', t('gateway')],
+              ]}
+            />
+          )}
         </div>
         {method === 'MANUAL' && (
           <TextField
