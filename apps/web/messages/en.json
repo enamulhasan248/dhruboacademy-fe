@@ -1177,7 +1177,25 @@
       "save": "Save",
       "cancel": "Cancel",
       "createdToast": "“{title}” added",
-      "renamedToast": "Renamed"
+      "renamedToast": "Renamed",
+      "bulk": {
+        "publishAll": "Publish all ({n})",
+        "publishSelected": "Publish selected ({n})",
+        "select": "Select",
+        "selectHint": "Ticking an item also ticks everything inside it.",
+        "tick": "Select “{title}”",
+        "confirmTitle": "Publish {n, plural, one {# item} other {# items}}?",
+        "fresh": "{n, plural, one {# new item} other {# new items}}",
+        "edits": "{n, plural, one {# live lesson with newer edits. They replace} other {# live lessons with newer edits. They replace}} what students see now.",
+        "hidden": "{n, plural, one {# unpublished item goes} other {# unpublished items go}} live again.",
+        "parents": "The chapter and sections above your selection are published too. Anything already published inside them becomes visible to students.",
+        "skipNote": "Items that aren’t ready are skipped and listed afterwards.",
+        "done": "Published {n, plural, one {# item} other {# items}}.",
+        "skippedTitle": "{n, plural, one {# item was} other {# items were}} not published",
+        "noContent": "This lesson has no content yet.",
+        "quizInvalid": "This quiz has no questions, or a question isn’t finished.",
+        "close": "Close"
+      }
     },
     "lesson": {
       "outline": "Outline",
