@@ -11,6 +11,7 @@ import { Avatar } from '@/components/ui/display'
 import { Icon } from '@/components/ui/icon'
 import { Menu, menuItemClass } from '@/components/ui/menu'
 import { Logo } from '@/components/kit/course-bits'
+import { ScribbleNav } from './scribble-nav'
 
 const VIEW_HREF = { admin: '/admin', studio: '/studio', student: '/account' } as const
 
@@ -77,18 +78,11 @@ export function PublicHeader({ action }: { action?: ReactNode }) {
     <header className="bar sticky top-0 z-30 h-(--bar) px-5 print:hidden">
       <div className="mx-auto grid h-full max-w-page grid-cols-[1fr_auto_1fr] items-center">
         <div>
-          <nav aria-label={t('main')} className="-ml-3.5 hidden items-center lg:flex">
-            {links.map((l) => (
-              <Link
-                key={l.href}
-                href={l.href}
-                aria-current={pathname.startsWith(l.href) ? 'page' : undefined}
-                className="px-3.5 py-2 text-[16px] font-medium whitespace-nowrap text-body underline-offset-[7px] hover:text-ink aria-[current=page]:text-ink aria-[current=page]:underline aria-[current=page]:decoration-accent aria-[current=page]:decoration-2"
-              >
-                {l.label}
-              </Link>
-            ))}
-          </nav>
+          <ScribbleNav
+            links={links}
+            current={links.findIndex((l) => pathname.startsWith(l.href))}
+            label={t('main')}
+          />
           <div className="lg:hidden">
             <Menu
               label={t('menu')}
