@@ -41,8 +41,8 @@ export default function EnrollmentsPage() {
     queryFn: () => adminCourses({ pageSize: 100 }),
   })
   const found = useQuery({
-    queryKey: ['admin', 'users', { q: who }],
-    queryFn: () => users({ q: who, pageSize: 10 }),
+    queryKey: ['admin', 'users', { q: who, role: 'STUDENT' }],
+    queryFn: () => users({ q: who, role: 'STUDENT', pageSize: 10 }),
     enabled: grant && who.trim().length >= 2,
   })
   const list = useQuery({

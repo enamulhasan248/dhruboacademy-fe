@@ -77,7 +77,7 @@ export function StudioShell({ children }: { children: ReactNode }) {
             <span className="sm:hidden lg:inline">{t(key)}</span>
           </Link>
         ))}
-        <Link href="/account" className={`${item(false)} sm:mt-auto`}>
+        <Link href="/courses" className={`${item(false)} sm:mt-auto`}>
           <Icon name="eye" />
           <span className="sm:hidden lg:inline">{t('studentView')}</span>
         </Link>

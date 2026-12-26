@@ -9,11 +9,11 @@ import { ButtonLink } from '@/components/ui/button'
 /** W1-01: signed-in students see their last course above the hero. */
 export function ContinueBar() {
   const t = useTranslations('home')
-  const { status } = useSession()
+  const { user } = useSession()
   const q = useQuery({
     queryKey: ['learning', 'myCourses'],
     queryFn: myCourses,
-    enabled: status === 'authenticated',
+    enabled: user?.role === 'STUDENT',
   })
   const last = q.data?.find((e) => e.status === 'ACTIVE' && e.course && e.progressPercent < 100)
   if (!last?.course) return null

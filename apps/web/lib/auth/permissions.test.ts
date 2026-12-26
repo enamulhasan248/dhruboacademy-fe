@@ -4,9 +4,10 @@ import {
   can,
   canAccess,
   canOpen,
+  canPreview,
   courseRole,
   homePath,
-  switcherViews,
+  profilePath,
 } from './permissions'
 
 const base: AuthUser = {
@@ -79,11 +80,16 @@ it('returns to the original page only when safe and allowed', () => {
   }
 })
 
-it('builds the view switcher per role', () => {
-  expect(switcherViews(student)).toEqual([])
-  expect(switcherViews(teacher)).toEqual(['studio', 'student'])
-  expect(switcherViews(admin)).toEqual(['admin', 'student'])
-  expect(switcherViews({ ...admin, isSuperAdmin: true })).toEqual(['admin', 'studio', 'student'])
+it('staff look at courses but are never students (D-055)', () => {
+  const all = [null, student, teacher, admin]
+  expect(all.map((u) => canAccess(u, 'student'))).toEqual([false, true, false, false])
+  expect(all.map((u) => canPreview(u, 'c1'))).toEqual([false, false, true, true])
+  expect(canPreview(teacher, 'c3')).toBe(false)
+  expect([student, teacher, admin].map(profilePath)).toEqual([
+    '/account/profile',
+    '/studio/account',
+    '/admin/account',
+  ])
 })
 
 it('menu permissions open pages; Admins have no studio permissions, the Super Admin has all', () => {

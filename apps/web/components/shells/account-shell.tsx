@@ -8,7 +8,7 @@ import { PageSkeleton } from '@/components/ui/display'
 import { VerifyBanner } from '@/components/shells/verify-banner'
 import { PageTransition } from '@/components/kit/motion'
 
-/** Prototype `E.sh.acct`: public header + My learning / Orders / Profile as a pill nav above the page. */
+/** Prototype `E.sh.acct`: public header + My Learning / Orders / Profile as a pill nav above the page. */
 export function AccountShell({ children }: { children: React.ReactNode }) {
   const t = useTranslations('nav')
   const pathname = usePathname()
@@ -22,7 +22,7 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
     .at(-1)?.href
   return (
     <RequireArea
-      area="account"
+      area="student"
       fallback={
         <div className="p-8">
           <PageSkeleton />

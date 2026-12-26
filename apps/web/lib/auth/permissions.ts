@@ -3,7 +3,7 @@ import type { AuthUser, CourseRole } from '@/lib/api/types'
 import type { PermissionKey } from '@shikhi/shared'
 
 /** Route areas. Hidden areas render the ordinary 404 to anyone below them (D-011). */
-export type Area = 'public' | 'account' | 'studio' | 'admin'
+export type Area = 'public' | 'account' | 'student' | 'studio' | 'admin'
 
 export function canAccess(user: AuthUser | null, area: Area): boolean {
   switch (area) {
@@ -11,6 +11,8 @@ export function canAccess(user: AuthUser | null, area: Area): boolean {
       return true
     case 'account':
       return !!user
+    case 'student':
+      return user?.role === 'STUDENT' // staff only look at courses (D-055)
     case 'studio':
       // Admins never, only the Super Admin: course content is the teachers' (D-056).
       return user?.role === 'TEACHER' || !!user?.isSuperAdmin
@@ -29,6 +31,13 @@ export function courseRole(user: AuthUser | null, courseId: string): CourseRole 
 export const isCourseAdmin = (user: AuthUser | null, courseId: string) =>
   courseRole(user, courseId) === 'COURSE_ADMIN'
 
+/** Teachers and admins: they look at courses but never buy or learn (D-055). */
+export const isStaff = (user: AuthUser | null) => !!user && user.role !== 'STUDENT'
+
+/** Staff who may open every lesson of this course: admins and its own teachers. Other teachers: free previews. */
+export const canPreview = (user: AuthUser | null, courseId: string) =>
+  user?.role === 'PLATFORM_ADMIN' || !!courseRole(user, courseId)
+
 /** One login for all roles; each lands in its own area (Brief W1-11, W2-01). */
 export function homePath(user: AuthUser): string {
   // An Admin without the dashboard permission lands on their account page, not a 404.
@@ -37,6 +46,13 @@ export function homePath(user: AuthUser): string {
   if (user.role === 'TEACHER') return user.mustChangePassword ? '/first-login' : '/studio'
   return '/account'
 }
+
+export const profilePath = (user: AuthUser) =>
+  user.role === 'PLATFORM_ADMIN'
+    ? '/admin/account'
+    : user.role === 'TEACHER'
+      ? '/studio/account'
+      : '/account/profile'
 
 /**
  * Where to go after login: the page the user came from if they may open it, else their home.
@@ -60,17 +76,9 @@ export function afterLoginPath(user: AuthUser, returnTo: string | null | undefin
   return canAccess(user, area) ? returnTo : homePath(user)
 }
 
-/** View switcher entries in the avatar menu (Brief §2.6 rule 2), excluding the shared student items. */
-export function switcherViews(user: AuthUser | null): ('admin' | 'studio' | 'student')[] {
-  if (user?.isSuperAdmin) return ['admin', 'studio', 'student']
-  if (user?.role === 'PLATFORM_ADMIN') return ['admin', 'student']
-  if (user?.role === 'TEACHER') return ['studio', 'student']
-  return []
-}
-
 // ---- Menu permissions (W3-32…35). UX only: the API's PermissionGuard is the real check. ----
 
-/** Same rule as the API (permissions.service allows): only the Super Admin has both areas; Admins have no studio permissions. */
+/** Same rule as the API (permissions.service allows): only the Super Admin has both areas; Admins have no studio permissions; they use the `admin.*` ones. */
 export function can(user: AuthUser | null, key: PermissionKey): boolean {
   if (!user) return false
   if (user.isSuperAdmin) return true

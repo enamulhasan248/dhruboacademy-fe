@@ -176,7 +176,7 @@
     "signup": "Sign up",
     "logout": "Log out",
     "accountMenu": "Account menu",
-    "myLearning": "My learning",
+    "myLearning": "My Learning",
     "orders": "Orders",
     "profile": "Profile",
     "role": {
@@ -184,10 +184,10 @@
       "TEACHER": "Teacher",
       "PLATFORM_ADMIN": "Platform admin"
     },
-    "view": {
-      "admin": "Admin console",
-      "studio": "Studio",
-      "student": "Student view"
+    "home": {
+      "STUDENT": "My Learning",
+      "TEACHER": "My Studio",
+      "PLATFORM_ADMIN": "Admin Console"
     },
     "contact": "Contact"
   },
@@ -464,7 +464,8 @@
     "goToCourse": "Go to course",
     "percentDone": "{n}% done",
     "notOnSale": "This course is no longer on sale.",
-    "ownCourse": "You teach this course, so you can’t buy it.",
+    "staffNote": "Teacher and admin accounts can view courses but can’t buy them.",
+    "viewCourse": "View course",
     "openStudio": "Open in Studio",
     "tryPreview": "Try Free Preview",
     "yourProgress": "Your progress"
@@ -472,8 +473,9 @@
   "preview": {
     "banner": "Preview mode — your progress and quiz attempts are not counted.",
     "backStudio": "Back to Studio",
-    "backAdmin": "Back to Admin console",
+    "backAdmin": "Back to Admin Console",
     "buyBanner": "You are previewing this course. Buy to unlock everything.",
+    "staffBanner": "Teachers can open the free preview lessons of other teachers’ courses.",
     "buy": "Buy now",
     "lockedTitle": "This lesson is locked",
     "lockedBody": "Unlock all {n, plural, one {# lesson} other {# lessons}} for {price}. Lifetime access, 7-day refund window.",
@@ -641,13 +643,13 @@
       "continue": "Continue",
       "okTitle": "Email verified",
       "okBody": "You can now buy courses.",
-      "okAction": "Go to My learning",
+      "okAction": "Go to My Learning",
       "expiredTitle": "This link has expired",
       "expiredBody": "Request a new one below.",
       "expiredAction": "Resend link",
       "usedTitle": "Already verified",
       "usedBody": "Your email was verified earlier.",
-      "usedAction": "Go to My learning",
+      "usedAction": "Go to My Learning",
       "lockedTitle": "Too many attempts",
       "lockedBody": "This link is locked. Try again later.",
       "lockedAction": "Back to Log in",
@@ -659,7 +661,7 @@
     "passwordChangedToast": "Password changed"
   },
   "account": {
-    "myLearning": "My learning",
+    "myLearning": "My Learning",
     "verifyBanner": "Please verify your email ({email}). You can learn, but buying needs a verified email.",
     "verifyResend": "Resend link",
     "verifySent": "Link sent",
@@ -814,7 +816,7 @@
     "showOutline": "Outline",
     "hideOutline": "Hide outline",
     "breadcrumb": "Breadcrumb",
-    "myLearning": "My learning",
+    "myLearning": "My Learning",
     "coursePage": "Course page",
     "viewOrders": "View orders",
     "accessEnded": "Your access to this course has ended.",
@@ -1489,8 +1491,8 @@
   },
   "admin": {
     "nav": {
-      "label": "Admin console",
-      "console": "Admin console",
+      "label": "Admin Console",
+      "console": "Admin Console",
       "menu": "Admin menu",
       "search": "Search",
       "searchPlaceholder": "User email or order no. e.g. ORD-2026-000123",
