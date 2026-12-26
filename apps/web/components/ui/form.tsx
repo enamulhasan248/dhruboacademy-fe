@@ -135,7 +135,7 @@ export function Checkbox({
   return (
     <label className="flex cursor-pointer items-start gap-2.5 text-sm text-body">
       <input type={type} className="mt-[3px] size-4 shrink-0 accent-cta" {...rest} />
-      <span>{label}</span>
+      <span className="min-w-0 flex-1">{label}</span>
     </label>
   )
 }

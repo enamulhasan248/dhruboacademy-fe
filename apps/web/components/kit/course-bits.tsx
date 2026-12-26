@@ -178,10 +178,19 @@ export function CourseCard({
 }
 
 /** Responsive grid: 1 / 2 / n columns (prototype `grid`). */
-export function CardGrid({ children, cols = 3 }: { children: React.ReactNode; cols?: 3 | 4 }) {
+export function CardGrid({
+  children,
+  cols = 3,
+  panel,
+}: {
+  children: React.ReactNode
+  cols?: 3 | 4
+  /** Beside a side panel: the third column waits for a wider screen. */
+  panel?: boolean
+}) {
   return (
     <div
-      className={`grid grid-cols-1 gap-x-7 gap-y-12 sm:grid-cols-2 ${cols === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3'}`}
+      className={`grid grid-cols-1 gap-x-7 gap-y-12 sm:grid-cols-2 ${cols === 4 ? 'lg:grid-cols-4' : panel ? 'xl:grid-cols-3' : 'lg:grid-cols-3'}`}
     >
       {children}
     </div>

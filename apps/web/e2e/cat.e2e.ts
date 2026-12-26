@@ -39,16 +39,21 @@ test('CAT-04/05 cards + catalog filters, URL state, zero → clear filters', asy
   await page.goto('/en/courses'); await settle(page)
   out.free = (await body(page)).includes('Free')
   out.bdt = /BDT|৳/.test(await body(page))
-  for (const q of ['language=bn', 'price=free', 'price=paid', `teacher=01a2381c-71ea-70f8-ba6f-60812f632bb4`, 'sort=price_asc', 'sort=newest']) {
+  for (const q of ['price=free', 'price=paid', `teacher=01a2381c-71ea-70f8-ba6f-60812f632bb4`, 'sort=price_asc', 'sort=newest']) {
     await page.goto(`/en/courses?${q}`); await settle(page)
     const api = (await call('GET', `/courses?${q.replace('teacher=', 'teacherId=')}&pageSize=50`)).body
     const hrefs = await page.locator('main a[href*="/courses/"]').evaluateAll((as) => [...new Set(as.map((a) => a.getAttribute('href')))].filter((h) => h && /\/courses\/[^/?]+$/.test(h!)).map((h) => h!.split('/').pop()))
     out[q] = { url: page.url(), apiTotal: api.total, apiSlugs: api.items?.map((c: any) => c.slug), uiSlugs: hrefs, countText: (await body(page)).match(/\d+ courses?/)?.[0] }
   }
-  await page.goto('/en/courses?language=bn&price=free&teacher=01a2381c-71b7-718a-b2c5-db857170d9fe'); await settle(page)
+  // Several ticks: any of the subjects, all of “includes”.
+  await page.goto('/en/courses?subject=physics,math&has=quizzes'); await settle(page)
+  const all = (await call('GET', '/courses?pageSize=100')).body.items as any[]
+  out.multi = { ui: (await page.locator('main article h3').allInnerTexts()).sort(), want: all.filter((c) => c.counts.quizzes > 0 && /physics|math|পদার্থ|গণিত/i.test(c.title)).map((c) => c.title).sort() }
+  await page.goto('/en/courses?price=free&teacher=01a2381c-71b7-718a-b2c5-db857170d9fe'); await settle(page)
   out.zero = { text: (await body(page)).match(/No courses match these filters|Clear filters/g) }
   save('cat04-05', out)
-  for (const q of ['language=bn', 'price=free', 'price=paid', 'sort=price_asc', 'teacher=01a2381c-71ea-70f8-ba6f-60812f632bb4']) expect((out[q] as any).uiSlugs.slice(0, 5)).toEqual((out[q] as any).apiSlugs.slice(0, 5))
+  expect((out.multi as any).ui).toEqual((out.multi as any).want)
+  for (const q of ['price=free', 'price=paid', 'sort=price_asc', 'teacher=01a2381c-71ea-70f8-ba6f-60812f632bb4']) expect((out[q] as any).uiSlugs.slice(0, 5)).toEqual((out[q] as any).apiSlugs.slice(0, 5))
   expect(JSON.stringify(out.zero)).toContain('Clear filters')
 })
 

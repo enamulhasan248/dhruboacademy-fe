@@ -15,6 +15,7 @@ export function Dialog({
   children,
   actions,
   wide,
+  sheet,
 }: {
   open: boolean
   onClose: () => void
@@ -22,6 +23,8 @@ export function Dialog({
   children?: ReactNode
   actions?: ReactNode
   wide?: boolean
+  /** On the bottom edge of the screen, with the actions always in view (phones). */
+  sheet?: boolean
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
@@ -38,13 +41,19 @@ export function Dialog({
         e.preventDefault()
         onClose()
       }}
-      className={`m-auto w-[calc(100%-24px)] rounded-glass border border-line bg-(--raised) p-[26px] text-ink shadow-dialog backdrop:bg-black/60 ${wide ? 'max-w-2xl' : 'max-w-[460px]'}`}
+      className={`border border-line bg-(--raised) text-ink shadow-dialog backdrop:bg-black/60 ${sheet ? 'mx-0 mt-auto mb-0 max-h-[85dvh] w-full max-w-none rounded-t-glass px-5 pt-6' : `m-auto w-[calc(100%-24px)] rounded-glass p-[26px] ${wide ? 'max-w-2xl' : 'max-w-[460px]'}`}`}
     >
       {open && (
         <div className="flex flex-col gap-3.5">
           <h2 className="text-lg sm:text-xl">{title}</h2>
           {children}
-          {actions && <div className="mt-1 flex flex-wrap gap-2">{actions}</div>}
+          {actions && (
+            <div
+              className={`flex flex-wrap gap-2 ${sheet ? 'sticky bottom-0 bg-(--raised) py-4' : 'mt-1'}`}
+            >
+              {actions}
+            </div>
+          )}
         </div>
       )}
     </dialog>

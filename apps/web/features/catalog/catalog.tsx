@@ -1,196 +1,201 @@
 'use client'
 
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { AnimatePresence, motion } from 'motion/react'
 import { useTranslations } from 'next-intl'
 import { useSearchParams } from 'next/navigation'
-import { useState } from 'react'
-import { listCourses, listHashtags } from '@/lib/api/endpoints/catalog'
-import type { CourseQuery } from '@/lib/api/types'
-import { subjectOf, SUBJECTS, type SubjectId } from '@/lib/subjects'
-import { usePathname, useRouter } from '@/i18n/navigation'
+import { useId, useRef, useState } from 'react'
+import { listCourses } from '@/lib/api/endpoints/catalog'
+import type { CourseSummary } from '@/lib/api/types'
 import { Button } from '@/components/ui/button'
+import { Dialog } from '@/components/ui/dialog'
 import { EmptyState } from '@/components/ui/display'
-import { Icon } from '@/components/ui/icon'
-import { Pager } from '@/components/ui/table'
+import { SelectField } from '@/components/ui/form'
 import { QueryView } from '@/components/ui/query-view'
 import { CardGrid, CourseCard } from '@/components/kit/course-bits'
 import { PageHead } from '@/components/kit/sections'
 import { useStill } from '@/features/site/sky'
-import { Subjects, type SubjectFilter } from './subjects'
+import {
+  filterCourses,
+  NO_FILTERS,
+  optionsFor,
+  parseFilters,
+  withFilters,
+  type Filters,
+  type Sort,
+} from './course-filters'
+import { FilterChips, FilterPanel, SearchBox } from './filter-panel'
 import { ownedProps, useOwned } from './use-owned'
 
-// shortcut: subject is filtered in the browser over one page (launch catalog ≤ 100 courses); move it
-// to the API query when courses get a subject column.
-const PAGE_SIZE = 100
+// shortcut: every course is loaded and filtered in the browser; move to the API past a few hundred courses.
+async function allCourses(): Promise<CourseSummary[]> {
+  const pageSize = 100
+  const first = await listCourses({ pageSize })
+  const rest = await Promise.all(
+    Array.from({ length: Math.ceil(first.total / pageSize) - 1 }, (_, i) =>
+      listCourses({ page: i + 2, pageSize }),
+    ),
+  )
+  return [first, ...rest].flatMap((p) => p.items)
+}
 
-/** W1-02 Courses board: search, subject chips and page live in the URL (shareable, back button works). */
+/** W1-02 Courses: filters beside the courses (a sheet on phones). They live in the address, so a link keeps them. */
 export function Catalog() {
   const t = useTranslations('catalog')
-  const c = useTranslations('common')
-  const sp = useSearchParams()
-  const router = useRouter()
-  const pathname = usePathname()
-  const owned = useOwned()
-  const still = useStill()
-
-  const subjectParam = sp.get('subject')
-  const subject = SUBJECTS.some((s) => s.id === subjectParam) ? (subjectParam as SubjectId) : null
-  const query: CourseQuery = {
-    q: sp.get('q') || undefined,
-    price: sp.get('price') === 'free' ? 'free' : undefined,
-    teacherId: sp.get('teacher') || undefined,
-    tag: sp.get('tag') || undefined,
-    page: Number(sp.get('page')) || 1,
-    pageSize: PAGE_SIZE,
-  }
-  const [q, setQ] = useState(query.q ?? '')
-  const replace = (patch: Record<string, string | null>) => {
-    const next = new URLSearchParams(sp)
-    for (const [k, v] of Object.entries(patch)) {
-      if (v) next.set(k, v)
-      else next.delete(k)
-    }
-    if (!('page' in patch)) next.delete('page')
-    router.replace({ pathname, query: Object.fromEntries(next) }, { scroll: false })
-  }
-  const chip: SubjectFilter = query.price === 'free' ? 'free' : (subject ?? 'all')
-  const pick = (f: SubjectFilter) =>
-    replace(
-      f === 'free'
-        ? { price: 'free', subject: null }
-        : { price: null, subject: f === 'all' ? null : f },
-    )
-  const courses = useQuery({
-    queryKey: ['catalog', 'courses', query],
-    queryFn: () => listCourses(query),
-    placeholderData: keepPreviousData,
-  })
-  const tags = useQuery({
-    queryKey: ['catalog', 'hashtags'],
-    queryFn: listHashtags,
-    staleTime: 300_000,
-  })
-  const filtered = !!(query.q || query.price || query.teacherId || query.tag || subject)
-
+  const courses = useQuery({ queryKey: ['catalog', 'courses', 'all'], queryFn: allCourses })
   return (
     <div className="flex flex-col gap-10">
-      <PageHead title={`${t('titleA')} ${t('titleB')} ${t('titleC')}`} sub={t('sub')}>
-        <form
-          role="search"
-          onSubmit={(e) => {
-            e.preventDefault()
-            replace({ q: q.trim() || null })
-          }}
-          className="flex w-full max-w-[620px] items-center gap-2 rounded-full bg-glass py-2 pr-2 pl-6 has-[input:focus-visible]:outline-3 has-[input:focus-visible]:outline-ring"
-        >
-          <Icon name="search" size={20} className="text-muted" />
-          <label htmlFor="catalog-q" className="sr-only">
-            {t('searchLabel')}
-          </label>
-          <input
-            id="catalog-q"
-            type="search"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder={t('searchPlaceholder')}
-            className="min-w-0 flex-1 bg-transparent px-1 py-2.5 text-lg text-ink outline-none placeholder:text-muted focus-visible:shadow-none!"
-          />
-          <Button type="submit" variant="primary">
-            {t('explore')}
-          </Button>
-        </form>
-      </PageHead>
-      <Subjects label={c('all')} value={chip} onChange={pick} free />
-      {!!tags.data?.length && (
-        <div
-          role="group"
-          aria-label={t('popularTags')}
-          className="-mt-4 flex flex-wrap justify-center gap-2"
-        >
-          {tags.data.slice(0, 12).map(({ tag }) => (
-            <button
-              key={tag}
-              type="button"
-              aria-pressed={query.tag === tag}
-              onClick={() => replace({ tag: query.tag === tag ? null : tag })}
-              className={`rounded-full px-3.5 py-1.5 text-base font-medium ${query.tag === tag ? 'bg-cta text-white' : 'bg-chip text-body hover:bg-glow hover:text-ink'}`}
-            >
-              #{tag}
-            </button>
-          ))}
-        </div>
-      )}
-      {query.tag && (
-        <div className="flex animate-fade-in items-center justify-between gap-3 glass py-3 pr-4 pl-5">
-          <span className="flex items-center gap-2 text-base">
-            <Icon name="search" size={16} />
-            {t.rich('taggedWith', { tag: query.tag, b: (x) => <b>#{x}</b> })}
-          </span>
-          <Button size="sm" variant="ghost" onClick={() => replace({ tag: null })}>
-            {t('clearTag')}
-          </Button>
-        </div>
-      )}
+      <PageHead title={`${t('titleA')} ${t('titleB')} ${t('titleC')}`} sub={t('sub')} />
       <QueryView query={courses}>
-        {(page) => {
-          const list = subject
-            ? page.items.filter((x) => subjectOf(x.title) === subject)
-            : page.items
-          return (
-            <>
-              {list.length ? (
-                <CardGrid>
-                  {/* On another subject the courses that stay slide to their new places, so it is clear what left. */}
-                  <AnimatePresence mode="popLayout" initial={false}>
-                    {list.map((x) => (
-                      <motion.div
-                        key={x.id}
-                        layout={still ? false : 'position'}
-                        initial={{ opacity: 0, scale: still ? 1 : 0.94 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, transition: { duration: 0.15 } }}
-                        transition={{ type: 'spring', duration: 0.55, bounce: 0.12 }}
-                        className="flex"
-                      >
-                        <CourseCard course={x} {...ownedProps(owned.get(x.id), x.slug)} />
-                      </motion.div>
-                    ))}
-                  </AnimatePresence>
-                </CardGrid>
-              ) : (
-                <EmptyState
-                  title={filtered ? t('zeroTitle') : t('emptyTitle')}
-                  body={filtered ? t('zeroBody') : t('emptyBody')}
-                  action={
-                    filtered && (
-                      <Button
-                        variant="primary"
-                        size="sm"
-                        onClick={() => {
-                          setQ('')
-                          router.replace(pathname)
-                        }}
-                      >
-                        {c('clearFilters')}
-                      </Button>
-                    )
-                  }
-                />
-              )}
-              <Pager
-                page={page.page}
-                pageSize={page.pageSize}
-                total={page.total}
-                onPage={(p) => replace({ page: String(p) })}
-              />
-              <p className="text-center text-base text-muted" aria-live="polite">
-                {t('showing', { n: list.length, total: page.total })}
-              </p>
-            </>
+        {(all) =>
+          all.length ? (
+            <Board all={all} />
+          ) : (
+            <EmptyState title={t('emptyTitle')} body={t('emptyBody')} />
           )
-        }}
+        }
       </QueryView>
+    </div>
+  )
+}
+
+/**
+ * The filters in the address. A change shows at once and the address follows: drawn with the router it would run the
+ * page fade of a navigation, on phones over the open sheet.
+ */
+function useFilters() {
+  const address = useSearchParams().toString()
+  // What the router showed at the first change, then every address written since, until it shows the last one.
+  // Any other address came from a link and wins.
+  const [ahead, setAhead] = useState<string[]>([])
+  if (ahead.length && (address === ahead.at(-1) || !ahead.includes(address))) setAhead([])
+  const set = (patch: Partial<Filters>) => {
+    // From the address itself: a second change can come before the first one is drawn.
+    const next = withFilters(new URLSearchParams(window.location.search), patch)
+    setAhead((a) => [...(a.length ? a : [address]), next.slice(1)])
+    window.history.replaceState(null, '', window.location.pathname + next)
+  }
+  return [parseFilters(new URLSearchParams(ahead.at(-1) ?? address)), set] as const
+}
+
+function Board({ all }: { all: CourseSummary[] }) {
+  const t = useTranslations('catalog')
+  const c = useTranslations('common')
+  const owned = useOwned()
+  const still = useStill()
+  const [filters, setFilters] = useFilters()
+  const list = filterCourses(all, filters)
+  const options = optionsFor(all, filters)
+  const active =
+    filters.subject.length +
+    filters.teacher.length +
+    filters.has.length +
+    filters.tag.length +
+    (filters.price ? 1 : 0)
+  const heading = useId()
+  const [sheet, setSheet] = useState(false)
+  const results = useRef<HTMLDivElement>(null)
+  const count = useRef<HTMLParagraphElement>(null)
+
+  const change = (patch: Partial<Filters>) => {
+    setFilters(patch)
+    const el = results.current!
+    if (el.getBoundingClientRect().top < 0) el.scrollIntoView()
+  }
+  /** For buttons that disappear once used: focus moves to the new count instead of getting lost. */
+  const remove = (patch: Partial<Filters>) => {
+    change(patch)
+    count.current!.focus({ preventScroll: true })
+  }
+  const sorts: [Sort, string][] = [
+    ['newest', t('newest')],
+    ['price_asc', t('priceLow')],
+    ['price_desc', t('priceHigh')],
+    ['students', t('students')],
+  ]
+
+  return (
+    <div className="grid items-start gap-8 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-10">
+      <aside
+        aria-labelledby={heading}
+        className="sticky top-[calc(var(--bar)+8px)] hidden max-h-[calc(100dvh-var(--bar)-24px)] flex-col gap-6 overflow-y-auto overscroll-contain glass p-6 lg:flex"
+      >
+        <h2 id={heading} className="text-xl">
+          {t('filters')}
+        </h2>
+        <SearchBox value={filters.q} onChange={(q) => change({ q })} />
+        <FilterPanel filters={filters} options={options} onChange={change} />
+      </aside>
+      <div ref={results} className="flex min-w-0 scroll-mt-[calc(var(--bar)+8px)] flex-col gap-6">
+        <div className="flex items-center gap-3 lg:hidden">
+          <SearchBox value={filters.q} onChange={(q) => change({ q })} />
+          <Button onClick={() => setSheet(true)} className="shrink-0">
+            {t('filters')}
+            {active > 0 && ` (${active})`}
+          </Button>
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p ref={count} role="status" tabIndex={-1} className="text-lg font-semibold">
+            {t('count', { n: list.length })}
+          </p>
+          <SelectField
+            aria-label={t('sortBy')}
+            value={filters.sort}
+            onChange={(e) => change({ sort: e.target.value as Sort })}
+            options={sorts}
+          />
+        </div>
+        <FilterChips filters={filters} options={options} onChange={remove} />
+        {list.length ? (
+          <CardGrid panel>
+            {/* The courses that stay slide to their new places, so it is clear what left. */}
+            <AnimatePresence mode="popLayout" initial={false}>
+              {list.map((x) => (
+                <motion.div
+                  key={x.id}
+                  layout={still ? false : 'position'}
+                  initial={{ opacity: 0, scale: still ? 1 : 0.94 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, transition: { duration: 0.15 } }}
+                  transition={{ type: 'spring', duration: 0.55, bounce: 0.12 }}
+                  className="flex"
+                >
+                  <CourseCard course={x} {...ownedProps(owned.get(x.id), x.slug)} />
+                </motion.div>
+              ))}
+            </AnimatePresence>
+          </CardGrid>
+        ) : (
+          <EmptyState
+            title={t('zeroTitle')}
+            body={t('zeroBody')}
+            action={
+              <Button variant="primary" size="sm" onClick={() => remove(NO_FILTERS)}>
+                {c('clearFilters')}
+              </Button>
+            }
+          />
+        )}
+      </div>
+      <Dialog
+        sheet
+        open={sheet}
+        onClose={() => setSheet(false)}
+        title={t('filters')}
+        actions={
+          <>
+            <Button variant="primary" onClick={() => setSheet(false)}>
+              {/* The count on the page is out of reach while the sheet is open. */}
+              <span aria-live="polite">{t('showCourses', { n: list.length })}</span>
+            </Button>
+            <Button variant="ghost" onClick={() => change({ ...NO_FILTERS, q: filters.q })}>
+              {t('clearAll')}
+            </Button>
+          </>
+        }
+      >
+        <FilterPanel filters={filters} options={options} onChange={change} />
+      </Dialog>
     </div>
   )
 }
