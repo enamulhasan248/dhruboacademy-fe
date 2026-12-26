@@ -1,5 +1,5 @@
-/** Reviews that fill a row across the widest screens: each is at least 18rem wide with its space (sky.css). */
-const FILL = 10
+/** Reviews that fill a row across the widest screens: each is at least 14rem wide with its space (sky.css). */
+const FILL = 13
 
 /**
  * Deals the reviews over up to three rows, at least two in each. A row's items are two equal halves, so moving it by
