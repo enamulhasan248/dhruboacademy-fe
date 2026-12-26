@@ -204,7 +204,10 @@
     "courses": "Courses",
     "mentors": "Mentors",
     "tagline": "Empowering HSC Science students across Bangladesh.",
-    "partners": "100% secure payment partners"
+    "partners": "100% secure payment partners",
+    "pages": "Pages",
+    "contactUs": "Contact us",
+    "rights": "All rights reserved by"
   },
   "cookie": {
     "label": "Cookie notice",
@@ -2584,13 +2587,13 @@
       "picture": "Picture",
       "cardText": "Short text",
       "footerNote": "The footer shows on every public page, not only the home page.",
-      "tagline": "Tagline under the logo",
+      "tagline": "Large headline",
       "links": "Links (untick to hide)",
       "showLink": "Show {name}",
       "linkText": "Link text for {page}",
       "pay": "Show payment partners (bKash, Nagad, SSLCommerz)",
       "payNote": "Line under the payment partners",
-      "copy": "Copyright line",
+      "copy": "Copyright line (“All rights reserved by TrevioIT” is added after it)",
       "preview": "Live preview",
       "light": "Light",
       "dark": "Dark",

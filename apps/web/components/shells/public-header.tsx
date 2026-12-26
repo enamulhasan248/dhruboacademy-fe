@@ -1,10 +1,12 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import type { ReactNode } from 'react'
+import { useInView } from 'motion/react'
+import { Fragment, useRef, type CSSProperties, type ReactNode } from 'react'
 import { Link, usePathname, useRouter } from '@/i18n/navigation'
 import { switcherViews } from '@/lib/auth/permissions'
-import { DEFAULT_FOOTER, type FooterSection } from '@/features/site/home-page'
+import { DEFAULT_CONTACT } from '@/features/site/content'
+import { copyLine, DEFAULT_FOOTER, type FooterSection } from '@/features/site/home-page'
 import { useSession } from '@/lib/auth/session'
 import { ButtonLink } from '@/components/ui/button'
 import { Avatar } from '@/components/ui/display'
@@ -135,31 +137,82 @@ export function PublicHeader({ action }: { action?: ReactNode }) {
 
 const PAYMENT_PARTNERS = ['bKash', 'Nagad', 'SSLCommerz'] as const
 
-/** Public footer (W3-36: text and links set in the home page builder; the built-in ones until it is published). */
-export function Footer({ content = DEFAULT_FOOTER }: { content?: FooterSection }) {
+const LEGAL: readonly string[] = ['/privacy', '/terms', '/refund-policy']
+/** Its place in the order the footer comes in (sky.css). */
+const at = (i: number) => ({ '--i': i }) as CSSProperties
+
+/**
+ * Public footer (W3-36: text and links set in the home page builder; the built-in ones until it is published).
+ * It rises over the page as a lit horizon; the mark, the headline and the rest then come in once.
+ */
+export function Footer({
+  content = DEFAULT_FOOTER,
+  email = DEFAULT_CONTACT.email,
+}: {
+  content?: FooterSection
+  /** As published on the Contact page. */
+  email?: string
+}) {
   const t = useTranslations('footer')
+  const tc = useTranslations('common')
+  const ref = useRef<HTMLDivElement>(null)
+  // In px: more than that is always below its top, so it is reached on any screen.
+  const seen = useInView(ref, { once: true, margin: '0px 0px -260px 0px' })
   const links = content.links.filter((l) => l.on)
+  const pages = links.filter((l) => !LEGAL.includes(l.page))
+  const legal = links.filter((l) => LEGAL.includes(l.page))
   return (
-    <footer className="relative mt-auto bg-[linear-gradient(transparent,var(--night)_70px)] px-5 pt-[90px] pb-8 print:hidden">
-      <div className="mx-auto flex max-w-page flex-col gap-[22px] border-t border-line pt-[26px]">
-        <div className="flex flex-wrap items-start justify-between gap-6">
-          <div className="flex max-w-[260px] flex-col gap-2.5">
-            <Logo />
-            <p className="text-base text-muted">{content.tagline}</p>
+    <footer data-seen={seen || undefined} className="footer print:hidden">
+      <div className="footer-ground" aria-hidden />
+      <div className="mx-auto max-w-page">
+        <div ref={ref} className="footer-top">
+          <p className="footer-title">
+            {content.tagline
+              .trim()
+              .split(/\s+/)
+              .map((word, i) => (
+                <Fragment key={i}>
+                  <span className="rise" style={at(i)}>
+                    {word}
+                  </span>{' '}
+                </Fragment>
+              ))}
+          </p>
+          <div className="flex flex-col items-start gap-8">
+            <nav aria-label={t('pages')} className="flex flex-col items-start gap-3">
+              {pages.map((l, i) => (
+                <Link
+                  key={l.page}
+                  href={l.page}
+                  className="rise text-lg text-body hover:text-ink"
+                  style={at(i + 4)}
+                >
+                  {l.label}
+                </Link>
+              ))}
+            </nav>
+            <span className="rise" style={at(pages.length + 5)}>
+              <ButtonLink href="/courses" variant="primary" trailing="arrow">
+                {tc('browseCourses')}
+              </ButtonLink>
+            </span>
           </div>
-          <nav aria-label={t('legal')} className="flex flex-wrap gap-x-[22px] gap-y-2 pt-1.5">
-            {links.map((l, i) => (
-              <Link
-                key={`${l.page}${i}`}
-                href={l.page}
-                className="text-base text-body hover:text-ink"
-              >
-                {l.label}
-              </Link>
-            ))}
-          </nav>
+          <div className="footer-mark" aria-hidden>
+            <i />
+          </div>
+        </div>
+        <div className="rise footer-end" style={at(11)}>
+          <div className="flex flex-col items-start gap-1">
+            <span className="text-sm text-body">{t('contactUs')}</span>
+            <a
+              href={`mailto:${email}`}
+              className="text-lg break-all underline decoration-glow underline-offset-4 hover:decoration-current"
+            >
+              {email}
+            </a>
+          </div>
           {content.pay && (
-            <div className="flex flex-col gap-1.5 sm:items-end">
+            <div className="flex flex-col gap-1.5 lg:items-center">
               <div className="flex gap-1.5">
                 {PAYMENT_PARTNERS.map((x) => (
                   <span
@@ -170,11 +223,32 @@ export function Footer({ content = DEFAULT_FOOTER }: { content?: FooterSection }
                   </span>
                 ))}
               </div>
-              {content.payNote && <p className="text-base text-muted">{content.payNote}</p>}
+              {content.payNote && <p className="text-sm text-body">{content.payNote}</p>}
             </div>
           )}
+          <div className="flex flex-col gap-1.5 text-sm text-body lg:col-start-3 lg:items-end lg:text-right">
+            {legal.length > 0 && (
+              <nav aria-label={t('legal')} className="flex flex-wrap gap-x-5 gap-y-1">
+                {legal.map((l) => (
+                  <Link key={l.page} href={l.page} className="hover:text-ink">
+                    {l.label}
+                  </Link>
+                ))}
+              </nav>
+            )}
+            <p>
+              {copyLine(content.copy)} {t('rights')}{' '}
+              <a
+                href="https://trevio-it-2-0.vercel.app/"
+                target="_blank"
+                rel="noopener"
+                className="font-bold text-ink underline-offset-4 hover:underline"
+              >
+                Trevio<span className="text-trevio">IT</span>
+              </a>
+            </p>
+          </div>
         </div>
-        <p className="text-center text-base text-muted">{content.copy}</p>
       </div>
     </footer>
   )
