@@ -21,9 +21,11 @@ export type SubjectId = (typeof SUBJECTS)[number]['id']
  * words (English or Bangla). Replace with a real `subject` column when the API adds one.
  */
 export function subjectOf(text: string | null | undefined): SubjectId | null {
-  const s = (text ?? '').toLowerCase()
+  // Bangla letters such as য় have two encodings; NFC makes them one.
+  const s = (text ?? '').normalize('NFC').toLowerCase()
   // Latin words must start a word ("ICT", not "predict"); \b does not work on Bangla letters.
-  const has = (w: string) => (/^[a-z]/.test(w) ? new RegExp(`\\b${w}`).test(s) : s.includes(w))
+  const has = (w: string) =>
+    /^[a-z]/.test(w) ? new RegExp(`\\b${w}`).test(s) : s.includes(w.normalize('NFC'))
   return SUBJECTS.find((x) => x.words.some(has))?.id ?? null
 }
 
