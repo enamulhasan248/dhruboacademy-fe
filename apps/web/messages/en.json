@@ -889,7 +889,11 @@
     "linkPrompt": "Link address (https://…)",
     "quote": "” Quote",
     "table": "Table",
-    "removeTable": "Remove table"
+    "removeTable": "Remove table",
+    "addRow": "Add row",
+    "removeRow": "Remove row",
+    "addColumn": "Add column",
+    "removeColumn": "Remove column"
   },
   "upload": {
     "FILE_TYPE": "This file type is not accepted here.",
