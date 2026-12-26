@@ -28,9 +28,10 @@ import { DataTable, Pager } from '@/components/ui/table'
 import { Tabs } from '@/components/ui/tabs'
 import { QueryView } from '@/components/ui/query-view'
 import { CouponTable } from '@/features/studio/coupon-form'
+import { PriceForm } from '@/features/studio/price-form'
 import { AuditList } from '@/features/studio/audit-list'
 
-/** W3-06: course detail with Team / Students / Orders / Coupons / Reviews / History; change admin; unpublish. */
+/** W3-06: course detail with Team / Students / Orders / Pricing and coupons / Reviews / History; change admin; unpublish. */
 export default function AdminCoursePage() {
   const t = useTranslations('admin.course')
   const { can } = useCan()
@@ -45,6 +46,7 @@ export default function AdminCoursePage() {
   return (
     <QueryView query={q}>
       {(course) => {
+        const setsPrice = can('admin.courses.setPrice') && !course.deletedAt
         const team = (course.teachers ?? []).filter((x) => x.status === 'ACTIVE')
         return (
           <>
@@ -117,12 +119,25 @@ export default function AdminCoursePage() {
                 ...(can('admin.orders.view')
                   ? [{ id: 'orders', label: t('orders'), content: () => <Orders courseId={id} /> }]
                   : []),
-                ...(can('admin.coupons.view')
+                ...(setsPrice || can('admin.coupons.view')
                   ? [
                       {
-                        id: 'coupons',
-                        label: t('coupons'),
-                        content: () => <Coupons courseId={id} />,
+                        id: 'pricing',
+                        label: t('pricing'),
+                        content: () => (
+                          <div className="flex flex-col gap-4">
+                            {setsPrice && (
+                              <PriceForm
+                                course={course}
+                                canEdit
+                                onSaved={() =>
+                                  qc.invalidateQueries({ queryKey: ['admin', 'course', id] })
+                                }
+                              />
+                            )}
+                            {can('admin.coupons.view') && <Coupons courseId={id} />}
+                          </div>
+                        ),
                       },
                     ]
                   : []),
