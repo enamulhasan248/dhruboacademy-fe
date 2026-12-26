@@ -90,7 +90,7 @@ test('CHK-06/07/08/09 checkout states (API + UI)', async ({ browser }) => {
     await ctx.close()
   }
   save('chk06-09', out)
-  expect(out).toMatchObject({ apiUnverified: 'EMAIL_NOT_VERIFIED', apiAlready: 'ALREADY_ENROLLED', apiOwn: 'OWN_COURSE', apiDraft: 'COURSE_NOT_PURCHASABLE', apiUnpub: 'COURSE_NOT_PURCHASABLE' })
+  expect(out).toMatchObject({ apiUnverified: 'EMAIL_NOT_VERIFIED', apiAlready: 'ALREADY_ENROLLED', apiOwn: 'NOT_FOUND', apiDraft: 'COURSE_NOT_PURCHASABLE', apiUnpub: 'COURSE_NOT_PURCHASABLE' })
   expect((out['ui-unverified'] as any).payButton).toBe(0)
 })
 

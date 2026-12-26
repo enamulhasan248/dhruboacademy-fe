@@ -99,7 +99,7 @@ test('QZ-01/03/04/06/15/16/18 attempt UI (teacher preview)', async ({ browser })
   out.restoredRight = await page.getByRole('radio', { name: 'Right' }).isChecked().catch(() => null)
   // QZ-15 leave confirmation
   let dialog: string | null = null; page.once('dialog', async (d) => { dialog = d.type() + ':' + d.message(); await d.dismiss() })
-  await page.getByRole('link', { name: /My learning|Course page|Back/ }).first().click({ timeout: 3000 }).catch(() => {})
+  await page.getByRole('link', { name: /My Learning|Course page|Back/ }).first().click({ timeout: 3000 }).catch(() => {})
   await page.waitForTimeout(1000); out.leaveDialog = dialog ?? (await main(page)).match(/leave|unsaved/i)?.[0] ?? null
   out.leftTo = page.url()
   if (!page.url().includes(q.nodeId)) { await page.goto(`/en/learn/${F.C_PAID.slug}/${q.nodeId}`); await settle(page); const r2 = page.getByRole('button', { name: 'Resume attempt' }); if (await r2.count()) await r2.click(); await page.waitForTimeout(1000) }

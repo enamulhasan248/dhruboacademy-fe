@@ -51,8 +51,8 @@ export default function CourseHomePage() {
       <PreviewBanner course={course} />
       <Section>
         <nav aria-label={t('breadcrumb')} className="flex gap-2 text-base text-muted">
-          <Link href="/account" className="hover:underline">
-            {t('myLearning')}
+          <Link href={s.preview ? `/courses/${slug}` : '/account'} className="hover:underline">
+            {t(s.preview ? 'coursePage' : 'myLearning')}
           </Link>
           <span aria-hidden>/</span>
           <span className="font-bold text-ink">{course.title}</span>

@@ -7,6 +7,7 @@ import { useState } from 'react'
 import { getCourse, getCourseOutline } from '@/lib/api/endpoints/catalog'
 import { getNode, type ProgressNode } from '@/lib/api/endpoints/learning'
 import { isApiError } from '@/lib/api/errors'
+import { canPreview, isStaff } from '@/lib/auth/permissions'
 import { useSession } from '@/lib/auth/session'
 import { useFormat } from '@/lib/format/use-format'
 import { ButtonLink } from '@/components/ui/button'
@@ -14,6 +15,7 @@ import { Banner, PageSkeleton } from '@/components/ui/display'
 import { Dialog } from '@/components/ui/dialog'
 import { QueryView } from '@/components/ui/query-view'
 import { PageBody } from '@/components/kit/sections'
+import { PreviewBanner } from '@/features/catalog/buy-box'
 import { TrackEvent } from '@/features/catalog/track-event'
 import { LearnShell } from '@/features/learn/learn-shell'
 import { LessonContent } from '@/features/learn/lesson-content'
@@ -64,7 +66,10 @@ function Preview({
 }) {
   const t = useTranslations('preview')
   const f = useFormat()
-  const { status } = useSession()
+  const { status, user } = useSession()
+  const staff = isStaff(user)
+  // Admins and the course's teachers can open every lesson from here; other teachers only free ones.
+  const opens = canPreview(user, course.id)
   const [paywall, setPaywall] = useState(false)
   const node = useQuery({ queryKey: ['node', nodeId, 'preview'], queryFn: () => getNode(nodeId) })
   const tree: ProgressNode[] = outline.map(function strip(n): ProgressNode {
@@ -82,21 +87,27 @@ function Preview({
       slug={slug}
       tree={tree}
       currentId={nodeId}
-      mode="preview"
+      mode={opens ? 'learn' : 'preview'}
       backHref={`/courses/${slug}`}
       backLabel={t('backToCourse')}
       onLocked={() => setPaywall(true)}
       banner={
-        <Banner
-          tone="info"
-          actions={
-            <ButtonLink size="sm" variant="dark" href={buyHref}>
-              {free ? t('lockedFree') : t('buy')}
-            </ButtonLink>
-          }
-        >
-          {t('buyBanner')}
-        </Banner>
+        opens ? (
+          <PreviewBanner course={course} />
+        ) : (
+          <Banner
+            tone="info"
+            actions={
+              !staff && (
+                <ButtonLink size="sm" variant="dark" href={buyHref}>
+                  {free ? t('lockedFree') : t('buy')}
+                </ButtonLink>
+              )
+            }
+          >
+            {t(staff ? 'staffBanner' : 'buyBanner')}
+          </Banner>
+        )
       }
     >
       <div className="mx-auto flex w-full max-w-[980px] flex-col gap-7 px-4 pt-7 sm:px-10 sm:pt-12 pb-10">
@@ -114,9 +125,11 @@ function Preview({
           <Banner
             tone="warning"
             actions={
-              <ButtonLink size="sm" variant="dark" href={buyHref}>
-                {t('buy')}
-              </ButtonLink>
+              !staff && (
+                <ButtonLink size="sm" variant="dark" href={buyHref}>
+                  {t('buy')}
+                </ButtonLink>
+              )
             }
           >
             {locked ? t('lockedTitle') : t('backToCourse')}
@@ -129,9 +142,11 @@ function Preview({
         title={t('lockedTitle')}
         actions={
           <>
-            <ButtonLink variant="primary" href={buyHref}>
-              {free ? t('lockedFree') : t('buy')}
-            </ButtonLink>
+            {!staff && (
+              <ButtonLink variant="primary" href={buyHref}>
+                {free ? t('lockedFree') : t('buy')}
+              </ButtonLink>
+            )}
             {status !== 'authenticated' && (
               <ButtonLink
                 href={{
@@ -146,9 +161,11 @@ function Preview({
         }
       >
         <p className="text-sm">
-          {free
-            ? t('lockedFree')
-            : t('lockedBody', { n: course.counts.lessons, price: f.money(course.price) })}
+          {staff
+            ? t('staffBanner')
+            : free
+              ? t('lockedFree')
+              : t('lockedBody', { n: course.counts.lessons, price: f.money(course.price) })}
         </p>
       </Dialog>
     </LearnShell>

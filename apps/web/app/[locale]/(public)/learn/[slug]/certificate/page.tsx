@@ -6,13 +6,23 @@ import { useParams } from 'next/navigation'
 import { getCourse } from '@/lib/api/endpoints/catalog'
 import { certificate } from '@/lib/api/endpoints/community'
 import { useFormat } from '@/lib/format/use-format'
+import { RequireArea } from '@/components/auth/require-area'
 import { Button, ButtonLink } from '@/components/ui/button'
+import { PageSkeleton } from '@/components/ui/display'
 import { QueryView } from '@/components/ui/query-view'
 import { LogoMark } from '@/components/kit/course-bits'
 import { Section } from '@/components/kit/sections'
 
-/** W1-22 completion certificate (Brief Q7, NEW): print or save as PDF from the browser. */
 export default function CertificatePage() {
+  return (
+    <RequireArea area="student" fallback={<PageSkeleton />}>
+      <Certificate />
+    </RequireArea>
+  )
+}
+
+/** W1-22 completion certificate (Brief Q7, NEW): print or save as PDF from the browser. */
+function Certificate() {
   const t = useTranslations('certificate')
   const c = useTranslations('common')
   const f = useFormat()

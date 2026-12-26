@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react'
 import { resendVerification, verifyEmail } from '@/lib/api/endpoints/auth'
 import { isApiError } from '@/lib/api/errors'
 import { useErrorMessage } from '@/lib/api/use-error-message'
+import { profilePath } from '@/lib/auth/permissions'
 import { useSession } from '@/lib/auth/session'
 import { Button, ButtonLink, TextLink } from '@/components/ui/button'
 import { Banner, PageSkeleton } from '@/components/ui/display'
@@ -102,7 +103,7 @@ function CheckEmail() {
         </ButtonLink>
       )}
       {user && user.role !== 'STUDENT' && (
-        <TextLink href="/account/profile">{t('changeEmail')}</TextLink>
+        <TextLink href={profilePath(user)}>{t('changeEmail')}</TextLink>
       )}
       <div className="flex flex-wrap gap-2">
         {[

@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl'
 import { useInView } from 'motion/react'
 import { Fragment, useRef, type CSSProperties, type ReactNode } from 'react'
 import { Link, usePathname, useRouter } from '@/i18n/navigation'
-import { switcherViews } from '@/lib/auth/permissions'
+import { homePath, isStaff, profilePath } from '@/lib/auth/permissions'
 import { DEFAULT_CONTACT } from '@/features/site/content'
 import { copyLine, DEFAULT_FOOTER, type FooterSection } from '@/features/site/home-page'
 import { useSession } from '@/lib/auth/session'
@@ -15,9 +15,7 @@ import { Menu, menuItemClass } from '@/components/ui/menu'
 import { Logo } from '@/components/kit/course-bits'
 import { ScribbleNav } from './scribble-nav'
 
-const VIEW_HREF = { admin: '/admin', studio: '/studio', student: '/account' } as const
-
-/** Prototype `AvMenuC`: 3 variants (student / teacher / admin) via the view switcher. */
+/** Prototype `AvMenuC`: each role's own area first; orders are for students only (D-055). */
 export function AvatarMenu() {
   const t = useTranslations('nav')
   const { user, logout } = useSession()
@@ -36,18 +34,20 @@ export function AvatarMenu() {
         <div className="text-sm font-semibold">{user.fullName}</div>
         <div className="text-xs text-muted">{t(`role.${user.role}`)}</div>
       </div>
-      {switcherViews(user).map((v) => (
-        <Link key={v} href={VIEW_HREF[v]} className={`${menuItemClass} bg-hover font-semibold`}>
-          {t(`view.${v}`)}
+      <Link href={homePath(user)} className={menuItemClass}>
+        {t(`home.${user.role}`)}
+      </Link>
+      {user.isSuperAdmin && (
+        <Link href="/studio" className={menuItemClass}>
+          {t('home.TEACHER')}
         </Link>
-      ))}
-      <Link href="/account" className={menuItemClass}>
-        {t('myLearning')}
-      </Link>
-      <Link href="/account/orders" className={menuItemClass}>
-        {t('orders')}
-      </Link>
-      <Link href="/account/profile" className={menuItemClass}>
+      )}
+      {!isStaff(user) && (
+        <Link href="/account/orders" className={menuItemClass}>
+          {t('orders')}
+        </Link>
+      )}
+      <Link href={profilePath(user)} className={menuItemClass}>
         {t('profile')}
       </Link>
       <button
@@ -67,14 +67,14 @@ export function AvatarMenu() {
 /** Header of every public page. The logo stands in the middle: it is the star the sky turns round (site/sky.tsx). */
 export function PublicHeader({ action }: { action?: ReactNode }) {
   const t = useTranslations('nav')
-  const { status } = useSession()
+  const { status, user } = useSession()
   const pathname = usePathname()
   const links = [
     { href: '/courses', label: t('courses') },
     { href: '/teachers', label: t('teachers') },
     { href: '/about', label: t('about') },
     { href: '/contact', label: t('contact') },
-    ...(status === 'authenticated' ? [{ href: '/account', label: t('myLearning') }] : []),
+    ...(user ? [{ href: homePath(user), label: t(`home.${user.role}`) }] : []),
   ]
   return (
     <header className="bar sticky top-0 z-30 h-(--bar) px-5 print:hidden">

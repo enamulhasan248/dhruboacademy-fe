@@ -228,13 +228,13 @@ test('STU-01/02/22/25/26/28/29/30 studio pages', async ({ browser }) => {
   await page.goto(`/en/studio/courses/${C.python.id}`); await settle(page)
   out.badgeOnPython = (await page.locator('body').innerText()).match(/\b(TEACHER|COURSE ADMIN)\b/i)?.[0]
   out.switcherOptions = await page.locator('select').first().locator('option').allInnerTexts().catch(() => [])
-  // STU-30 teacher buys / learns another course
+  // STU-30 (D-055): a teacher cannot enroll; My Learning sends them to the studio
   const r = await login(P.T1)
   out.enrollFree = code(await call('POST', '/orders', r.token, { courseId: F.C_FREE.id, expectedPrice: 0 }, { 'idempotency-key': `qa-${uid()}` }))
-  await page.goto('/en/account'); await settle(page); out.myLearning = (await main(page)).includes('QA Free Course')
+  await page.goto('/en/account'); await settle(page); out.myLearning = new URL(page.url()).pathname
   // STU-22 teacher preview records no student progress
   out.teacherProgressRows = sql(`select count(*) from lesson_progress where user_id='${(await login(P.CA1)).user.id}'`)
   save('stu-pages', out)
-  expect(out.studentsEmails).toBe(false); expect(String(out.otherEarnings)).toMatch(/^40[34]/); expect(out.myLearning).toBe(true)
+  expect(out.studentsEmails).toBe(false); expect(String(out.otherEarnings)).toMatch(/^40[34]/); expect(out.myLearning).toBe('/en/studio')
   expect(String(out.badgeOnEnglish).toUpperCase()).toBe('TEACHER'); expect(String(out.badgeOnPython).toUpperCase()).toBe('COURSE ADMIN')
 })

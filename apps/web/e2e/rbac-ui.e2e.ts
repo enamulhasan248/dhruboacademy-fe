@@ -25,11 +25,10 @@ test('RBAC-02 avatar menu variants', async ({ browser }) => {
     out[k] = await menuItems(page); await ctx.close()
   }
   save('rbac02', out)
-  const has = (k: string, s: string) => out[k].some((x) => x === s)
-  for (const s of ['My learning', 'Orders', 'Profile', 'Log out']) for (const k of ['student', 'teacher', 'admin']) expect(has(k, s), `${k} ${s}`).toBe(true)
-  expect(has('student', 'Studio') || has('student', 'Admin console') || has('student', 'Student view')).toBe(false)
-  expect(has('teacher', 'Studio') && has('teacher', 'Student view') && !has('teacher', 'Admin console')).toBe(true)
-  expect(has('admin', 'Admin console') && has('admin', 'Studio') && has('admin', 'Student view')).toBe(true)
+  expect(out.student.slice(-4)).toEqual(['My Learning', 'Orders', 'Profile', 'Log out'])
+  expect(out.teacher.slice(-3)).toEqual(['My Studio', 'Profile', 'Log out'])
+  expect(out.admin.slice(-3)).toEqual(['Admin Console', 'Profile', 'Log out'])
+  for (const k of ['teacher', 'admin']) expect(out[k]).not.toContain('Orders')
 })
 
 const PUBLIC = ['/', '/courses', `/courses/${C.english.slug}`, '/teachers', '/teachers/01a2381c-719c-7261-8231-d6cc5e716794', '/about', '/contact', '/terms', '/privacy', '/refund-policy', '/search?q=english', `/courses/${C.english.slug}/preview/01a2381c-7c9f-769f-892f-4f77edd05ce5`, '/login', '/register', '/forgot']
@@ -98,7 +97,7 @@ test('RBAC-06 return banner for teacher/admin in student view / preview', async 
       const ctx = await browser.newContext(); await signIn(ctx, email)
       const page = await ctx.newPage(); await page.goto(path); await settle(page); await page.waitForTimeout(500)
       const main = await page.locator('body').innerText()
-      r[path] = (main.match(/Back to Studio|Back to Admin console|Preview mode[^\n]*/g) ?? []).join(' | ') || '(none)'
+      r[path] = (main.match(/Back to Studio|Back to Admin Console|Preview mode[^\n]*/g) ?? []).join(' | ') || '(none)'
       await ctx.close()
     }
     out[k] = r
