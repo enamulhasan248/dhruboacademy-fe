@@ -3,8 +3,11 @@ import { Anek_Bangla, Gabarito } from 'next/font/google'
 import { hasLocale, NextIntlClientProvider } from 'next-intl'
 import { getTranslations } from 'next-intl/server'
 import { notFound } from 'next/navigation'
+import { Suspense } from 'react'
+import { MetaPixel } from '@/components/meta-pixel'
 import { Providers } from '@/components/providers'
 import { routing } from '@/i18n/routing'
+import { marketing } from '@/lib/api/public'
 import '../globals.css'
 
 /** Gabarito was drawn for a learning platform; Anek for Bangla. */
@@ -17,9 +20,20 @@ export function generateStaticParams() {
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('common')
+  const { origin, googleCode, domainCode } = await marketing()
   return {
     title: { default: t('brand'), template: `%s · ${t('brand')}` },
     description: t('tagline'),
+    // Relative to each page: ad links with extra tags (utm, fbclid) count as the same page.
+    ...(origin && {
+      metadataBase: new URL(origin),
+      alternates: { canonical: './' },
+      openGraph: { type: 'website', siteName: t('brand'), images: ['/brand/share.png'] },
+    }),
+    verification: {
+      google: googleCode || undefined,
+      ...(domainCode && { other: { 'facebook-domain-verification': domainCode } }),
+    },
   }
 }
 
@@ -27,6 +41,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
   const { locale } = await params
   if (!hasLocale(routing.locales, locale)) notFound()
   const t = await getTranslations('common')
+  const { pixelId } = await marketing()
 
   return (
     <html lang={locale} className={`${gabarito.variable} ${anek.variable}`}>
@@ -39,6 +54,9 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
         </a>
         <NextIntlClientProvider>
           <Providers>{children}</Providers>
+          <Suspense fallback={null}>
+            <MetaPixel id={pixelId} />
+          </Suspense>
         </NextIntlClientProvider>
       </body>
     </html>

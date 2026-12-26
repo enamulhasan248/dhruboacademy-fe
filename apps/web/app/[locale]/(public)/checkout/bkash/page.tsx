@@ -14,6 +14,7 @@ import {
 } from '@/lib/api/endpoints/commerce'
 import { fieldErrors, isApiError } from '@/lib/api/errors'
 import { useErrorMessage } from '@/lib/api/use-error-message'
+import { coursePixel, pixelEvent } from '@/lib/meta-pixel'
 import { useFormat } from '@/lib/format/use-format'
 import { useRouter } from '@/i18n/navigation'
 import { Button, ButtonLink } from '@/components/ui/button'
@@ -59,6 +60,10 @@ function Pay({ order: o, account }: { order: Order; account: BkashAccount | null
       )
     },
     onSuccess: (r) => {
+      pixelEvent(
+        'AddPaymentInfo',
+        coursePixel({ id: o.courseId, title: o.courseTitle, price: o.totalAmount }),
+      )
       qc.setQueryData(['commerce', 'order', o.id], r)
       qc.invalidateQueries({ queryKey: ['commerce', 'myOrders'] })
     },

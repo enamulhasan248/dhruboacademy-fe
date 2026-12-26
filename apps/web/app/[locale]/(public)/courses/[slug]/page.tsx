@@ -1,3 +1,4 @@
+import { getTranslations } from 'next-intl/server'
 import { cacheLife, cacheTag } from 'next/cache'
 import { Suspense } from 'react'
 import { listReviews } from '@/lib/api/endpoints/community'
@@ -14,9 +15,15 @@ export async function generateMetadata({ params }: PageProps<'/[locale]/courses/
   const { slug } = await params
   const data = await loadCourse(slug)
   if (!data) return { robots: { index: false } }
+  const t = await getTranslations('common')
+  const { title, thumbnailUrl } = data.course
   return {
-    title: data.course.title,
+    title,
     description: data.course.subtitle ?? plainText(data.course.overview).slice(0, 160),
+    // Shared links show the course's own picture; without one, the site's (root layout).
+    ...(thumbnailUrl && {
+      openGraph: { type: 'website', siteName: t('brand'), images: [thumbnailUrl] },
+    }),
   }
 }
 
