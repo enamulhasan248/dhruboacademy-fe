@@ -190,7 +190,7 @@ function Card({
   }
   const body = (
     <>
-      {s.dark.startsWith('/art/') ? (
+      {s.img.startsWith('/art/') ? (
         <span className="poster aspect-video" style={{ background: groundOf(s.title) }}>
           <motion.span className="absolute inset-0" style={{ rotate }}>
             <SubjectArt
@@ -201,7 +201,7 @@ function Card({
         </span>
       ) : (
         // eslint-disable-next-line @next/next/no-img-element -- admin-uploaded images via the API redirect (D-043)
-        <img src={s.dark} alt="" draggable={false} className="aspect-video w-full object-cover" />
+        <img src={s.img} alt="" draggable={false} className="aspect-video w-full object-cover" />
       )}
       <span className="slide-foot">
         <span className="flex min-w-0 flex-col gap-1">

@@ -11,6 +11,7 @@ import { groundOf, SubjectArt } from '@/components/kit/subject-art'
 import { Faq } from '@/components/kit/sections'
 import { PopularCourses } from '@/features/catalog/popular-courses'
 import { Constellation } from './constellation'
+import { pictureOf } from './carousel'
 import {
   coursesFor,
   DEFAULT_HOME,
@@ -115,7 +116,7 @@ function Frame({ s, pad, children }: { s: BodySection; pad?: string; children: R
     tint: 'rounded-3xl bg-(--raised)/60 px-5 py-10 @3xl:p-14',
     color: 'rounded-3xl bg-(--s) px-5 py-10 text-ink @3xl:p-14',
   }[y.bg]
-  const ink = INK[toneFor(y, 'dark')]
+  const ink = INK[toneFor(y)]
   const vars =
     y.bg === 'color'
       ? ({
@@ -165,9 +166,9 @@ const paras = (t: string) =>
       </p>
     ))
 
-/** The dark picture, else the light one. The built-in art is neon on black: here only its light is kept. */
+/** The built-in art is neon on black: here only its light is kept. */
 function Picture({ img, alt, className }: { img: Pair; alt: string; className?: string }) {
-  const src = img.dark || img.light
+  const src = pictureOf(img)
   const art = src.startsWith('/art/') ? 'mix-blend-screen contrast-125 grayscale' : ''
   return (
     // eslint-disable-next-line @next/next/no-img-element -- admin-chosen art and uploads
@@ -294,35 +295,37 @@ function Body({ s, data }: { s: BodySection; data: HomeData }) {
     case 'features': {
       const item = (x: (typeof s.items)[number]) => (
         <>
+          <Icon name={x.icon} size={34} className="mb-4 inline-block text-link" />
           <h3 className="text-3xl leading-[1.08] text-balance @3xl:text-5xl">{x.t}</h3>
           {x.s && <p className="mt-2 text-lg text-body @3xl:text-xl">{x.s}</p>}
         </>
       )
-      // Two columns: one either side of the line that joins them. More: a plain grid.
+      const backdrop = s.side.dark && pictureOf(s.img) && (
+        <Picture img={s.img} alt="" className="backdrop" />
+      )
+      // Two columns: one either side of the line that joins them. More: a plain grid, too low for a picture by itself.
       if (s.cols === 2)
         return (
           <>
             <Head s={s} />
             <div className="relative">
-              {s.side.dark && (s.img.dark || s.img.light) && (
-                <Picture img={s.img} alt="" className="backdrop" />
-              )}
+              {backdrop}
               <Constellation items={s.items.map((x, key) => ({ key, body: item(x) }))} />
             </div>
           </>
         )
       return (
-        <>
-          <Head s={s} />
-          <ul className={`grid grid-cols-1 gap-x-12 gap-y-12 @md:grid-cols-2 ${COLS[s.cols]}`}>
-            {s.items.map((x, i) => (
-              <li key={i}>
-                <Icon name={x.icon} size={34} className="mb-4 text-link" />
-                {item(x)}
-              </li>
-            ))}
-          </ul>
-        </>
+        <div className="relative">
+          {backdrop}
+          <div className="relative flex flex-col gap-10 @3xl:gap-14">
+            <Head s={s} />
+            <ul className={`grid grid-cols-1 gap-x-12 gap-y-12 @md:grid-cols-2 ${COLS[s.cols]}`}>
+              {s.items.map((x, i) => (
+                <li key={i}>{item(x)}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
       )
     }
     case 'text': {
@@ -369,11 +372,12 @@ function Body({ s, data }: { s: BodySection; data: HomeData }) {
       return (
         <>
           <Head s={s} />
-          <ul
-            className={`grid grid-cols-2 gap-x-6 gap-y-12 ${s.items.length > 2 ? '@3xl:grid-cols-4' : ''}`}
-          >
+          <ul className="flex flex-wrap justify-center gap-x-6 gap-y-12">
             {s.items.map((x, i) => (
-              <li key={i} className="flex flex-col items-center gap-2 text-center">
+              <li
+                key={i}
+                className="flex w-[calc(50%-12px)] flex-col items-center gap-2 text-center @3xl:w-auto @3xl:flex-1"
+              >
                 <b className="text-6xl leading-none font-bold tracking-[-.04em] text-ink @3xl:text-8xl">
                   {x.v}
                 </b>

@@ -24,7 +24,9 @@ import {
   carouselProblems,
   EMPTY_CAROUSEL,
   HTTPS,
+  pictureOf,
   publishCarousel,
+  setPicture,
   shownSlides,
   type CarouselAdmin,
   type CarouselContent,
@@ -549,20 +551,15 @@ function SlideRow({
           <Icon name="trash" size={16} />
         </button>
       </div>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        {(['light', 'dark'] as const).map((w) => (
-          <ImageSlot
-            key={w}
-            label={t(w === 'light' ? 'imgLight' : 'imgDark')}
-            src={s.img[w]}
-            original={s.img[w]}
-            required={s.type === 'promo' && w === 'light'}
-            empty={course ? t('usesThumbnail') : w === 'dark' ? t('optional') : t('required')}
-            onChange={(url) => set((x) => void (x.img[w] = url))}
-            onRemove={() => set((x) => void (x.img[w] = ''))}
-          />
-        ))}
-      </div>
+      <ImageSlot
+        label={t('img')}
+        src={pictureOf(s.img)}
+        original={pictureOf(s.img)}
+        required={s.type === 'promo'}
+        empty={course ? t('usesThumbnail') : t('required')}
+        onChange={(url) => set((x) => void (x.img = setPicture(x.img, url)))}
+        onRemove={() => set((x) => void (x.img = setPicture(x.img, '')))}
+      />
       <div className="flex flex-col gap-1.5">
         <span className="text-sm font-semibold">{t('opens')}</span>
         <div className="flex gap-2">

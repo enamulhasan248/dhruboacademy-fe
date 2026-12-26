@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 import { Footer } from '@/components/shells/public-header'
 import { footerOf, type HomePageContent } from './home-page'
 import { HomeSections, type HomeData } from './home-sections'
+import { Closing, Headline } from './home-text'
 import './sky.css'
 
 /** What the builder sends its preview frame (same origin only). */
@@ -44,10 +45,21 @@ export function HomePreviewFrame() {
   return (
     <div inert>
       <div className="sky">
-        <div className="mx-auto my-5 flex aspect-[3/1] max-w-page items-center justify-center rounded-lg border-2 border-dashed border-field text-sm text-muted">
+        <section data-sec-id="hero" className="hero">
+          <Headline hero={m.content.hero} />
+          {m.content.hero.body && (
+            <div className="hero-offer">
+              <p className="clear">{m.content.hero.body}</p>
+            </div>
+          )}
+          {/* Tells the headline that slides follow, so it takes its usual size. */}
+          <div className="hero-slides" />
+        </section>
+        <div className="mx-auto my-5 flex aspect-[3/1] w-full max-w-page items-center justify-center rounded-lg border-2 border-dashed border-field text-sm text-muted">
           {t('heroPlaceholder')}
         </div>
         <HomeSections content={m.content} data={m.data} hl={m.sel} all />
+        <Closing content={m.content} />
       </div>
       <div data-sec-id="footer">
         <Footer content={footerOf(m.content)} />

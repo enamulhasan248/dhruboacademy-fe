@@ -10,6 +10,7 @@ import { Goo } from '@/features/site/goo'
 import { HeroCarousel } from '@/features/site/hero-carousel'
 import { DEFAULT_HOME } from '@/features/site/home-page'
 import { HomeSections } from '@/features/site/home-sections'
+import { Closing, Headline } from '@/features/site/home-text'
 
 export async function generateMetadata() {
   const t = await getTranslations('home')
@@ -21,7 +22,12 @@ export default function Home() {
   return (
     <>
       <ContinueBar />
-      <Hero />
+      {/* The section stands outside Suspense: two boundaries right inside the page transition would share its name. */}
+      <section className="hero">
+        <Suspense fallback={<div aria-hidden className="min-h-svh" />}>
+          <Hero />
+        </Suspense>
+      </section>
       <Suspense fallback={<SectionsFallback />}>
         <HomeBody />
       </Suspense>
@@ -35,20 +41,14 @@ async function LiveCarousel() {
   return c && <HeroCarousel slides={c.slides} interval={c.interval} />
 }
 
-function Hero() {
-  const t = useTranslations('home')
+async function Hero() {
+  const [t, live] = await Promise.all([getTranslations('home'), homePage()])
+  const { hero } = live?.content ?? DEFAULT_HOME
   return (
-    <section className="hero">
-      <h1>
-        <span>
-          <span>{t('heroTitle1')}</span>
-        </span>{' '}
-        <span>
-          <span>{t('heroTitle2')}</span>
-        </span>
-      </h1>
+    <>
+      <Headline hero={hero} />
       <div className="hero-offer">
-        <p className="clear">{t('heroBody')}</p>
+        {hero.body && <p className="clear">{hero.body}</p>}
         <div className="relative flex shrink-0 justify-center gap-3">
           <Goo>
             <ButtonLink href="/courses" variant="primary" className="text-lg!">
@@ -76,7 +76,7 @@ function Hero() {
       >
         <LiveCarousel />
       </Suspense>
-    </section>
+    </>
   )
 }
 
@@ -109,22 +109,6 @@ function SectionsFallback() {
   )
 }
 
-/** The last thing on the page: the trails close into circles, and the name is explained. */
-function Close() {
-  const t = useTranslations('home')
-  return (
-    <section className="open close">
-      <h2 className="title">{t('sky.title')}</h2>
-      <p className="clear max-w-[46ch] text-lg leading-snug text-balance text-body sm:text-xl">
-        {t('sky.body')}
-      </p>
-      <ButtonLink href="/courses" variant="primary" className="text-lg!">
-        {t('browse')}
-      </ButtonLink>
-    </section>
-  )
-}
-
 /** W3-36: the sections as an admin built them; the built-in layout until first publish. */
 async function HomeBody() {
   const [live, catalogList, teacherList, autoReviews] = await Promise.all([
@@ -134,7 +118,6 @@ async function HomeBody() {
     homeReviews(),
   ])
   const content = live?.content ?? DEFAULT_HOME
-  const last = content.sections.filter((s) => s.on && s.type !== 'footer').at(-1)
   return (
     <>
       <HomeSections
@@ -146,8 +129,7 @@ async function HomeBody() {
           autoReviews,
         }}
       />
-      {/* An admin's own closing call to action takes its place. */}
-      {last?.type !== 'cta' && <Close />}
+      <Closing content={content} />
     </>
   )
 }

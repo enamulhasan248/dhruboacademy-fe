@@ -1,3 +1,4 @@
+import { pictureOf } from './carousel'
 import type {
   AboutContent,
   ContactContent,
@@ -198,7 +199,7 @@ export function validate(page: SitePageId, d: SiteContent, forPublish: boolean):
         if (slot.required) e[slot.path] = 'required'
       } else if (!RE[slot.kind].test(s)) e[slot.path] = slot.kind
     }
-    if (sec.image && !(d as AboutContent).image.light) e['image.light'] = 'image'
+    if (sec.image && !pictureOf((d as AboutContent).image)) e['image.light'] = 'image'
   }
   return e
 }

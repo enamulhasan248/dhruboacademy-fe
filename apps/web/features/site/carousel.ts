@@ -19,7 +19,7 @@ export interface Slide {
   courseId?: string
   on: boolean
   /** Own images; empty on a course slide = the course thumbnail. */
-  img: { light: string; dark: string }
+  img: Pair
   alt: string
   link: SlideLink
 }
@@ -41,8 +41,7 @@ export type CourseRefs = Record<string, CourseRef>
 /** One slide as visitors see it. */
 export interface ShownSlide {
   id: string
-  light: string
-  dark: string
+  img: string
   /** Shown on the card: the course's title, or a promo's description. */
   title: string
   alt: string
@@ -56,6 +55,20 @@ export interface ShownSlide {
 export const EMPTY_CAROUSEL: CarouselContent = { interval: 6, slides: [] }
 export const HTTPS = /^https:\/\/[^\s<>"]+\.[^\s<>"]+$/
 
+/** A light and a dark picture, from when the site had both modes. */
+export type Pair = { light: string; dark: string }
+const builtIn = (url: string) => url.startsWith('/art/')
+
+/** The one picture a pair shows: an uploaded one before the built-in art, the dark one before the light one. */
+export const pictureOf = ({ light, dark }: Pair) =>
+  [dark, light].find((x) => x && !builtIn(x)) || dark || light
+
+/** Makes `url` the picture the pair shows; an upload leaves a saved light picture as it is. */
+export const setPicture = (p: Pair, url: string): Pair => ({
+  light: url && !builtIn(url) ? p.light || url : url,
+  dark: url,
+})
+
 const published = (courses: CourseRefs, id?: string) =>
   id && courses[id]?.status === 'PUBLISHED' ? courses[id] : null
 
@@ -68,10 +81,8 @@ export function shownSlides(c: CarouselContent, courses: CourseRefs): ShownSlide
     if (!s.on) return []
     const course = s.type === 'course' ? published(courses, s.courseId) : null
     if (s.type === 'course' && !course) return []
-    const art = course && artFor(course.title)
-    const light = s.img.light || course?.thumbnailUrl || art?.light
-    const dark = s.img.dark || s.img.light || course?.thumbnailUrl || art?.dark || light
-    if (!light || !dark) return []
+    const img = pictureOf(s.img) || course?.thumbnailUrl || (course && artFor(course.title).dark)
+    if (!img) return []
     const l = s.link
     let href: string
     if (l.kind === 'course') {
@@ -82,8 +93,7 @@ export function shownSlides(c: CarouselContent, courses: CourseRefs): ShownSlide
     return [
       {
         id: s.id,
-        light,
-        dark,
+        img,
         title: course?.title ?? s.alt,
         alt: s.alt || course?.title || '',
         href,
@@ -106,7 +116,7 @@ export function carouselProblems(c: CarouselContent, courses: CourseRefs) {
     if (!s.on) return
     if (s.type === 'course' && !(s.courseId && courses[s.courseId]))
       p.push({ slide: i, code: 'course' })
-    if (s.type === 'promo' && !s.img.light) p.push({ slide: i, code: 'image' })
+    if (s.type === 'promo' && !pictureOf(s.img)) p.push({ slide: i, code: 'image' })
     if (s.type === 'promo' && !s.alt.trim()) p.push({ slide: i, code: 'alt' })
     if (s.link.kind === 'url' && !HTTPS.test(s.link.url)) p.push({ slide: i, code: 'url' })
     if (s.link.kind === 'course' && !courses[s.link.courseId]) p.push({ slide: i, code: 'course' })
