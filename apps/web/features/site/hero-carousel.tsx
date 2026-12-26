@@ -11,7 +11,6 @@ import {
 import { useTranslations } from 'next-intl'
 import { useRef, useState, type MouseEvent } from 'react'
 import { Link } from '@/i18n/navigation'
-import { PauseButton } from '@/components/kit/pause-button'
 import { groundOf, SubjectArt } from '@/components/kit/subject-art'
 import { buttonClass } from '@/components/ui/button'
 import { Icon } from '@/components/ui/icon'
@@ -30,8 +29,8 @@ const DRAG = 0.62
 
 /**
  * W1-01 hero carousel: a coverflow of cards, each opening the link the admin set. Moves every `interval` seconds; drag
- * or swipe, arrows, marks, arrow keys, or a click on a side card. It pauses while pointed at or focused, has a pause
- * button, and never moves by itself for people who prefer reduced motion. `preview` (W3-31) makes slides inert.
+ * or swipe, marks, arrow keys, or a click on a side card. It pauses while pointed at or focused, and never moves by
+ * itself for people who prefer reduced motion. `preview` (W3-31) makes slides inert.
  */
 export function HeroCarousel({
   slides,
@@ -50,7 +49,6 @@ export function HeroCarousel({
   const pos = useMotionValue(0)
   const [at, setAt] = useState(0)
   const [hold, setHold] = useState(false)
-  const [paused, setPaused] = useState(false)
   const deck = useRef<HTMLDivElement>(null)
   const dragged = useRef(false)
   const cur = n ? mod(at, n) : 0
@@ -119,70 +117,36 @@ export function HeroCarousel({
         ))}
       </motion.div>
       {n > 1 && (
-        <div className="flex items-center justify-center gap-3 sm:gap-5">
-          <Arrow icon="back" label={t('previous')} onClick={() => go(at - 1)} />
-          <div role="group" aria-label={t('choose')} className="flex">
-            {slides.map((s, k) => (
-              <button
-                key={s.id}
-                type="button"
-                aria-label={t('slideOf', { n: k + 1, total: n, alt: s.alt })}
-                aria-current={k === cur || undefined}
-                onClick={() => go(at + placeOf(k, cur, n))}
-                className="flex h-8 items-center px-1"
+        <div role="group" aria-label={t('choose')} className="flex justify-center">
+          {slides.map((s, k) => (
+            <button
+              key={s.id}
+              type="button"
+              aria-label={t('slideOf', { n: k + 1, total: n, alt: s.alt })}
+              aria-current={k === cur || undefined}
+              onClick={() => go(at + placeOf(k, cur, n))}
+              className="flex h-8 items-center px-1"
+            >
+              <span
+                className={`h-1.5 overflow-hidden rounded-full bg-ink/25 transition-[width] duration-300 ${k === cur ? 'w-10' : 'w-4'}`}
               >
-                <span
-                  className={`h-1.5 overflow-hidden rounded-full bg-ink/25 transition-[width] duration-300 ${k === cur ? 'w-10' : 'w-4'}`}
-                >
-                  {k === cur && (
-                    <span
-                      key={at}
-                      className={`block size-full rounded-full bg-brand ${still ? '' : 'slide-time'}`}
-                      style={{
-                        animationDuration: `${interval}s`,
-                        animationPlayState: hold || paused ? 'paused' : 'running',
-                      }}
-                      onAnimationEnd={() => !still && go(at + 1)}
-                    />
-                  )}
-                </span>
-              </button>
-            ))}
-          </div>
-          <span aria-hidden className="text-base font-semibold text-body tabular-nums">
-            {cur + 1} / {n}
-          </span>
-          <PauseButton
-            paused={paused}
-            onToggle={() => setPaused(!paused)}
-            pause={t('pause')}
-            play={t('play')}
-          />
-          <Arrow icon="arrow" label={t('next')} onClick={() => go(at + 1)} />
+                {k === cur && (
+                  <span
+                    key={at}
+                    className={`block size-full rounded-full bg-brand ${still ? '' : 'slide-time'}`}
+                    style={{
+                      animationDuration: `${interval}s`,
+                      animationPlayState: hold ? 'paused' : 'running',
+                    }}
+                    onAnimationEnd={() => !still && go(at + 1)}
+                  />
+                )}
+              </span>
+            </button>
+          ))}
         </div>
       )}
     </section>
-  )
-}
-
-function Arrow({
-  icon,
-  label,
-  onClick,
-}: {
-  icon: 'back' | 'arrow'
-  label: string
-  onClick: () => void
-}) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      onClick={onClick}
-      className="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface text-ink hover:bg-ink hover:text-white active:scale-[.96]"
-    >
-      <Icon name={icon} size={18} />
-    </button>
   )
 }
 
