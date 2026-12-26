@@ -18,7 +18,7 @@ const PERSONAS: { name: string; email?: string; exp: Record<string, Exp> }[] = [
   { name: 'student', email: P.S1, exp: { public: 'ok', account: 'ok', studio: '404', caTabs: '404', admin: '404' } },
   { name: 'teacher', email: P.T1, exp: { public: 'ok', account: 'ok', studio: 'ok', caTabs: '404', admin: '404' } },
   { name: 'ca', email: P.CA1, exp: { public: 'ok', account: 'ok', studio: 'ok', caTabs: 'ok', admin: '404' } },
-  { name: 'admin', email: P.ADM, exp: { public: 'ok', account: 'ok', studio: 'ok', caTabs: 'ok', admin: 'ok' } },
+  { name: 'admin', email: P.ADM, exp: { public: 'ok', account: 'ok', studio: '404', caTabs: '404', admin: 'ok' } },
 ]
 const OUT = `${EVID}/rbac-matrix`
 test.describe.configure({ mode: 'parallel' })

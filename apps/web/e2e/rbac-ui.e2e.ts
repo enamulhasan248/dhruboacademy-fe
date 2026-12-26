@@ -142,14 +142,14 @@ test('RBAC-08 login redirect by role', async ({ browser }) => {
   expect(out).toEqual({ student: '/en/account', teacher: '/en/studio', admin: '/en/admin' })
 })
 
-test('RBAC-13 admin acts as self in studio view (audit actor = admin)', async () => {
+test('RBAC-13 admin cannot open or change a course in the studio, but reads its history', async () => {
   const a = await login(P.ADM)
   const c = await call('GET', `/studio/courses/${C.english.id}`, a.token)
-  const sub = c.body.subtitle
-  const r = await call('PATCH', `/courses/${C.english.id}`, a.token, { lockVersion: c.body.lockVersion, subtitle: sub })
+  const r = await call('PATCH', `/courses/${C.english.id}`, a.token, { lockVersion: 0, subtitle: 'x' })
   const h = await call('GET', `/courses/${C.english.id}/history?page=1`, a.token)
   const me = await call('GET', '/me', a.token)
-  save('rbac13', { patch: r.status, me: { id: me.body.id, role: me.body.role }, latestHistory: h.body?.items?.slice(0, 2) })
+  save('rbac13', { studio: c.status, patch: r.status, history: h.status, me: { id: me.body.id, role: me.body.role }, latestHistory: h.body?.items?.slice(0, 2) })
+  expect([c.status, r.status, h.status]).toEqual([404, 403, 200])
   expect(me.body.role).toBe('PLATFORM_ADMIN')
 })
 

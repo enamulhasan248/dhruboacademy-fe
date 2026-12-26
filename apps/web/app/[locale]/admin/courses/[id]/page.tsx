@@ -17,12 +17,12 @@ import {
   reassignAdmin,
   showReview,
 } from '@/lib/api/endpoints/admin'
-import { courseHistory, unpublishCourse } from '@/lib/api/endpoints/studio'
+import { courseHistory, searchTeachers, unpublishCourse } from '@/lib/api/endpoints/studio'
 import { useFormat } from '@/lib/format/use-format'
 import { Button, ButtonLink } from '@/components/ui/button'
 import { Card, Label, StatusBadge, Tag } from '@/components/ui/display'
 import { ConfirmDialog } from '@/components/ui/dialog'
-import { SelectField } from '@/components/ui/form'
+import { SelectField, TextField } from '@/components/ui/form'
 import { Link } from '@/i18n/navigation'
 import { DataTable, Pager } from '@/components/ui/table'
 import { Tabs } from '@/components/ui/tabs'
@@ -40,8 +40,15 @@ export default function AdminCoursePage() {
   const qc = useQueryClient()
   const [reassign, setReassign] = useState(false)
   const [next, setNext] = useState('')
+  const [search, setSearch] = useState('')
   const [unpub, setUnpub] = useState(false)
   const q = useQuery({ queryKey: ['admin', 'course', id], queryFn: () => adminCourse(id) })
+  const found = useQuery({
+    queryKey: ['admin', 'teacherSearch', search],
+    queryFn: () => searchTeachers(search),
+    enabled: reassign,
+    placeholderData: keepPreviousData,
+  })
   return (
     <QueryView query={q}>
       {(course) => {
@@ -62,9 +69,6 @@ export default function AdminCoursePage() {
               <div className="flex flex-wrap gap-2">
                 <ButtonLink size="sm" icon="eye" href={`/courses/${course.slug}`}>
                   {t('view')}
-                </ButtonLink>
-                <ButtonLink size="sm" href={`/studio/courses/${course.id}`}>
-                  {t('studio')}
                 </ButtonLink>
                 {can('admin.courses.changeAdmin') && (
                   <Button size="sm" onClick={() => setReassign(true)}>
@@ -141,7 +145,7 @@ export default function AdminCoursePage() {
             <ConfirmDialog
               open={reassign}
               reason
-              onClose={() => (setReassign(false), setNext(''))}
+              onClose={() => (setReassign(false), setNext(''), setSearch(''))}
               title={t('changeAdmin')}
               body={t('changeAdminBody')}
               onConfirm={async (reason) => {
@@ -150,15 +154,21 @@ export default function AdminCoursePage() {
                 qc.invalidateQueries({ queryKey: ['admin', 'course', id] })
               }}
             >
+              <TextField
+                type="search"
+                label={t('searchTeacher')}
+                value={search}
+                onChange={(e) => (setSearch(e.target.value), setNext(''))}
+              />
               <SelectField
                 label={t('newAdmin')}
                 value={next}
                 onChange={(e) => setNext(e.target.value)}
                 options={[
                   ['', '—'],
-                  ...team
-                    .filter((x) => !x.isCourseAdmin)
-                    .map((x) => [x.userId, x.fullName] as const),
+                  ...(found.data ?? [])
+                    .filter((x) => x.id !== course.courseAdmin.id)
+                    .map((x) => [x.id, `${x.fullName} (${x.email})`] as const),
                 ]}
                 hint={t('newAdminHint')}
               />
