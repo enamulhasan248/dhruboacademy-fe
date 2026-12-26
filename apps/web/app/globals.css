@@ -303,6 +303,10 @@ html:has([data-theme='admin']),
     --color-blue: #d3e2fb;
     color-scheme: light;
   }
+  /* Its ink is --night, which is white above. */
+  [data-theme='paper'] {
+    --night: #0b1638;
+  }
 }
 
 /* Page navigation: React <ViewTransition> (see components/kit/page-transition.tsx) cross-fades the
