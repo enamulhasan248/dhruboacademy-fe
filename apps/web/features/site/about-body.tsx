@@ -22,17 +22,14 @@ export function AboutBody({ c, locale }: { c: AboutContent; locale: string }) {
       <div className="mx-auto flex max-w-page flex-col gap-16 sm:gap-24">
         <div className="page-head grid items-center gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,.9fr)] lg:gap-16">
           <div className="relative z-1 flex flex-col items-start gap-6">
-            {L(c.kicker) && <p className="text-[18px] font-medium text-accent">{L(c.kicker)}</p>}
+            {L(c.kicker) && <p className="text-lg font-medium text-accent">{L(c.kicker)}</p>}
             <h1 className="page-title">
               {L(c.title)} {L(c.highlight)}
             </h1>
             {[c.p1, c.p2].map(
               (p, i) =>
                 L(p) && (
-                  <p
-                    key={i}
-                    className="max-w-[58ch] text-[17px] leading-relaxed text-body sm:text-[19px]"
-                  >
+                  <p key={i} className="max-w-[58ch] text-lg leading-relaxed text-body sm:text-xl">
                     {L(p)}
                   </p>
                 ),
@@ -62,12 +59,12 @@ export function AboutBody({ c, locale }: { c: AboutContent; locale: string }) {
               <img
                 src={src}
                 alt={L(c.image.alt)}
-                className="max-h-[620px] w-full rounded-[20px] object-contain"
+                className="max-h-[620px] w-full rounded-glass object-contain"
               />
             )}
             {(L(c.caption) || chips.length > 0) && (
-              <figcaption className="relative z-1 flex flex-col gap-1 text-center text-[16px] text-body">
-                {L(c.caption) && <b className="text-[20px] text-ink">{L(c.caption)}</b>}
+              <figcaption className="relative z-1 flex flex-col gap-1 text-center text-base text-body">
+                {L(c.caption) && <b className="text-xl text-ink">{L(c.caption)}</b>}
                 {chips.length > 0 && <span className="text-balance">{chips.join(', ')}</span>}
               </figcaption>
             )}
@@ -76,12 +73,10 @@ export function AboutBody({ c, locale }: { c: AboutContent; locale: string }) {
         <ul className="grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
           {c.stats.map((s, i) => (
             <li key={i} className="flex flex-col gap-2">
-              <h2
-                className={`text-[28px] leading-[1.05] text-balance sm:text-[34px] ${TINTS[i % 4]}`}
-              >
+              <h2 className={`text-3xl leading-[1.05] text-balance sm:text-4xl ${TINTS[i % 4]}`}>
                 {L(s.title)}
               </h2>
-              <p className="max-w-[30ch] text-[17px] text-body">{L(s.text)}</p>
+              <p className="max-w-[30ch] text-lg text-body">{L(s.text)}</p>
             </li>
           ))}
         </ul>

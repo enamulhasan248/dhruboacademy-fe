@@ -38,11 +38,11 @@ export function Dialog({
         e.preventDefault()
         onClose()
       }}
-      className={`m-auto w-[calc(100%-24px)] rounded-[18px] border border-line bg-(--raised) p-[26px] text-ink shadow-dialog backdrop:bg-black/60 ${wide ? 'max-w-2xl' : 'max-w-[460px]'}`}
+      className={`m-auto w-[calc(100%-24px)] rounded-glass border border-line bg-(--raised) p-[26px] text-ink shadow-dialog backdrop:bg-black/60 ${wide ? 'max-w-2xl' : 'max-w-[460px]'}`}
     >
       {open && (
         <div className="flex flex-col gap-3.5">
-          <h2 className="text-lg sm:text-[20px]">{title}</h2>
+          <h2 className="text-lg sm:text-xl">{title}</h2>
           {children}
           {actions && <div className="mt-1 flex flex-wrap gap-2">{actions}</div>}
         </div>

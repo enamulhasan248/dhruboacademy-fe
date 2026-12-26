@@ -87,10 +87,10 @@ function Pricing() {
             </Button>
           </Can>
         </form>
-        <p className="text-[12px] text-muted">{t('hint')}</p>
+        <p className="text-sm text-muted">{t('hint')}</p>
         {savePrice.isError && <Banner tone="error">{errorMessage(savePrice.error)}</Banner>}
       </Card>
-      <h2 className="text-lg sm:text-[20px]">{t('coupons')}</h2>
+      <h2 className="text-lg sm:text-xl">{t('coupons')}</h2>
       <QueryView query={coupons}>
         {(rows) => (
           <CouponTable

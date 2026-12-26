@@ -76,7 +76,7 @@ export function RefundForm({ order, onDone }: { order: AdminOrder; onDone: () =>
           required
         />
         <div className="flex flex-col gap-1.5">
-          <span className="text-[12px] font-bold">{t('method')}</span>
+          <span className="text-sm font-bold">{t('method')}</span>
           <Segmented
             label={t('method')}
             value={method}

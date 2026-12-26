@@ -41,7 +41,7 @@ function Form({ courseId, existing }: { courseId: string; existing: Review | nul
         }}
       >
         <fieldset className="flex flex-col gap-1.5">
-          <legend className="mb-1.5 text-[12px] font-bold">{t('ratingLabel')}</legend>
+          <legend className="mb-1.5 text-sm font-bold">{t('ratingLabel')}</legend>
           <div className="flex gap-1">
             {[1, 2, 3, 4, 5].map((n) => (
               <label

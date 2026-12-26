@@ -50,7 +50,7 @@ export default function AdminCoursePage() {
           <>
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="flex flex-col gap-1.5">
-                <h1 className="text-2xl sm:text-[28px]">{course.title}</h1>
+                <h1 className="text-2xl sm:text-3xl">{course.title}</h1>
                 <div className="flex flex-wrap items-center gap-2 text-sm">
                   <StatusBadge status={course.deletedAt ? 'DELETED' : course.status} />
                   <span>{Number(course.price) ? f.money(course.price) : c('free')}</span>

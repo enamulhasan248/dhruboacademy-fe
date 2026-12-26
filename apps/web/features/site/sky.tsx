@@ -27,14 +27,12 @@ export const useStill = () =>
     () => false,
   )
 
-/** Star colours, blue-white to orange, about as often as they turn up in a night photo. */
-const COLOURS = ['#a9c8ff', '#dbe7ff', '#dbe7ff', '#fff3d9', '#ffcf7d', '#ff9f72']
 const COUNT = 190
 const TAU = Math.PI * 2
 const RAD = TAU / 360
 
 /** Same sky for everyone: a small seeded generator instead of Math.random. */
-function stars() {
+function stars(colours: string[]) {
   let seed = 7
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
   return Array.from({ length: COUNT }, (_, i) => ({
@@ -43,7 +41,7 @@ function stars() {
     len: 0.55 + rnd() * 0.9,
     width: 0.8 + rnd() ** 3 * 3,
     alpha: 0.35 + rnd() * 0.55,
-    colour: COLOURS[Math.floor(rnd() * COLOURS.length)]!,
+    colour: colours[Math.floor(rnd() * colours.length)]!,
   }))
 }
 
@@ -53,7 +51,7 @@ function Trails() {
   useEffect(() => {
     const el = ref.current!
     const c = el.getContext('2d')!
-    const sky = stars()
+    const sky = stars(getComputedStyle(el).getPropertyValue('--stars').trim().split(/\s+/))
     const open = motionValue(still ? 1 : 0)
     let [w, h, frame, length] = [0, 0, 0, 1]
     // Where the trails end: it follows the turn a moment late, so a quick turn draws longer trails.

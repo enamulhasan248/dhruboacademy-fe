@@ -58,7 +58,7 @@ export function HashtagInput({
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex items-center justify-between">
-        <label htmlFor={id} className="text-[13px] font-bold">
+        <label htmlFor={id} className="text-sm font-bold">
           {t('label')}
         </label>
         <span className="text-xs text-muted">

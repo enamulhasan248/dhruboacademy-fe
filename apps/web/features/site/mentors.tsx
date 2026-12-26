@@ -66,7 +66,7 @@ export function MentorCoverflow({ teachers }: { teachers: TeacherProfile[] }) {
       role="region"
       aria-roledescription="carousel"
       aria-label={t('label')}
-      className="flex flex-col gap-8 rounded-[20px]"
+      className="flex flex-col gap-8 rounded-glass"
       onKeyDown={(e) => {
         const dir = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
         if (!dir) return
@@ -107,11 +107,11 @@ export function MentorCoverflow({ teachers }: { teachers: TeacherProfile[] }) {
         <Link
           key={who.id}
           href={`/teachers/${who.id}`}
-          className="swap text-[28px] leading-tight font-bold @3xl:text-[36px]"
+          className="swap text-3xl leading-tight font-bold @3xl:text-4xl"
         >
           {who.fullName}
         </Link>
-        <span className="line-clamp-1 max-w-[46ch] text-[16px] text-body">
+        <span className="line-clamp-1 max-w-[46ch] text-base text-body">
           {who.headline ?? c('courseCount', { n: who.publishedCourseCount })}
         </span>
       </p>
@@ -173,7 +173,7 @@ export function Face({
 }) {
   return (
     <span
-      className={`@container flex size-full items-end overflow-hidden rounded-[20px] ${className ?? ''}`}
+      className={`@container flex size-full items-end overflow-hidden rounded-glass ${className ?? ''}`}
       style={{ background: TINTS[tint % TINTS.length] }}
     >
       {x.avatarUrl ? (
@@ -204,7 +204,7 @@ export function Portrait({
       aria-label={x.fullName}
       tabIndex={tabIndex}
       draggable={false}
-      className="block size-full rounded-[20px]"
+      className="block size-full rounded-glass"
     >
       <Face teacher={x} tint={tint} />
     </Link>

@@ -32,10 +32,10 @@ export function ReviewCard({ review, showCourse }: { review: Review; showCourse?
   return (
     <figure className="flex flex-col gap-2.5 glass p-6">
       <Stars value={review.rating} label={t('stars', { n: review.rating })} />
-      {review.body && <blockquote className="text-[17px] leading-snug">{review.body}</blockquote>}
+      {review.body && <blockquote className="text-lg leading-snug">{review.body}</blockquote>}
       <figcaption className="flex items-center gap-2.5">
         <Avatar name={review.author.fullName} size={34} />
-        <span className="text-[15px]">
+        <span className="text-base">
           <b className="font-semibold">{review.author.fullName}</b>
           {showCourse && (
             <>

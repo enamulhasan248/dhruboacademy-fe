@@ -259,7 +259,7 @@ function Editor({ data, pool }: { data: HomePageAdmin; pool: Pool }) {
             <span>{t('title')}</span>
           </nav>
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-[20px] sm:text-[24px]">{t('title')}</h1>
+            <h1 className="text-xl sm:text-2xl">{t('title')}</h1>
             <span key={`${changed}${dirty}`} className="inline-flex animate-pop">
               {dirty ? (
                 <Tag color="bg-yellow">{t('unsaved')}</Tag>
@@ -376,7 +376,7 @@ function Editor({ data, pool }: { data: HomePageAdmin; pool: Pool }) {
           <div className="flex items-center gap-2.5 glass p-3 opacity-80">
             <Icon name="lock" size={15} className="text-muted" />
             <span className="flex min-w-0 flex-1 flex-col">
-              <b className="text-[13px] font-semibold">{t('heroRow')}</b>
+              <b className="text-sm font-semibold">{t('heroRow')}</b>
               <span className="text-xs text-muted">{t('heroRowSub')}</span>
             </span>
             <ButtonLink size="sm" href="/admin/site-pages/home">
@@ -396,7 +396,7 @@ function Editor({ data, pool }: { data: HomePageAdmin; pool: Pool }) {
                   <button
                     type="button"
                     onClick={() => setAdding(true)}
-                    className="flex items-center justify-center gap-2 rounded-[14px] border-[1.5px] border-dashed border-field p-3 text-[13px] font-semibold text-accent"
+                    className="flex items-center justify-center gap-2 rounded-rule border-[1.5px] border-dashed border-field p-3 text-sm font-semibold text-accent"
                   >
                     <Icon name="plus" size={16} />
                     {t('add')}
@@ -561,9 +561,9 @@ function Preview({ d, pool, sel }: { d: HomePageContent; pool: Pool; sel: string
   return (
     <div className="flex min-w-0 flex-col gap-2.5 xl:sticky xl:top-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="flex items-center gap-2 text-[12px] font-semibold">
+        <span className="flex items-center gap-2 text-sm font-semibold">
           {t('preview')}
-          <span className="size-[7px] animate-pulse rounded-full bg-[#10b981]" aria-hidden />
+          <span className="size-[7px] animate-pulse rounded-full bg-ok" aria-hidden />
         </span>
         <div className="flex gap-1.5">
           {(['desktop', 'phone'] as const).map((x) =>
@@ -609,7 +609,7 @@ function PageLook({
   return (
     <Card>
       <div className="flex items-center justify-between">
-        <h2 className="flex items-center gap-2 text-[14px]">
+        <h2 className="flex items-center gap-2 text-base">
           <Icon name="sun" size={15} />
           <Icon name="moon" size={15} />
           {t('pageLook')}
@@ -666,7 +666,7 @@ function ColorField({
 }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <span className="text-[12px] font-semibold">{label}</span>
+      <span className="text-sm font-semibold">{label}</span>
       <div className="flex gap-2">
         <input
           type="color"
@@ -703,7 +703,7 @@ function AddPicker({
   return (
     <Card className="animate-fade-in border-dashed!">
       <div className="flex items-center justify-between">
-        <h3 className="text-[14px]">{t('add')}</h3>
+        <h3 className="text-base">{t('add')}</h3>
         <Button size="sm" variant="ghost" onClick={onClose}>
           {t('close')}
         </Button>
@@ -719,8 +719,8 @@ function AddPicker({
           >
             <TypeIcon type={k} />
             <span className="flex flex-col gap-0.5">
-              <b className="text-[12.5px]">{t(`types.${k}`)}</b>
-              <span className="text-[11px] leading-snug text-muted">{t(`typesSub.${k}`)}</span>
+              <b className="text-sm">{t(`types.${k}`)}</b>
+              <span className="text-xs leading-snug text-muted">{t(`typesSub.${k}`)}</span>
             </span>
           </button>
         ))}
@@ -731,7 +731,7 @@ function AddPicker({
 
 function TypeIcon({ type }: { type: SectionType }) {
   return (
-    <span className="flex size-[30px] shrink-0 items-center justify-center rounded-[9px] border border-glass-edge bg-surface text-accent">
+    <span className="flex size-[30px] shrink-0 items-center justify-center rounded-lg border border-glass-edge bg-surface text-accent">
       <Icon name={TYPE_ICON[type]} size={16} />
     </span>
   )
@@ -799,11 +799,11 @@ function SectionRow({
           className="flex min-w-0 flex-1 flex-col text-left"
         >
           <span className="flex flex-wrap items-center gap-1.5">
-            <b className="truncate text-[13px] font-semibold">{name}</b>
+            <b className="truncate text-sm font-semibold">{name}</b>
             {req && <Tag color="bg-blue">{t('required')}</Tag>}
             {hidden && <Tag color="bg-surface">{t('hidden')}</Tag>}
           </span>
-          <span className="text-[11px] text-muted">
+          <span className="text-xs text-muted">
             {t(`types.${s.type}`)}
             {footer && ` · ${t('alwaysLast')}`}
           </span>
@@ -928,7 +928,7 @@ function LookEd({ y, set }: { y: Look; set: (p: Partial<Look>) => void }) {
   const ratioTag = (m: Mode) => {
     const r = contrastOf(y, m)
     return (
-      <span className="flex items-center gap-1.5 text-[11px] text-muted">
+      <span className="flex items-center gap-1.5 text-xs text-muted">
         {t('contrast')}
         <Tag color={r >= 4.5 ? 'bg-mint' : r >= 3 ? 'bg-yellow' : 'bg-red'}>
           {r >= 4.5 ? '✓' : r >= 3 ? '!' : '✕'} {r.toFixed(1)}:1
@@ -937,8 +937,8 @@ function LookEd({ y, set }: { y: Look; set: (p: Partial<Look>) => void }) {
     )
   }
   return (
-    <div className="flex flex-col gap-3 rounded-[14px] border border-line bg-surface/40 p-3.5">
-      <b className="flex items-center gap-2 text-[12.5px]">
+    <div className="flex flex-col gap-3 rounded-rule border border-line bg-surface/40 p-3.5">
+      <b className="flex items-center gap-2 text-sm">
         <Icon name="sun" size={14} />
         <Icon name="moon" size={14} />
         {t('look')}
@@ -1008,7 +1008,7 @@ function LookEd({ y, set }: { y: Look; set: (p: Partial<Look>) => void }) {
           onChange={(e) => set({ align: e.target.value as Look['align'] })}
         />
       </div>
-      <p className="text-[11px] text-muted">{t('lookHint')}</p>
+      <p className="text-xs text-muted">{t('lookHint')}</p>
     </div>
   )
 }
@@ -1030,10 +1030,10 @@ function PickList({
   const t = useTranslations('admin.homePage')
   const on = ids.flatMap((id) => all.filter(([x]) => x === id))
   const off = all.filter(([id]) => !ids.includes(id))
-  const row = 'flex items-center gap-2 rounded-[10px] border border-line px-2.5 py-1.5'
+  const row = 'flex items-center gap-2 rounded-lg border border-line px-2.5 py-1.5'
   return (
     <fieldset className="flex flex-col gap-1.5">
-      <legend className="mb-1 text-[12px] font-semibold">{label}</legend>
+      <legend className="mb-1 text-sm font-semibold">{label}</legend>
       {on.map(([id, l], k) => (
         <div key={id} className={`${row} bg-chip`}>
           <input
@@ -1043,7 +1043,7 @@ function PickList({
             className="size-4 accent-cta"
             aria-label={t('showItem', { n: k + 1 })}
           />
-          <span className="min-w-0 flex-1 text-[12.5px]">{l}</span>
+          <span className="min-w-0 flex-1 text-sm">{l}</span>
           <button
             type="button"
             aria-label={t('moveUpN', { n: k + 1 })}
@@ -1073,10 +1073,10 @@ function PickList({
             onChange={() => onChange([...on.map(([x]) => x), id])}
             className="size-4 accent-cta"
           />
-          <span className="min-w-0 flex-1 text-[12.5px]">{l}</span>
+          <span className="min-w-0 flex-1 text-sm">{l}</span>
         </label>
       ))}
-      <p className="text-[11px] text-muted">{t('picked', { n: on.length, max })}</p>
+      <p className="text-xs text-muted">{t('picked', { n: on.length, max })}</p>
     </fieldset>
   )
 }
@@ -1107,7 +1107,7 @@ function ItemList<T>({
     <div className="flex flex-col gap-2">
       {items.map((x, i) => (
         <div key={i} className="flex items-start gap-2 rounded-xl border border-line bg-chip p-2.5">
-          <b className="w-3.5 pt-2 text-[11px] text-muted">{i + 1}</b>
+          <b className="w-3.5 pt-2 text-xs text-muted">{i + 1}</b>
           <div className="flex min-w-0 flex-1 flex-col gap-2">
             {render(x, (p) => onChange(items.map((y, k) => (k === i ? { ...y, ...p } : y))), i)}
           </div>
@@ -1151,7 +1151,7 @@ function ItemList<T>({
           {addLabel}
         </Button>
       )}
-      <p className="text-[11px] text-muted">{t('itemsCount', { n: items.length, max })}</p>
+      <p className="text-xs text-muted">{t('itemsCount', { n: items.length, max })}</p>
     </div>
   )
 }
@@ -1172,7 +1172,7 @@ function LinkEd({
   const pub = pool.catalog.filter((c) => c.status === 'PUBLISHED')
   return (
     <div className="flex flex-col gap-1.5">
-      <span className="text-[12px] font-semibold">{label}</span>
+      <span className="text-sm font-semibold">{label}</span>
       <div className="flex gap-2">
         <select
           aria-label={t('linkType')}
@@ -1318,7 +1318,7 @@ function ContentEd({ s, patch, pool }: { s: BodySection; patch: Patch<HomeSectio
             />
           )}
           {s.mode === 'tag' && tagField(s.tag)}
-          {s.mode === 'auto' && <p className="text-[11px] text-muted">{t('autoHint')}</p>}
+          {s.mode === 'auto' && <p className="text-xs text-muted">{t('autoHint')}</p>}
           {s.type === 'popular' ? (
             <Switch label={t('chips')} checked={s.chips} onChange={(chips) => patch({ chips })} />
           ) : (
@@ -1337,7 +1337,7 @@ function ContentEd({ s, patch, pool }: { s: BodySection; patch: Patch<HomeSectio
               }
             />
           )}
-          <p className="text-[11px] text-muted">
+          <p className="text-xs text-muted">
             {s.type === 'popular' ? t('sliderHint', { n }) : t('matchHint', { n })}
           </p>
         </div>
@@ -1352,7 +1352,7 @@ function ContentEd({ s, patch, pool }: { s: BodySection; patch: Patch<HomeSectio
             r.id,
             <span key={r.id} className="flex flex-col">
               <b className="font-semibold">{`${r.author.fullName} · ${'★'.repeat(r.rating)}`}</b>
-              <span className="text-[11px] text-muted">{`“${(r.body ?? '').slice(0, 70)}” · ${r.course.title}`}</span>
+              <span className="text-xs text-muted">{`“${(r.body ?? '').slice(0, 70)}” · ${r.course.title}`}</span>
             </span>,
           ])
       return (
@@ -1376,7 +1376,7 @@ function ContentEd({ s, patch, pool }: { s: BodySection; patch: Patch<HomeSectio
                 onChange={(ids) => patch({ ids })}
               />
             ) : (
-              <p className="text-[11px] text-muted">{t(m ? 'noMentors' : 'noReviews')}</p>
+              <p className="text-xs text-muted">{t(m ? 'noMentors' : 'noReviews')}</p>
             ))}
         </div>
       )
@@ -1436,7 +1436,7 @@ function ContentEd({ s, patch, pool }: { s: BodySection; patch: Patch<HomeSectio
               </>
             )}
           />
-          <span className="text-[12px] font-semibold">{t('sidePic')}</span>
+          <span className="text-sm font-semibold">{t('sidePic')}</span>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {(['light', 'dark'] as const).map((m) => (
               <div key={m} className="flex flex-col gap-2">
@@ -1496,7 +1496,7 @@ function ContentEd({ s, patch, pool }: { s: BodySection; patch: Patch<HomeSectio
               />
             ))}
           </div>
-          <p className="text-[11px] text-muted">{t('imgHint')}</p>
+          <p className="text-xs text-muted">{t('imgHint')}</p>
           <TextField
             label={t('alt')}
             value={s.alt}
@@ -1669,12 +1669,12 @@ function FooterEd({ s, patch }: { s: FooterSection; patch: Patch<FooterSection> 
         maxLength={120}
         onChange={(e) => patch({ tagline: e.target.value })}
       />
-      <span className="text-[12px] font-semibold">{t('links')}</span>
+      <span className="text-sm font-semibold">{t('links')}</span>
       <div className="flex flex-col gap-1.5">
         {s.links.map((l, i) => (
           <div
             key={l.page}
-            className="flex items-center gap-2.5 rounded-[10px] border border-line bg-chip px-2.5 py-1.5"
+            className="flex items-center gap-2.5 rounded-lg border border-line bg-chip px-2.5 py-1.5"
           >
             <input
               type="checkbox"
@@ -1696,7 +1696,7 @@ function FooterEd({ s, patch }: { s: FooterSection; patch: Patch<FooterSection> 
               }
               className={`${inputClass(!l.label.trim())} py-1.5!`}
             />
-            <code className="w-28 shrink-0 text-[11px] text-muted">{l.page}</code>
+            <code className="w-28 shrink-0 text-xs text-muted">{l.page}</code>
           </div>
         ))}
         {/* Pages added to the platform later can be added back here. */}

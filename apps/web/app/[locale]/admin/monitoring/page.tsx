@@ -117,7 +117,7 @@ function Sharing() {
   const q = useQuery({ queryKey: ['admin', 'sharing'], queryFn: sharing })
   return (
     <>
-      <p className="text-[12px] text-muted">{t('sharingHint')}</p>
+      <p className="text-sm text-muted">{t('sharingHint')}</p>
       <QueryView query={q}>
         {(rows) => (
           <DataTable

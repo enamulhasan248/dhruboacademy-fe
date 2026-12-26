@@ -104,9 +104,9 @@ export function PermissionMatrix({
               )}
             </div>
             <div className="overflow-x-auto">
-              <table className="w-full border-collapse text-[12.5px]">
+              <table className="w-full border-collapse text-sm">
                 <thead>
-                  <tr className="text-[13px] font-medium text-muted">
+                  <tr className="text-sm font-medium text-muted">
                     <th scope="col" className="px-4 py-2 text-left">
                       {t('menu')}
                     </th>
@@ -141,9 +141,7 @@ export function PermissionMatrix({
                             <span className="flex flex-col gap-0.5">
                               <span className="font-medium">{label(m)}</span>
                               {caOnly && (
-                                <span className="text-[11px] text-muted">
-                                  {t('courseAdminOnly')}
-                                </span>
+                                <span className="text-xs text-muted">{t('courseAdminOnly')}</span>
                               )}
                             </span>
                           </div>
@@ -179,7 +177,7 @@ export function PermissionMatrix({
                                     aria-pressed={on}
                                     disabled={readOnly}
                                     onClick={() => toggle(m, a, !on)}
-                                    className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${on ? 'border-transparent bg-cta text-white' : 'border-line bg-chip text-body'}`}
+                                    className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold ${on ? 'border-transparent bg-cta text-white' : 'border-line bg-chip text-body'}`}
                                   >
                                     {on && <Icon name="check" size={12} />}
                                     {act(a)}

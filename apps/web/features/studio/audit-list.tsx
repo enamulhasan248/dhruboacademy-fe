@@ -22,14 +22,14 @@ export function AuditList({ rows }: { rows: AuditRow[] }) {
           <Card className={r.actorType === 'DB_DIRECT' ? '!border-error !bg-red' : ''}>
             <div className="flex flex-wrap justify-between gap-2">
               <b>{label(r)}</b>
-              <span className="text-[12px] text-muted">
+              <span className="text-sm text-muted">
                 {r.actorType === 'DB_DIRECT'
                   ? t('dbDirect', { user: r.dbUser ?? '?' })
                   : (r.actorName ?? t('system'))}{' '}
                 · {f.dateTime(r.occurredAt)}
               </span>
             </div>
-            {r.reason && <p className="text-[12px]">{t('reason', { reason: r.reason })}</p>}
+            {r.reason && <p className="text-sm">{t('reason', { reason: r.reason })}</p>}
             {(r.changedColumns ?? [])
               .filter((col) => col !== 'body')
               .slice(0, 6)

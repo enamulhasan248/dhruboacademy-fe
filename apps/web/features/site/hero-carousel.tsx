@@ -149,7 +149,7 @@ export function HeroCarousel({
               </button>
             ))}
           </div>
-          <span aria-hidden className="text-[15px] font-semibold text-body tabular-nums">
+          <span aria-hidden className="text-base font-semibold text-body tabular-nums">
             {cur + 1} / {n}
           </span>
           <PauseButton
@@ -222,7 +222,7 @@ function Card({
     'aria-hidden': !shown || undefined,
     tabIndex: shown ? 0 : -1,
     draggable: false,
-    className: 'block rounded-[16px]',
+    className: 'block rounded-2xl',
   }
   const body = (
     <>
@@ -241,9 +241,9 @@ function Card({
       )}
       <span className="slide-foot">
         <span className="flex min-w-0 flex-col gap-1">
-          <b className="line-clamp-2 text-[17px] leading-tight sm:text-[18px]">{s.title}</b>
+          <b className="line-clamp-2 text-lg leading-tight">{s.title}</b>
           {(s.tag || !!s.students) && (
-            <span className="flex items-center gap-2.5 text-[13px] whitespace-nowrap text-body">
+            <span className="flex items-center gap-2.5 text-sm whitespace-nowrap text-body">
               {s.tag && <span className="truncate @max-[280px]:hidden">#{s.tag}</span>}
               {!!s.students && (
                 <span className="flex items-center gap-1 font-semibold text-link">

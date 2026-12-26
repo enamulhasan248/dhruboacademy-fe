@@ -92,7 +92,7 @@ function Details({ course }: { course: StudioCourse }) {
         />
         <HashtagInput value={hashtags} onChange={setHashtags} />
         <div className="flex flex-col gap-2">
-          <span className="text-[12px] font-bold">{t('thumbnail')}</span>
+          <span className="text-sm font-bold">{t('thumbnail')}</span>
           <div className="flex flex-wrap items-start gap-4">
             <div className="w-56 rule">
               <Thumb course={{ ...course, thumbnailUrl: publicImage(course.thumbnailMediaId) }} />

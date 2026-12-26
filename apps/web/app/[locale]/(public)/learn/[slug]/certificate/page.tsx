@@ -34,21 +34,21 @@ export default function CertificatePage() {
             </div>
             <article
               data-theme="paper"
-              className="flex flex-col items-start gap-5 rounded-[20px] bg-cream p-8 sm:p-14 print:break-inside-avoid"
+              className="flex flex-col items-start gap-5 rounded-glass bg-cream p-8 sm:p-14 print:break-inside-avoid"
             >
               <div className="flex items-center gap-2">
                 <LogoMark />
                 <span className="text-xl font-bold">{c('brand')}</span>
               </div>
-              <p className="text-[17px] font-semibold">{t('label')}</p>
-              <p className="text-[17px]">{t('certifies')}</p>
-              <h1 className="text-[40px] leading-none sm:text-[68px]">{x.studentName}</h1>
-              <p className="text-[17px]">{t('completed')}</p>
-              <h2 className="text-[26px] sm:text-[36px]">{x.courseTitle}</h2>
+              <p className="text-lg font-semibold">{t('label')}</p>
+              <p className="text-lg">{t('certifies')}</p>
+              <h1 className="text-5xl leading-none sm:text-7xl">{x.studentName}</h1>
+              <p className="text-lg">{t('completed')}</p>
+              <h2 className="text-3xl sm:text-4xl">{x.courseTitle}</h2>
               {x.teachers.length > 0 && (
-                <p className="text-[17px]">{t('taughtBy', { names: x.teachers.join(', ') })}</p>
+                <p className="text-lg">{t('taughtBy', { names: x.teachers.join(', ') })}</p>
               )}
-              <div className="mt-4 flex w-full flex-wrap justify-between gap-4 border-t border-line pt-4 text-[15px]">
+              <div className="mt-4 flex w-full flex-wrap justify-between gap-4 border-t border-line pt-4 text-base">
                 <span>{t('date', { date: f.date(x.completedAt) })}</span>
                 <span className="tabular-nums">{t('number', { no: x.certificateNo })}</span>
               </div>

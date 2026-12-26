@@ -190,7 +190,7 @@ export function ScribbleNav({
     <nav
       ref={nav}
       aria-label={label}
-      className="relative isolate -ml-(--half) hidden w-fit items-center text-[16px] [--half:clamp(15px,1.5vw,24px)] lg:flex"
+      className="relative isolate -ml-(--half) hidden w-fit items-center text-base [--half:clamp(15px,1.5vw,24px)] lg:flex"
     >
       <svg
         aria-hidden

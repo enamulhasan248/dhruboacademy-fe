@@ -162,7 +162,7 @@ function Checkout({ course, reload }: { course: CourseDetail; reload: () => void
   return (
     <Section>
       <TrackEvent name="checkout_start" courseId={course.id} />
-      <nav aria-label={t('title')} className="flex gap-2 text-[15px] text-muted">
+      <nav aria-label={t('title')} className="flex gap-2 text-base text-muted">
         <Link href="/courses" className="hover:underline">
           {t('courses')}
         </Link>
@@ -206,7 +206,7 @@ function Checkout({ course, reload }: { course: CourseDetail; reload: () => void
         <div className="course flex flex-col gap-5">
           <Thumb course={course} />
           <div className="flex flex-col gap-3">
-            <h2 className="text-[28px]">{course.title}</h2>
+            <h2 className="text-3xl">{course.title}</h2>
             <div className="flex flex-wrap items-center gap-2">
               <TeacherLine teachers={course.teachers} />
               <Tag>{c(`languageName.${course.language}`)}</Tag>
@@ -227,7 +227,7 @@ function Checkout({ course, reload }: { course: CourseDetail; reload: () => void
                 } else if (code.trim()) coupon.mutate()
               }}
             >
-              <label htmlFor="coupon" className="text-[15px] font-bold">
+              <label htmlFor="coupon" className="text-base font-bold">
                 {t('coupon')}
               </label>
               <div className="flex gap-2">
@@ -247,18 +247,18 @@ function Checkout({ course, reload }: { course: CourseDetail; reload: () => void
                 </Button>
               </div>
               {coupon.isError && (
-                <p role="alert" className="text-[15px] font-bold text-error">
+                <p role="alert" className="text-base font-bold text-error">
                   {errorMessage(coupon.error)}
                 </p>
               )}
               {quote && (
-                <p className="text-[15px] font-bold text-ok">
+                <p className="text-base font-bold text-ok">
                   {t('couponApplied', { code: quote.couponCode ?? '' })}
                 </p>
               )}
             </form>
           )}
-          <dl className="flex flex-col gap-1.5 border-t border-line pt-4 text-[17px]">
+          <dl className="flex flex-col gap-1.5 border-t border-line pt-4 text-lg">
             <div className="flex justify-between">
               <dt>{t('price')}</dt>
               <dd>{f.money(course.price)}</dd>
@@ -269,7 +269,7 @@ function Checkout({ course, reload }: { course: CourseDetail; reload: () => void
                 <dd>− {f.money(quote.discountAmount)}</dd>
               </div>
             )}
-            <div className="flex justify-between pt-1 text-[28px] font-bold">
+            <div className="flex justify-between pt-1 text-3xl font-bold">
               <dt>{t('total')}</dt>
               <dd>{f.money(total)}</dd>
             </div>
@@ -297,7 +297,7 @@ function Checkout({ course, reload }: { course: CourseDetail; reload: () => void
           </Button>
         </Card>
       </div>
-      <p className="text-[15px] text-muted">{t('note')}</p>
+      <p className="text-base text-muted">{t('note')}</p>
     </Section>
   )
 }
@@ -315,7 +315,7 @@ function RedirectScreen() {
         aria-hidden
       />
       <h1 className="text-xl">{t('redirecting')}</h1>
-      <p className="text-[15px] text-muted">{t('dontClose')}</p>
+      <p className="text-base text-muted">{t('dontClose')}</p>
     </div>
   )
 }

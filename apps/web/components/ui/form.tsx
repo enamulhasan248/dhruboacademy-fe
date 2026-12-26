@@ -4,7 +4,7 @@ import { useId, type ComponentProps, type ReactNode } from 'react'
 
 // Prototype `inp`/`field`/`sel`/`chk`/`sw`/`seg`. Native controls; labels always visible.
 export const inputClass = (error?: boolean) =>
-  `w-full rounded-[12px] border bg-white px-3.5 py-[11px] text-sm text-ink placeholder:text-muted disabled:opacity-60 ${error ? 'border-error' : 'border-field'}`
+  `w-full rounded-xl border bg-white px-3.5 py-[11px] text-sm text-ink placeholder:text-muted disabled:opacity-60 ${error ? 'border-error' : 'border-field'}`
 
 interface FieldBits {
   label?: ReactNode

@@ -26,7 +26,7 @@ export function Logo({ stacked }: { stacked?: boolean }) {
     >
       <LogoMark size={stacked ? 34 : 32} />
       <span className={`flex flex-col leading-none ${stacked ? 'items-center' : ''}`} aria-hidden>
-        <span className="text-[17px] font-bold tracking-[-.02em] text-ink">{t('brandWord')}</span>{' '}
+        <span className="text-lg font-bold tracking-[-.02em] text-ink">{t('brandWord')}</span>{' '}
         <span className="mt-[3px] text-[9px] font-semibold tracking-[.34em] text-brand uppercase [:lang(bn)_&]:tracking-[.05em]">
           {t('brandSub')}
         </span>
@@ -45,7 +45,7 @@ export function Thumb({
 }) {
   return (
     <div
-      className={`poster aspect-video w-full shrink-0 rounded-[20px] ${className ?? ''}`}
+      className={`poster aspect-video w-full shrink-0 rounded-glass ${className ?? ''}`}
       style={{ background: groundOf(course.title) }}
     >
       {course.thumbnailUrl ? (
@@ -81,7 +81,7 @@ export function Hashtags({
         <li key={tag}>
           <Link
             href={{ pathname: '/courses', query: { tag } }}
-            className="rounded-full bg-chip px-2.5 py-1 text-[13px] font-medium text-body hover:bg-glow hover:text-ink"
+            className="rounded-full bg-chip px-2.5 py-1 text-sm font-medium text-body hover:bg-glow hover:text-ink"
           >
             #{tag}
           </Link>
@@ -103,7 +103,7 @@ export function TeacherLine({ teachers }: { teachers: CourseSummary['teachers'] 
   return (
     <div className="flex items-center gap-2">
       <Avatar name={first.fullName} url={first.avatarUrl} size={26} />
-      <span className="truncate text-[15px] text-body">
+      <span className="truncate text-base text-body">
         {teachers.map((x) => x.fullName).join(', ')}
       </span>
     </div>
@@ -138,7 +138,7 @@ export function CourseCard({
             <StatusBadge status="REVOKED" />
           </div>
         )}
-        <h3 className="text-[24px] leading-[1.15] text-balance">
+        <h3 className="text-2xl leading-[1.15] text-balance">
           <Link
             href={href ?? `/courses/${course.slug}`}
             draggable={false}
@@ -147,14 +147,14 @@ export function CourseCard({
             {course.title}
           </Link>
         </h3>
-        <p className="text-[16px] text-body">{facts.join(', ')}</p>
+        <p className="text-base text-body">{facts.join(', ')}</p>
         {!brief && <TeacherLine teachers={course.teachers} />}
         {!brief && <Hashtags tags={course.hashtags} max={3} />}
         <div className="mt-auto pt-2">
           {owned ? (
             <div className="flex flex-col gap-2">
               <ProgressBar percent={owned.percent} label={`${owned.done}/${owned.total}`} />
-              <span className="text-[16px] font-semibold text-link">
+              <span className="text-base font-semibold text-link">
                 {owned.ended
                   ? t('accessEnded')
                   : owned.percent >= 100
@@ -164,9 +164,9 @@ export function CourseCard({
             </div>
           ) : (
             <div className="flex items-baseline justify-between gap-3">
-              <Price amount={course.price} className="text-[20px] font-bold" />
+              <Price amount={course.price} className="text-xl font-bold" />
               {/* The whole card is the link; this is its visible call to action. */}
-              <span aria-hidden className="text-[16px] font-semibold text-link">
+              <span aria-hidden className="text-base font-semibold text-link">
                 {t('enrollNow')}
               </span>
             </div>

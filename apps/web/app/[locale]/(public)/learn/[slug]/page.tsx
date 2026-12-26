@@ -50,7 +50,7 @@ export default function CourseHomePage() {
     <>
       <PreviewBanner course={course} />
       <Section>
-        <nav aria-label={t('breadcrumb')} className="flex gap-2 text-[15px] text-muted">
+        <nav aria-label={t('breadcrumb')} className="flex gap-2 text-base text-muted">
           <Link href="/account" className="hover:underline">
             {t('myLearning')}
           </Link>
@@ -73,10 +73,10 @@ export default function CourseHomePage() {
           <div
             data-theme="paper"
             style={{ background: groundOf(course.title) }}
-            className="flex flex-col gap-3 rounded-[20px] p-6 sm:p-9"
+            className="flex flex-col gap-3 rounded-glass p-6 sm:p-9"
           >
-            <h2 className="text-[32px] sm:text-[44px]">{t('finished')}</h2>
-            <p className="text-[17px]">{t('finishedBody')}</p>
+            <h2 className="text-4xl sm:text-6xl">{t('finished')}</h2>
+            <p className="text-lg">{t('finishedBody')}</p>
             <div className="flex flex-wrap gap-2">
               <ButtonLink size="sm" variant="dark" icon="cert" href={`/learn/${slug}/certificate`}>
                 {t('certificate')}
@@ -92,7 +92,7 @@ export default function CourseHomePage() {
           <div
             data-theme="paper"
             style={{ background: groundOf(course.title) }}
-            className="flex flex-col gap-6 rounded-[20px] p-6 text-[16px] sm:p-9"
+            className="flex flex-col gap-6 rounded-glass p-6 text-base sm:p-9"
           >
             {progress && (
               <ProgressBar
@@ -143,7 +143,7 @@ export default function CourseHomePage() {
                       <Avatar name={x.fullName} url={x.avatarUrl} size={48} />
                       <div>
                         <TextLink href={`/teachers/${x.id}`}>{x.fullName}</TextLink>
-                        {x.headline && <p className="text-[12px] text-muted">{x.headline}</p>}
+                        {x.headline && <p className="text-sm text-muted">{x.headline}</p>}
                       </div>
                     </div>
                   ))}

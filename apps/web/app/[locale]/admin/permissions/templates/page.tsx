@@ -41,10 +41,10 @@ export default function RoleTemplatesPage() {
           <span>{t('templatesTitle')}</span>
         </nav>
         <div className="flex flex-wrap items-center gap-2.5">
-          <h1 className="text-[22px] sm:text-[26px]">{t('templatesTitle')}</h1>
+          <h1 className="text-2xl sm:text-3xl">{t('templatesTitle')}</h1>
           <Tag color="bg-yellow">{t('superOnly')}</Tag>
         </div>
-        <p className="max-w-[660px] text-[13px] text-muted">{t('templatesSub')}</p>
+        <p className="max-w-[660px] text-sm text-muted">{t('templatesSub')}</p>
       </div>
       <Segmented
         label={t('roleLabel')}
@@ -129,7 +129,7 @@ function Editor({ tpl }: { tpl: RoleTemplateView }) {
           ] as const
         ).map(([k, v]) => (
           <Card key={k}>
-            <span className="text-[13px] font-medium text-muted">{k}</span>
+            <span className="text-sm font-medium text-muted">{k}</span>
             <b className="text-base">{v}</b>
           </Card>
         ))}
@@ -203,7 +203,7 @@ function Editor({ tpl }: { tpl: RoleTemplateView }) {
                 return (
                   <label
                     key={u.id}
-                    className="flex cursor-pointer items-center gap-2.5 rounded-[10px] border border-line px-2.5 py-2"
+                    className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-line px-2.5 py-2"
                   >
                     <input
                       type="checkbox"
@@ -217,8 +217,8 @@ function Editor({ tpl }: { tpl: RoleTemplateView }) {
                     />
                     <Avatar name={u.fullName} size={28} />
                     <span className="flex flex-1 flex-col">
-                      <span className="text-[13px] font-medium">{u.fullName}</span>
-                      <span className="text-[11px] text-muted">
+                      <span className="text-sm font-medium">{u.fullName}</span>
+                      <span className="text-xs text-muted">
                         {t('copiedV', { v: u.permissionsFrom ?? 0 })} ·{' '}
                         {d.added.length || d.removed.length
                           ? t('custom', { a: d.added.length, r: d.removed.length })

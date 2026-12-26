@@ -41,7 +41,7 @@ export default function MyLearningPage() {
           <>
             <div className="flex flex-col gap-3 pt-2 sm:pt-6">
               <h1 className="page-title max-w-none!">{t('welcome', { name: first })}</h1>
-              {!list.length && <p className="text-[20px] text-body">{t('pickFirst')}</p>}
+              {!list.length && <p className="text-xl text-body">{t('pickFirst')}</p>}
             </div>
             {!list.length ? (
               <EmptyState
@@ -60,17 +60,17 @@ export default function MyLearningPage() {
                   <div
                     data-theme="paper"
                     style={{ background: groundOf(last.course.title) }}
-                    className="grid overflow-hidden rounded-[20px] sm:grid-cols-[1fr_minmax(0,44%)]"
+                    className="grid overflow-hidden rounded-glass sm:grid-cols-[1fr_minmax(0,44%)]"
                   >
                     <div className="flex min-w-0 flex-col items-start justify-between gap-8 p-6 sm:p-9">
                       <div className="flex flex-col gap-2">
-                        <p className="text-[17px]">{t('continueLearning')}</p>
-                        <h2 className="text-[32px] leading-none text-balance sm:text-[48px]">
+                        <p className="text-lg">{t('continueLearning')}</p>
+                        <h2 className="text-4xl leading-none text-balance sm:text-6xl">
                           {last.course.title}
                         </h2>
                       </div>
                       <div className="flex w-full flex-col items-start gap-5">
-                        <div className="flex w-full max-w-[420px] flex-col gap-2 text-[16px]">
+                        <div className="flex w-full max-w-[420px] flex-col gap-2 text-base">
                           {t('progressLine', { done: last.lessonsDone, total: last.lessonsTotal })}
                           <ProgressBar percent={last.progressPercent} />
                         </div>
@@ -92,14 +92,14 @@ export default function MyLearningPage() {
                 <ul className="flex flex-wrap gap-x-14 gap-y-5 py-3">
                   {stats.map(([n, label]) => (
                     <li key={label} className="flex items-baseline gap-3">
-                      <b className="text-[44px] leading-none font-bold tracking-tight sm:text-[60px]">
+                      <b className="text-6xl leading-none font-bold tracking-tight sm:text-7xl">
                         {n}
                       </b>
-                      <span className="text-[17px] text-body">{label}</span>
+                      <span className="text-lg text-body">{label}</span>
                     </li>
                   ))}
                 </ul>
-                <h2 className="pt-4 text-[28px] sm:text-[38px]">{t('yourCourses')}</h2>
+                <h2 className="pt-4 text-3xl sm:text-5xl">{t('yourCourses')}</h2>
                 <CardGrid>
                   {active.map((e) => (
                     <CourseCard
@@ -113,9 +113,9 @@ export default function MyLearningPage() {
                       <div>
                         <StatusBadge status="REVOKED" />
                       </div>
-                      <h3 className="text-[22px]">{e.course!.title}</h3>
+                      <h3 className="text-2xl">{e.course!.title}</h3>
                       <TeacherLine teachers={e.course!.teachers} />
-                      <p className="text-[15px] text-body">{t('endedBody')}</p>
+                      <p className="text-base text-body">{t('endedBody')}</p>
                       <TextLink href="/account/orders">{t('viewOrders')}</TextLink>
                     </div>
                   ))}
@@ -124,7 +124,7 @@ export default function MyLearningPage() {
             )}
             {recommended.length > 0 && (
               <>
-                <h2 className="pt-4 text-[28px] sm:text-[38px]">{t('recommended')}</h2>
+                <h2 className="pt-4 text-3xl sm:text-5xl">{t('recommended')}</h2>
                 <CardGrid>
                   {recommended.map((c) => (
                     <CourseCard key={c.id} course={c} />

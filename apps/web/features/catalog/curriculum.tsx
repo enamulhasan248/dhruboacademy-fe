@@ -19,16 +19,16 @@ export function Curriculum({ course, outline }: { course: CourseDetail; outline:
     <section className="flex flex-col gap-3">
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
         <div className="flex flex-col gap-1">
-          <h2 className="text-[28px] sm:text-[38px]">{t('outline')}</h2>
+          <h2 className="text-3xl sm:text-5xl">{t('outline')}</h2>
           {items.length > 0 && (
-            <p className="text-[16px] text-body">
+            <p className="text-base text-body">
               {t('chapterCount', { n: course.counts.chapters })},{' '}
               {o('counts', counts({ children: outline }))}
             </p>
           )}
         </div>
         {items.length > 0 && (
-          <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[15px] text-body">
+          <ul className="flex flex-wrap gap-x-4 gap-y-1 text-base text-body">
             {hasFree && (
               <li className="flex items-center gap-1.5">
                 <Dot free /> {o('legendFree')}
@@ -65,11 +65,11 @@ function Chapter({ chapter, slug, open }: { chapter: OutlineNode; slug: string; 
   const free = items.filter((n) => n.isFreePreview).length
   return (
     <details open={open} className="group glass">
-      <summary className="flex cursor-pointer list-none items-start gap-3 rounded-[20px] px-5 py-5 hover:bg-hover sm:px-7 [&::-webkit-details-marker]:hidden">
+      <summary className="flex cursor-pointer list-none items-start gap-3 rounded-glass px-5 py-5 hover:bg-hover sm:px-7 [&::-webkit-details-marker]:hidden">
         <span className="flex min-w-0 flex-1 flex-col gap-2.5">
           <span className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5">
-            <span className="text-[20px] font-semibold">{chapter.title}</span>
-            <span className="flex items-center gap-2.5 text-[15px] text-body">
+            <span className="text-xl font-semibold">{chapter.title}</span>
+            <span className="flex items-center gap-2.5 text-base text-body">
               {free > 0 && <Tag color="bg-mint">{o('freeCount', { n: free })}</Tag>}
               {o('counts', counts(chapter))}
             </span>
@@ -102,7 +102,7 @@ function Dot({ free, quiz }: { free?: boolean; quiz?: boolean }) {
   return (
     <span
       aria-hidden
-      className={`size-3 shrink-0 border-2 ${quiz ? 'scale-90 rotate-45 rounded-[2px]' : 'rounded-full'} ${free ? 'border-brand bg-brand' : 'border-muted'}`}
+      className={`size-3 shrink-0 border-2 ${quiz ? 'scale-90 rotate-45 rounded-xs' : 'rounded-full'} ${free ? 'border-brand bg-brand' : 'border-muted'}`}
     />
   )
 }

@@ -60,13 +60,13 @@ export function BuyBox({ course, outline }: { course: CourseDetail; outline: Out
     return (
       <div className="flex flex-col gap-2.5">
         <Price amount={course.price} className="text-3xl font-bold" />
-        <p className="text-[16px]">{t('ownCourse')}</p>
+        <p className="text-base">{t('ownCourse')}</p>
         <ButtonLink full href={`/studio/courses/${course.id}`}>
           {t('openStudio')}
         </ButtonLink>
       </div>
     )
-  if (v.kind === 'unavailable') return <p className="text-[20px] font-semibold">{t('notOnSale')}</p>
+  if (v.kind === 'unavailable') return <p className="text-xl font-semibold">{t('notOnSale')}</p>
   const free = !Number(course.price)
   const firstFree = flatItems(outline).find((n) => n.isFreePreview)?.id
   const { lessons, pdfs, quizzes } = course.counts
@@ -83,7 +83,7 @@ export function BuyBox({ course, outline }: { course: CourseDetail; outline: Out
       {/* Phones: the sticky bar already carries the price and the buy button. */}
       <Price
         amount={course.price}
-        className="text-[52px] leading-none font-bold tracking-[-.03em] max-lg:hidden"
+        className="text-6xl leading-none font-bold tracking-[-.03em] max-lg:hidden"
       />
       <div className="flex flex-col gap-2.5">
         <ButtonLink
@@ -91,7 +91,7 @@ export function BuyBox({ course, outline }: { course: CourseDetail; outline: Out
           full
           trailing="arrow"
           href={checkoutHref(course.slug, v.anonymous)}
-          className="py-4 text-[18px] max-lg:hidden"
+          className="py-4 text-lg max-lg:hidden"
         >
           {free ? t('enrollFree') : t('buyNow')}
         </ButtonLink>
@@ -103,17 +103,17 @@ export function BuyBox({ course, outline }: { course: CourseDetail; outline: Out
         {!free && (
           <TextLink
             href={checkoutHref(course.slug, v.anonymous, true)}
-            className="self-center py-1 text-[16px] underline underline-offset-4"
+            className="self-center py-1 text-base underline underline-offset-4"
           >
             {t('haveCoupon')}
           </TextLink>
         )}
       </div>
       <div className="flex flex-col gap-3 border-t border-line pt-4">
-        <h2 className="text-[20px]">{t('includes')}</h2>
+        <h2 className="text-xl">{t('includes')}</h2>
         <ul className="grid gap-2.5 sm:max-lg:grid-cols-2">
           {includes.map((text) => (
-            <li key={text} className="flex items-start gap-2.5 text-[16px]">
+            <li key={text} className="flex items-start gap-2.5 text-base">
               <Icon name="check" size={18} className="mt-0.5" />
               {text}
             </li>

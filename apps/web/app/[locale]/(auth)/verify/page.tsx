@@ -83,13 +83,13 @@ function CheckEmail() {
       <div className="flex size-16 items-center justify-center rule bg-blue">
         <Icon name="mail" size={30} />
       </div>
-      <h1 className="text-[28px]">{t('checkTitle')}</h1>
+      <h1 className="text-3xl">{t('checkTitle')}</h1>
       {user && (
         <p>
           {t('sentTo')} <b>{user.email}</b>
         </p>
       )}
-      <p className="text-[12px] text-muted">{t('validFor')}</p>
+      <p className="text-sm text-muted">{t('validFor')}</p>
       {resend.isSuccess && <Banner tone="success">{t('resent')}</Banner>}
       {resend.isError && <Banner tone="error">{errorMessage(resend.error)}</Banner>}
       {user ? (
@@ -113,7 +113,7 @@ function CheckEmail() {
             href={url}
             target="_blank"
             rel="noopener noreferrer"
-            className="rounded-[9px] border border-ink/10 bg-white/70 px-3.5 py-2 text-[12px] font-semibold text-cta hover:bg-white"
+            className="rounded-lg border border-ink/10 bg-white/70 px-3.5 py-2 text-sm font-semibold text-cta hover:bg-white"
           >
             {t('open', { name })}
           </a>

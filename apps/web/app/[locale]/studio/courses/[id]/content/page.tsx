@@ -294,7 +294,7 @@ function Row({ n }: { n: StudioNode }) {
         </span>
         <StatusBadge status={nodeChip(n)} />
         {n.nodeType === 'LESSON' && (
-          <label className="flex items-center gap-1 text-[11px]">
+          <label className="flex items-center gap-1 text-xs">
             <input
               type="checkbox"
               checked={n.isFreePreview}

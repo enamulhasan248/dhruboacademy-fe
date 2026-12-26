@@ -35,8 +35,8 @@ export function ErrorPage({
           >
             {code}
           </div>
-          <h1 className="text-[32px] text-balance sm:text-[48px]">{title}</h1>
-          <p className="clear max-w-[46ch] text-[17px] text-body sm:text-[20px]">{body}</p>
+          <h1 className="text-4xl text-balance sm:text-6xl">{title}</h1>
+          <p className="clear max-w-[46ch] text-lg text-body sm:text-xl">{body}</p>
           <div className="mt-2 flex flex-wrap justify-center gap-3">
             {action}
             <ButtonLink href="/" variant="primary">

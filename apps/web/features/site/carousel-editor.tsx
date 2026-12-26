@@ -159,7 +159,7 @@ function Editor({ data, courses }: { data: CarouselAdmin; courses: CourseRefs })
             <span>{t('title')}</span>
           </nav>
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-[20px] sm:text-[24px]">{t('title')}</h1>
+            <h1 className="text-xl sm:text-2xl">{t('title')}</h1>
             <span key={String(dirty)} className="inline-flex animate-pop">
               {dirty ? (
                 <Tag color="bg-yellow">{t('unpublished')}</Tag>
@@ -251,9 +251,9 @@ function Editor({ data, courses }: { data: CarouselAdmin; courses: CourseRefs })
       <div className="grid grid-cols-1 items-start gap-[22px] xl:grid-cols-2">
         <fieldset disabled={!canEdit} className="flex min-w-0 flex-col gap-3.5">
           <Card>
-            <h2 className="text-[15px]">{t('timing')}</h2>
+            <h2 className="text-base">{t('timing')}</h2>
             <div className="flex items-center gap-3">
-              <label htmlFor="carousel-interval" className="text-[13px] whitespace-nowrap">
+              <label htmlFor="carousel-interval" className="text-sm whitespace-nowrap">
                 {t('every')}
               </label>
               <input
@@ -270,7 +270,7 @@ function Editor({ data, courses }: { data: CarouselAdmin; courses: CourseRefs })
                 }}
                 className="flex-1 accent-cta"
               />
-              <b className="w-14 text-right text-[13px]">{t('seconds', { n: d.interval })}</b>
+              <b className="w-14 text-right text-sm">{t('seconds', { n: d.interval })}</b>
             </div>
             <p className="text-xs text-muted">{t('timingHint')}</p>
           </Card>
@@ -297,7 +297,7 @@ function Editor({ data, courses }: { data: CarouselAdmin; courses: CourseRefs })
             />
           ))}
           <Card className="border-dashed!">
-            <h3 className="text-[13px]">{t('add')}</h3>
+            <h3 className="text-sm">{t('add')}</h3>
             <div className="flex flex-wrap gap-2">
               {free.map(([id, c]) => (
                 <Button
@@ -347,9 +347,9 @@ function Editor({ data, courses }: { data: CarouselAdmin; courses: CourseRefs })
 
         <div className="flex min-w-0 flex-col gap-2.5 xl:sticky xl:top-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="flex items-center gap-2 text-[12px] font-semibold">
+            <span className="flex items-center gap-2 text-sm font-semibold">
               {t('preview')}
-              <span className="size-[7px] animate-pulse rounded-full bg-[#10b981]" aria-hidden />
+              <span className="size-[7px] animate-pulse rounded-full bg-ok" aria-hidden />
             </span>
             <div className="flex gap-1.5">
               {(['desktop', 'phone'] as const).map((x) => (
@@ -564,7 +564,7 @@ function SlideRow({
         ))}
       </div>
       <div className="flex flex-col gap-1.5">
-        <span className="text-[12px] font-semibold">{t('opens')}</span>
+        <span className="text-sm font-semibold">{t('opens')}</span>
         <div className="flex gap-2">
           <select
             aria-label={t('linkType')}

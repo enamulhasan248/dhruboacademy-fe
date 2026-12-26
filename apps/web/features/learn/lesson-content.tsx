@@ -81,7 +81,7 @@ export function LessonContent({
           <div>
             <StatusBadge status="PROCESSING" />
           </div>
-          <p className="text-[12px] text-muted">{t('processing')}</p>
+          <p className="text-sm text-muted">{t('processing')}</p>
           <div>
             <Button size="sm" onClick={() => media.refetch()}>
               {t('checkAgain')}
@@ -192,7 +192,7 @@ function Attachments({ data }: { data: LearnerNode }) {
   const errorMessage = useErrorMessage()
   const [busy, setBusy] = useState<string | null>(null)
   return (
-    <section className="flex flex-col gap-2 rounded-[20px] bg-glass p-5">
+    <section className="flex flex-col gap-2 rounded-glass bg-glass p-5">
       <h2 className="text-lg">{t('otherFiles')}</h2>
       {data.revision!.attachments.map((a) => (
         <div key={a.mediaAssetId} className="flex flex-wrap items-center justify-between gap-2">

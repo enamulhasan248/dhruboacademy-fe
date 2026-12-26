@@ -110,7 +110,7 @@ export function ThumbnailUpload({
         >
           {t('thumbChoose')}
         </Button>
-        <span className="text-[12px] text-muted">{t('thumbShown')}</span>
+        <span className="text-sm text-muted">{t('thumbShown')}</span>
       </div>
       {phase.s === 'up' && <ProgressBar percent={phase.p} label={t('uploading')} />}
       {phase.s === 'fail' && <Banner tone="error">{phase.msg}</Banner>}

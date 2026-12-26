@@ -114,17 +114,17 @@ function Player() {
     body = (
       <>
         <TrackEvent name="lesson_view" courseId={d.node.courseId} nodeId={d.node.id} />
-        {crumbs.length > 0 && <p className="-mb-4 text-[15px] text-muted">{crumbs.join(' / ')}</p>}
+        {crumbs.length > 0 && <p className="-mb-4 text-base text-muted">{crumbs.join(' / ')}</p>}
         {d.node.nodeType === 'QUIZ' && d.node.quizId ? (
           <QuizFlow key={d.node.quizId} quizId={d.node.quizId} nextHref={nextHref} />
         ) : (
           <>
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h1 className="text-[clamp(28px,3.4vw,46px)] leading-[1.08] text-balance">
+              <h1 className="text-title leading-[1.08] text-balance">
                 {d.revision?.title ?? d.node.title}
               </h1>
               {status === 'COMPLETED' && (
-                <span className="flex items-center gap-1.5 text-[15px] font-semibold text-link">
+                <span className="flex items-center gap-1.5 text-base font-semibold text-link">
                   <Icon name="check" size={16} /> {t('completed')}
                 </span>
               )}

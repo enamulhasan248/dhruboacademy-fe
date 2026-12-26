@@ -87,7 +87,7 @@ export function Row({
     )
     return n.nodeType === 'CHAPTER' ? (
       <details open className="group">
-        <summary className="flex cursor-pointer list-none items-center gap-2.5 rounded-[10px] px-3 py-2.5 text-ink hover:bg-hover [&::-webkit-details-marker]:hidden">
+        <summary className="flex cursor-pointer list-none items-center gap-2.5 rounded-lg px-3 py-2.5 text-ink hover:bg-hover [&::-webkit-details-marker]:hidden">
           {head}
           <Icon
             name="down"
@@ -126,7 +126,7 @@ export function Row({
         size={16}
         className={current ? undefined : 'text-muted'}
       />
-      <span className="min-w-0 flex-1 text-[15px] font-medium">{n.title}</span>
+      <span className="min-w-0 flex-1 text-base font-medium">{n.title}</span>
       {n.durationSeconds != null && mode !== 'preview' && (
         <span className={`text-xs ${current ? '' : 'text-muted'}`}>
           {formatDuration(n.durationSeconds)}
@@ -157,7 +157,7 @@ export function Row({
         ))}
     </>
   )
-  const cls = `flex items-center gap-2.5 rounded-[10px] px-3 py-2.5 transition-colors duration-150 ${current ? 'bg-cta text-white' : 'text-ink hover:bg-hover'}`
+  const cls = `flex items-center gap-2.5 rounded-lg px-3 py-2.5 transition-colors duration-150 ${current ? 'bg-cta text-white' : 'text-ink hover:bg-hover'}`
   return href ? (
     <Link href={href} className={cls} style={pad} aria-current={current ? 'page' : undefined}>
       {body}

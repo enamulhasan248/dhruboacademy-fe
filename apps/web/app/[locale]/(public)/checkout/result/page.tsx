@@ -97,8 +97,8 @@ function Result({ order: o, outcome }: { order: Order; outcome: Outcome }) {
           <Icon name={outcome === 'success' ? 'check' : 'alert'} size={32} />
         </div>
       )}
-      <h1 className="text-3xl sm:text-[40px]">{t(`${outcome}.title`)}</h1>
-      <p className="max-w-[560px] text-[16px] text-body">
+      <h1 className="text-3xl sm:text-5xl">{t(`${outcome}.title`)}</h1>
+      <p className="max-w-[560px] text-base text-body">
         {t(`${outcome}.body`, {
           course: o.courseTitle,
           amount: f.money(o.totalAmount),

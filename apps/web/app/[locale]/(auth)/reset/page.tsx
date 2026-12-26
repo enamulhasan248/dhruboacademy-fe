@@ -46,7 +46,7 @@ export default function ResetPage() {
     )
   return (
     <>
-      <h1 className="text-[28px]">{t('resetTitle')}</h1>
+      <h1 className="text-3xl">{t('resetTitle')}</h1>
       {m.isError && !pw && <Banner tone="error">{errorMessage(m.error)}</Banner>}
       <form
         className="flex flex-col gap-4"

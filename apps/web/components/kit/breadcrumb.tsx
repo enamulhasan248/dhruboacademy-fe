@@ -7,7 +7,7 @@ export function Breadcrumb({ items }: { items: { href?: string; label: string }[
   return (
     <nav
       aria-label={t('breadcrumb')}
-      className="flex flex-wrap items-center gap-2 text-[15px] text-muted"
+      className="flex flex-wrap items-center gap-2 text-base text-muted"
     >
       {items.map((x, i) => [
         i > 0 && (

@@ -26,7 +26,7 @@ export function Quotes({ reviews }: { reviews: HomeData['autoReviews'] }) {
             </span>
           ))}
         </blockquote>
-        <figcaption className="text-[17px] text-body">
+        <figcaption className="text-lg text-body">
           <b className="font-bold text-ink">{r.author.fullName}</b>, {r.course.title}
         </figcaption>
       </figure>

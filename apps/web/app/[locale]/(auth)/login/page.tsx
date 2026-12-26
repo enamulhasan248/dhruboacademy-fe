@@ -34,7 +34,7 @@ export default function LoginPage() {
   const locked = left > 0
   return (
     <>
-      <h1 className="text-[28px]">{t('loginTitle')}</h1>
+      <h1 className="text-3xl">{t('loginTitle')}</h1>
       {locked ? (
         <Banner tone="error">{t('lockedFor', { time: mmss(left) })}</Banner>
       ) : (
@@ -77,7 +77,7 @@ export default function LoginPage() {
           required
           autoComplete="current-password"
         />
-        <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
           <Checkbox
             label={t('showPassword')}
             checked={show}
@@ -89,7 +89,7 @@ export default function LoginPage() {
           {t('loginButton')}
         </Button>
       </form>
-      <p className="text-[12px] text-muted">
+      <p className="text-sm text-muted">
         {t('newHere')}{' '}
         <TextLink href={{ pathname: '/register', query: returnTo ? { returnTo } : {} }}>
           {t('signupLink')}

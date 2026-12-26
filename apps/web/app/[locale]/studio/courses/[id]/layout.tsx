@@ -37,7 +37,7 @@ export default function WorkspaceLayout({ children }: { children: React.ReactNod
                   items={[{ href: '/studio/courses', label: t('myCourses') }, { label: c.title }]}
                 />
                 <div className="flex flex-wrap items-center gap-2.5">
-                  <h1 className="text-[20px] sm:text-[26px]">{c.title}</h1>
+                  <h1 className="text-xl sm:text-3xl">{c.title}</h1>
                   <StatusBadge status={c.status} />
                 </div>
               </div>

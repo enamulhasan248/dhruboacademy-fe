@@ -36,35 +36,33 @@ export function ContactBody({
     <section className="px-5 pt-6 pb-16 sm:pt-12 sm:pb-24">
       <div className="page-head mx-auto grid max-w-page items-start gap-12 lg:grid-cols-2 lg:gap-16">
         <div className="flex flex-col gap-6">
-          {L(c.kicker) && <p className="text-[18px] font-medium text-accent">{L(c.kicker)}</p>}
+          {L(c.kicker) && <p className="text-lg font-medium text-accent">{L(c.kicker)}</p>}
           <h1 className="page-title">{L(c.title)}</h1>
-          <p className="max-w-[44ch] text-[17px] text-body sm:text-[20px]">{L(c.intro)}</p>
+          <p className="max-w-[44ch] text-lg text-body sm:text-xl">{L(c.intro)}</p>
           <ul className="mt-4 flex flex-col gap-7">
             {cards.map(([icon, label, value, href]) => (
               <li key={icon} className="flex items-start gap-4">
                 <Icon name={icon} size={24} className="mt-1 text-accent" />
                 <span className="flex min-w-0 flex-col">
-                  <span className="text-[16px] text-muted">{label}</span>
+                  <span className="text-base text-muted">{label}</span>
                   {href && !preview ? (
                     <a
                       href={href}
                       {...(href.startsWith('http')
                         ? { target: '_blank', rel: 'noopener noreferrer' }
                         : {})}
-                      className="text-[20px] font-semibold break-words underline-offset-4 hover:underline sm:text-[26px]"
+                      className="text-xl font-semibold break-words underline-offset-4 hover:underline sm:text-3xl"
                     >
                       {value}
                     </a>
                   ) : (
-                    <span className="text-[20px] font-semibold break-words sm:text-[26px]">
-                      {value}
-                    </span>
+                    <span className="text-xl font-semibold break-words sm:text-3xl">{value}</span>
                   )}
                 </span>
               </li>
             ))}
           </ul>
-          {L(c.strip) && <p className="text-[16px] text-body">{L(c.strip)}</p>}
+          {L(c.strip) && <p className="text-base text-body">{L(c.strip)}</p>}
         </div>
         <ContactForm locale={locale} note={L(c.note)} preview={preview} />
       </div>
