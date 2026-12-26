@@ -682,6 +682,7 @@
     "fullName": "Full name",
     "email": "Email",
     "emailHint": "Changing your email means you must verify the new one.",
+    "emailLocked": "Your email can’t be changed.",
     "headline": "Headline",
     "headlineHint": "One line under your name on the Teachers page, e.g. “Maths tutor · 10 years”.",
     "bio": "Bio",
@@ -1096,6 +1097,7 @@
       "crumb": "My courses",
       "title": "Create course",
       "courseTitle": "Title",
+      "titleTaken": "A course with this name already exists. Choose another name.",
       "slug": "Web address (slug)",
       "slugHint": "Made from the title. Lowercase letters, numbers and dashes. Leave empty for a Bangla title.",
       "slugInvalid": "Use lowercase letters, numbers and dashes only.",
@@ -1280,6 +1282,7 @@
     },
     "details": {
       "title": "Title",
+      "titleTaken": "A course with this name already exists. Choose another name.",
       "subtitle": "One-line summary",
       "overview": "Overview",
       "thumbnail": "Thumbnail",

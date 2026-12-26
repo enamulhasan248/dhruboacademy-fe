@@ -77,6 +77,7 @@ function Details({ course }: { course: StudioCourse }) {
           onChange={(e) => setTitle(e.target.value)}
           required
           maxLength={255}
+          error={f.title === 'TAKEN' ? t('titleTaken') : null}
         />
         <TextField
           label={t('subtitle')}
@@ -125,6 +126,7 @@ function Details({ course }: { course: StudioCourse }) {
         {save.isError &&
           !stale &&
           !f.slug &&
+          f.title !== 'TAKEN' &&
           !(isApiError(save.error) && save.error.code === 'SLUG_TAKEN') && (
             <Banner tone="error">{errorMessage(save.error)}</Banner>
           )}

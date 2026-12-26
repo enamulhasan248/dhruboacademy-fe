@@ -101,7 +101,9 @@ function CheckEmail() {
           {t('loginToResend')}
         </ButtonLink>
       )}
-      {user && <TextLink href="/account/profile">{t('changeEmail')}</TextLink>}
+      {user && user.role !== 'STUDENT' && (
+        <TextLink href="/account/profile">{t('changeEmail')}</TextLink>
+      )}
       <div className="flex flex-wrap gap-2">
         {[
           ['Gmail', 'https://mail.google.com/'],

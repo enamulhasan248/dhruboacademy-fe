@@ -75,6 +75,7 @@ export default function NewCoursePage() {
           onChange={(e) => setTitle(e.target.value)}
           required
           maxLength={255}
+          error={f.title === 'TAKEN' ? t('titleTaken') : null}
         />
         <TextField
           label={t('slug')}
@@ -98,9 +99,12 @@ export default function NewCoursePage() {
         <RichEditor label={t('overview')} value={overview} onChange={setOverview} />
         <HashtagInput value={hashtags} onChange={setHashtags} />
         <Banner tone="info">{t('youAreAdmin')}</Banner>
-        {m.isError && !f.slug && !(isApiError(m.error) && m.error.code === 'SLUG_TAKEN') && (
-          <Banner tone="error">{errorMessage(m.error)}</Banner>
-        )}
+        {m.isError &&
+          !f.slug &&
+          f.title !== 'TAKEN' &&
+          !(isApiError(m.error) && m.error.code === 'SLUG_TAKEN') && (
+            <Banner tone="error">{errorMessage(m.error)}</Banner>
+          )}
         <div>
           <Button type="submit" variant="primary" pending={m.isPending} disabled={!title.trim()}>
             {t('save')}
