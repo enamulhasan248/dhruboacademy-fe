@@ -1617,6 +1617,7 @@
     "course": {
       "adminIs": "course admin: {name}",
       "view": "Course page",
+      "studio": "Open in studio",
       "changeAdmin": "Change course admin",
       "unpublish": "Unpublish",
       "team": "Team",

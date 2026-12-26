@@ -39,7 +39,7 @@ export function StudioShell({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (user?.mustChangePassword) router.replace('/first-login')
   }, [user, router])
-  const role = current?.myRole ?? 'TEACHER'
+  const role = current?.myRole ?? (user?.role === 'PLATFORM_ADMIN' ? 'PLATFORM_ADMIN' : 'TEACHER')
   const item = (on: boolean) =>
     `relative isolate flex items-center gap-3 rounded-xl px-3 py-3 text-base whitespace-nowrap sm:justify-center lg:justify-start lg:px-4 ${on ? 'font-semibold text-white' : 'font-medium text-body hover:bg-hover hover:text-ink'}`
   return (

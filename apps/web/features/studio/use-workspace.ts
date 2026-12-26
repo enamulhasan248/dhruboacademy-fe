@@ -8,10 +8,11 @@ import { studioCourse } from '@/lib/api/endpoints/studio'
 export function useWorkspace() {
   const { id } = useParams<{ id: string }>()
   const q = useQuery({ queryKey: ['studio', 'course', id], queryFn: () => studioCourse(id) })
+  const role = q.data?.myRole
   return {
     id,
     query: q,
     course: q.data,
-    isAdmin: q.data?.myRole === 'COURSE_ADMIN',
+    isAdmin: role === 'COURSE_ADMIN' || role === 'PLATFORM_ADMIN',
   }
 }

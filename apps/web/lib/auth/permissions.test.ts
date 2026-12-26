@@ -37,7 +37,7 @@ const teacher: AuthUser = {
 }
 const admin: AuthUser = { ...base, role: 'PLATFORM_ADMIN', permissions: ['admin.dashboard.view'] }
 
-it('opens the studio to teachers only and the admin area to admins only', () => {
+it('opens the studio to teachers and the Super Admin, and the admin area to admins only', () => {
   expect([null, student, teacher, admin].map((u) => canAccess(u, 'studio'))).toEqual([
     false,
     false,
@@ -83,9 +83,10 @@ it('builds the view switcher per role', () => {
   expect(switcherViews(student)).toEqual([])
   expect(switcherViews(teacher)).toEqual(['studio', 'student'])
   expect(switcherViews(admin)).toEqual(['admin', 'student'])
+  expect(switcherViews({ ...admin, isSuperAdmin: true })).toEqual(['admin', 'studio', 'student'])
 })
 
-it('menu permissions open pages; no admin has studio permissions', () => {
+it('menu permissions open pages; Admins have no studio permissions, the Super Admin has all', () => {
   const t: AuthUser = { ...teacher, permissions: ['studio.courses.view', 'studio.content.view'] }
   expect(canOpen(t, '/studio/courses/c1/content')).toBe(true)
   expect(canOpen(t, '/studio/courses/c1/media')).toBe(false)
@@ -100,6 +101,7 @@ it('menu permissions open pages; no admin has studio permissions', () => {
   const sup: AuthUser = { ...admin, isSuperAdmin: true }
   expect(canOpen(sup, '/admin/permissions/templates')).toBe(true)
   expect(can(sup, 'admin.settings.update')).toBe(true)
-  expect(canAccess(sup, 'studio')).toBe(false)
-  expect(can(sup, 'studio.content.update')).toBe(false)
+  expect(canAccess(sup, 'studio')).toBe(true)
+  expect(canOpen(sup, '/studio/courses/c1/content')).toBe(true)
+  expect(can(sup, 'studio.content.update')).toBe(true)
 })

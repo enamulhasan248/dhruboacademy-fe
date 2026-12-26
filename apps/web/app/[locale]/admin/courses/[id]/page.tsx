@@ -33,7 +33,7 @@ import { AuditList } from '@/features/studio/audit-list'
 /** W3-06: course detail with Team / Students / Orders / Coupons / Reviews / History; change admin; unpublish. */
 export default function AdminCoursePage() {
   const t = useTranslations('admin.course')
-  const { can } = useCan()
+  const { can, canOpen } = useCan()
   const c = useTranslations('common')
   const f = useFormat()
   const { id } = useParams<{ id: string }>()
@@ -70,6 +70,11 @@ export default function AdminCoursePage() {
                 <ButtonLink size="sm" icon="eye" href={`/courses/${course.slug}`}>
                   {t('view')}
                 </ButtonLink>
+                {canOpen(`/studio/courses/${course.id}`) && (
+                  <ButtonLink size="sm" href={`/studio/courses/${course.id}`}>
+                    {t('studio')}
+                  </ButtonLink>
+                )}
                 {can('admin.courses.changeAdmin') && (
                   <Button size="sm" onClick={() => setReassign(true)}>
                     {t('changeAdmin')}
