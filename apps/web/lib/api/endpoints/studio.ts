@@ -212,6 +212,11 @@ export const updateNode = (
 ) => request<StudioNode>(`/nodes/${id}`, { method: 'PATCH', body })
 export const publishNode = (id: Id) =>
   request<StudioNode>(`/nodes/${id}/publish`, { method: 'POST', body: {} })
+export const publishNodes = (courseId: Id, nodeIds: Id[]) =>
+  request<{ published: number; skipped: { id: Id; code: string }[] }>(
+    `/courses/${courseId}/nodes/publish`,
+    { method: 'POST', body: { nodeIds } },
+  )
 export const unpublishNode = (id: Id) =>
   request<StudioNode>(`/nodes/${id}/unpublish`, { method: 'POST', body: {} })
 export const deleteNode = (id: Id) =>

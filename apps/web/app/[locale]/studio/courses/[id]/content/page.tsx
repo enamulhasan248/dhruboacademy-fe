@@ -51,7 +51,9 @@ import {
   keyAt,
   moveTargets,
   nodeChip,
+  tickOf,
 } from '@/features/studio/tree-rules'
+import { BulkPublish } from '@/features/studio/bulk-publish'
 import { CheckRows } from '@/features/studio/checklist'
 import { useWorkspace } from '@/features/studio/use-workspace'
 
@@ -71,6 +73,7 @@ export default function ContentPage() {
   const router = useRouter()
   const tree = useQuery({ queryKey: ['studio', 'nodes', id], queryFn: () => courseNodes(id) })
   const [dialog, setDialog] = useState<Dialogs>(null)
+  const [selected, setSelected] = useState<Set<string> | null>(null)
   const refresh = () => qc.invalidateQueries({ queryKey: ['studio', 'nodes', id] })
   const onError = (e: unknown) => {
     toast.error(errorMessage(e))
@@ -95,7 +98,23 @@ export default function ContentPage() {
       updateNode(moving.id, { lockVersion: moving.lockVersion, sortKey: keyAt(rest, target) }),
     )
   }
-  const ctx: TreeCtx = { courseId: id, sensors, onDragEnd, run: act.mutate, setDialog }
+  function onTick(n: StudioNode, on: boolean) {
+    const next = new Set(selected)
+    for (const x of flatten([n])) {
+      if (on) next.add(x.id)
+      else next.delete(x.id)
+    }
+    setSelected(next)
+  }
+  const ctx: TreeCtx = {
+    courseId: id,
+    sensors,
+    onDragEnd,
+    run: act.mutate,
+    setDialog,
+    selected,
+    onTick,
+  }
 
   return (
     <QueryView query={tree}>
@@ -119,6 +138,19 @@ export default function ContentPage() {
         ]
         return (
           <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_280px]">
+            {nodes.length > 0 && (
+              <Can perm="studio.content.publish">
+                <div className="lg:col-span-2">
+                  <BulkPublish
+                    courseId={id}
+                    nodes={nodes}
+                    selected={selected}
+                    setSelected={setSelected}
+                    refresh={refresh}
+                  />
+                </div>
+              </Can>
+            )}
             <div className="flex flex-col gap-3.5">
               {nodes.length ? (
                 <div className="rule bg-white">
@@ -211,6 +243,9 @@ interface TreeCtx {
   onDragEnd: (siblings: StudioNode[], e: DragEndEvent) => void
   run: (fn: () => Promise<unknown>) => void
   setDialog: (d: Dialogs) => void
+  /** Ticked items while selecting for a bulk publish; null = not selecting. */
+  selected: Set<string> | null
+  onTick: (n: StudioNode, on: boolean) => void
 }
 const TreeContext = createContext<TreeCtx | null>(null)
 
@@ -239,7 +274,8 @@ function Row({ n }: { n: StudioNode }) {
   const t = useTranslations('studio.tree')
   const { can, canOpen } = useCan()
   const canEdit = can('studio.content.update')
-  const { courseId: id, run, setDialog } = use(TreeContext)!
+  const { courseId: id, run, setDialog, selected, onTick } = use(TreeContext)!
+  const tick = selected && tickOf(n, selected)
   const { setNodeRef, transform, transition, isDragging, attributes, listeners } = useSortable({
     id: n.id,
   })
@@ -271,17 +307,30 @@ function Row({ n }: { n: StudioNode }) {
         className={`flex flex-wrap items-center gap-2.5 border-b border-hairline px-3.5 py-2.5 ${n.nodeType === 'CHAPTER' ? 'bg-surface' : 'bg-white'}`}
         style={{ paddingLeft: 14 + (n.depth - 1) * 24 }}
       >
-        <Can perm="studio.content.update">
-          <button
-            type="button"
-            {...attributes}
-            {...listeners}
-            aria-label={t('drag', { title: n.title })}
-            className="cursor-grab touch-none text-muted"
-          >
-            <Icon name="grip" size={16} />
-          </button>
-        </Can>
+        {selected ? (
+          <input
+            type="checkbox"
+            aria-label={t('bulk.tick', { title: n.title })}
+            checked={tick === true}
+            ref={(el) => {
+              if (el) el.indeterminate = tick === 'mixed'
+            }}
+            onChange={() => onTick(n, tick !== true)}
+            className="size-4 shrink-0 accent-cta"
+          />
+        ) : (
+          <Can perm="studio.content.update">
+            <button
+              type="button"
+              {...attributes}
+              {...listeners}
+              aria-label={t('drag', { title: n.title })}
+              className="cursor-grab touch-none text-muted"
+            >
+              <Icon name="grip" size={16} />
+            </button>
+          </Can>
+        )}
         <Icon name={nodeIcon(n.nodeType, null)} size={16} />
         <span className={`min-w-0 flex-1 text-sm ${container ? 'font-bold' : 'font-medium'}`}>
           {editHref && canOpen(editHref) ? (
