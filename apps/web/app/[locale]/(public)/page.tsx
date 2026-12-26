@@ -6,6 +6,7 @@ import { ButtonLink } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/display'
 import { CardGrid } from '@/components/kit/course-bits'
 import { ContinueBar } from '@/features/learn/continue-bar'
+import { Goo } from '@/features/site/goo'
 import { HeroCarousel } from '@/features/site/hero-carousel'
 import { DEFAULT_HOME } from '@/features/site/home-page'
 import { HomeSections } from '@/features/site/home-sections'
@@ -49,9 +50,11 @@ function Hero() {
       <div className="hero-offer">
         <p className="clear">{t('heroBody')}</p>
         <div className="relative flex shrink-0 justify-center gap-3">
-          <ButtonLink href="/courses" variant="primary" className="text-[17px]!">
-            {t('browse')}
-          </ButtonLink>
+          <Goo>
+            <ButtonLink href="/courses" variant="primary" className="text-[17px]!">
+              {t('browse')}
+            </ButtonLink>
+          </Goo>
           <Suspense fallback={<FreePreview href="/courses" />}>
             <FirstCoursePreview />
           </Suspense>
@@ -60,10 +63,15 @@ function Hero() {
       {/* A blank slide while the carousel loads, so the hero never changes layout. */}
       <Suspense
         fallback={
-          <div
-            aria-hidden
-            className="hero-slides mx-auto mb-11 aspect-video w-(--slide) rounded-[20px] bg-surface"
-          />
+          <div aria-hidden className="hero-slides">
+            <div className="slides">
+              <div className="slide-card">
+                <div className="aspect-video" />
+                <div className="slide-foot" />
+              </div>
+            </div>
+            <div className="h-10" />
+          </div>
         }
       >
         <LiveCarousel />

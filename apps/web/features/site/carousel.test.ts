@@ -6,6 +6,8 @@ const courses: CourseRefs = {
     title: 'Physics 1st Paper',
     status: 'PUBLISHED',
     thumbnailUrl: 'https://api/x/public',
+    hashtags: ['hsc26', 'physics'],
+    students: 12,
   },
   b: { slug: 'chem', title: 'Chemistry', status: 'UNPUBLISHED', thumbnailUrl: null },
 }
@@ -30,21 +32,30 @@ const promo = {
 test('shows on, published slides; falls back to the course thumbnail', () => {
   const c: CarouselContent = {
     interval: 6,
-    slides: [course('1', 'a'), course('2', 'b'), course('3', 'a', false), promo],
+    slides: [
+      { ...course('1', 'a'), alt: 'The teacher at a blackboard' },
+      course('2', 'b'),
+      course('3', 'a', false),
+      promo,
+    ],
   }
   expect(shownSlides(c, courses)).toEqual([
     {
       id: '1',
       light: 'https://api/x/public',
       dark: 'https://api/x/public',
-      alt: 'Physics 1st Paper',
+      title: 'Physics 1st Paper',
+      alt: 'The teacher at a blackboard',
       href: '/courses/physics-1',
       external: false,
+      tag: 'hsc26',
+      students: 12,
     },
     {
       id: 'p',
       light: '/art/a.jpg',
       dark: '/art/a.jpg',
+      title: 'Offer',
       alt: 'Offer',
       href: 'https://dhruboacademy.tech/offer',
       external: true,

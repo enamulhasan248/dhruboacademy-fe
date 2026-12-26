@@ -32,6 +32,9 @@ export interface CourseRef {
   title: string
   status: CourseStatus
   thumbnailUrl: string | null
+  /** For the line under the title; the site-pages API leaves these out, the course lists have them. */
+  hashtags?: string[]
+  students?: number
 }
 export type CourseRefs = Record<string, CourseRef>
 
@@ -40,9 +43,14 @@ export interface ShownSlide {
   id: string
   light: string
   dark: string
+  /** Shown on the card: the course's title, or a promo's description. */
+  title: string
   alt: string
   href: string
   external: boolean
+  /** Course slides only. */
+  tag?: string
+  students?: number
 }
 
 export const EMPTY_CAROUSEL: CarouselContent = { interval: 6, slides: [] }
@@ -76,9 +84,12 @@ export function shownSlides(c: CarouselContent, courses: CourseRefs): ShownSlide
         id: s.id,
         light,
         dark,
+        title: course?.title ?? s.alt,
         alt: s.alt || course?.title || '',
         href,
         external: l.kind === 'url',
+        tag: course?.hashtags?.[0],
+        students: course?.students,
       },
     ]
   })
