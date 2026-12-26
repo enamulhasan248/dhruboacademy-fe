@@ -513,14 +513,14 @@ html:has(.page-head) .trails {
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  row-gap: clamp(32px, 3.4cqw, 48px);
+  row-gap: 22px;
   ul {
     display: contents;
   }
   li {
     /* About three lines each, so a longer review is a wider one. */
-    width: clamp(18rem, var(--chars) * 0.27rem + 4rem, min(84cqw, 36rem));
-    padding-inline: 2rem;
+    width: clamp(14rem, var(--chars) * 0.19rem + 3rem, min(84cqw, 25.5rem));
+    padding-inline: 1.5rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -566,25 +566,28 @@ html:has(.page-head) .trails {
    rows, not in them, as a blur inside a mask lets the sharp letters show through. */
 .haze {
   position: absolute;
-  inset: 0 auto 0 0;
+  /* Past the rows above and below, where it fades out: no hard line across the star trails. */
+  inset: -56px auto -56px 0;
   width: var(--edge);
   pointer-events: none;
   &:last-child {
-    inset: 0 0 0 auto;
+    inset: -56px 0 -56px auto;
     scale: -1 1;
   }
   i {
     position: absolute;
     inset: 0;
     backdrop-filter: blur(1.5px);
-    mask: linear-gradient(to right, #000 75%, transparent);
+    --side: linear-gradient(to right, #000 75%, transparent);
+    mask: var(--side), linear-gradient(transparent, #000 56px calc(100% - 56px), transparent);
+    mask-composite: intersect;
     &:nth-child(2) {
       backdrop-filter: blur(3px);
-      mask: linear-gradient(to right, #000 50%, transparent 75%);
+      --side: linear-gradient(to right, #000 50%, transparent 75%);
     }
     &:nth-child(3) {
       backdrop-filter: blur(7px);
-      mask: linear-gradient(to right, #000 25%, transparent 50%);
+      --side: linear-gradient(to right, #000 25%, transparent 50%);
     }
   }
 }

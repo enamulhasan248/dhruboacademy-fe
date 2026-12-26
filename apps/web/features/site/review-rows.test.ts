@@ -20,7 +20,7 @@ test('a moving row is two equal halves, each wide enough for the screen', () => 
   for (const n of [2, 3, 5, 8, 12])
     for (const { items } of rowsOf(list(n))) {
       const half = items.length / 2
-      expect(half).toBeGreaterThanOrEqual(10)
+      expect(half).toBeGreaterThanOrEqual(13)
       expect(items.slice(0, half)).toEqual(items.slice(half))
     }
 })

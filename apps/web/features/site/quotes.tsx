@@ -25,23 +25,23 @@ export function Quotes({ reviews }: { reviews: HomeData['autoReviews'] }) {
       >
         <div className="review-rows">
           {rowsOf(reviews).map(({ items, once }, row) => (
-            <ul key={row} style={{ '--time': `${items.length * 5.5}s` } as CSSProperties}>
+            <ul key={row} style={{ '--time': `${items.length * 4}s` } as CSSProperties}>
               {items.map((r, i) => (
                 <li
                   key={i}
                   aria-hidden={i >= once || undefined}
                   style={{ '--chars': r.body?.length ?? 0 } as CSSProperties}
                 >
-                  <figure className="flex flex-col gap-3">
+                  <figure className="flex flex-col gap-2">
                     <Stars
                       value={r.rating}
                       label={t('stars', { n: r.rating })}
-                      className="text-amber [&_svg]:size-4"
+                      className="text-amber [&_svg]:size-3"
                     />
-                    <blockquote className="line-clamp-8 text-xl leading-snug font-medium text-pretty @3xl:line-clamp-5 @3xl:text-2xl">
+                    <blockquote className="line-clamp-8 text-base leading-snug font-medium text-pretty @3xl:line-clamp-5 @3xl:text-lg">
                       {r.body}
                     </blockquote>
-                    <figcaption className="text-base text-body">
+                    <figcaption className="text-sm text-body">
                       <b className="block font-semibold text-ink">{r.author.fullName}</b>
                       {r.course.title}
                     </figcaption>
