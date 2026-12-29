@@ -18,7 +18,7 @@ export const PERMISSION_GROUPS: Record<
   admin: [
     ['overview', 'home', ['dashboard']],
     ['people', 'users', ['users', 'teachers']],
-    ['courses', 'book', ['courses', 'deleted', 'enrollments', 'reviews']],
+    ['courses', 'book', ['courses', 'subjects', 'deleted', 'enrollments', 'reviews']],
     ['money', 'coin', ['orders', 'payments', 'refunds', 'coupons', 'shares', 'payouts', 'ledger']],
     ['analytics', 'chart', ['analytics', 'acquisition', 'coursePerf', 'sales', 'engagement']],
     ['content', 'layers', ['sitePages', 'carousel', 'homePage', 'contact']],

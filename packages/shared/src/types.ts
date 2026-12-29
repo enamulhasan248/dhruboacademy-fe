@@ -106,6 +106,31 @@ export interface TeacherSummary {
 export interface TeacherProfile extends TeacherSummary {
   bio: string | null
   publishedCourseCount: number
+  /** Shown subjects of the published courses, once each, by `sortOrder`. */
+  subjects: SubjectRef[]
+}
+
+// ---- Subjects ----
+export const SUBJECT_COLOURS = ['amber', 'coral', 'azure', 'leaf', 'cream'] as const
+export const SUBJECT_ARTS = ['physics', 'chemistry', 'math', 'biology', 'ict', 'other'] as const
+export type SubjectColour = (typeof SUBJECT_COLOURS)[number]
+export type SubjectArtId = (typeof SUBJECT_ARTS)[number]
+
+export interface SubjectRef {
+  id: Id
+  /** In filter links; never changes. */
+  slug: string
+  name: string
+  colour: SubjectColour
+  art: SubjectArtId
+  sortOrder: number
+}
+
+/** Admin list. */
+export interface SubjectRow extends SubjectRef {
+  isActive: boolean
+  /** Courses not deleted. */
+  courseCount: number
 }
 
 // ---- Catalog ----
@@ -131,6 +156,8 @@ export interface CourseSummary {
   thumbnailUrl: string | null
   /** Lower-case, without '#'. */
   hashtags: string[]
+  /** null when unset or hidden. */
+  subject: SubjectRef | null
   teachers: TeacherSummary[]
   counts: CourseCounts
   studentCount: number

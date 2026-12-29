@@ -2405,6 +2405,7 @@
           "users": "Users",
           "teachers": "Teacher accounts",
           "courses": "Courses",
+          "subjects": "Subjects",
           "deleted": "Deleted items",
           "enrollments": "Enrollments",
           "reviews": "Student reviews",
@@ -2473,6 +2474,7 @@
         "setPrice": "Set price",
         "request": "Request restore",
         "changeAdmin": "Change course admin",
+        "editPublic": "Edit public details",
         "adSpend": "Edit ad spend"
       },
       "sendWelcome": "Send welcome email",
