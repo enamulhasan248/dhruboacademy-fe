@@ -74,6 +74,7 @@ export function ConfirmDialog({
   confirmLabel,
   danger,
   reason,
+  disabled,
   onConfirm,
   done,
   children,
@@ -86,6 +87,7 @@ export function ConfirmDialog({
   danger?: boolean
   /** true = required reason textarea (label from common.reason). */
   reason?: boolean
+  disabled?: boolean
   onConfirm: (reason: string) => Promise<unknown> | unknown
   done?: string | false
   children?: ReactNode
@@ -111,7 +113,7 @@ export function ConfirmDialog({
             variant={danger ? 'danger' : 'primary'}
             size="sm"
             pending={pending}
-            disabled={reason && !text.trim()}
+            disabled={disabled || (reason && !text.trim())}
             onClick={async () => {
               setPending(true)
               setError(null)
