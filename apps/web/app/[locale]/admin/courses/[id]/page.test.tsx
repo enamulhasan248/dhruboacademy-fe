@@ -67,3 +67,17 @@ it('no tab without either permission', async () => {
 it('a deleted course has no price form', async () => {
   expect((await show(['admin.courses.setPrice'], { deletedAt: '2026-12-01' })).tab).toBeNull()
 })
+
+it('public details come first, only with their permission and not on a deleted course', async () => {
+  await show(['admin.courses.editPublic'], { includes: [], faq: [] })
+  expect(screen.getAllByRole('tab')[0]).toHaveTextContent('Public details')
+  expect(screen.getByRole('button', { name: 'Save public details' })).toBeInTheDocument()
+})
+
+it.each([
+  ['without the permission', [], null],
+  ['on a deleted course', ['admin.courses.editPublic'], '2026-12-01'],
+])('no public details %s', async (_, keys, deletedAt) => {
+  await show(keys, { deletedAt, includes: [], faq: [] })
+  expect(screen.queryByRole('tab', { name: 'Public details' })).toBeNull()
+})

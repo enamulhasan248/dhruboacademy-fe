@@ -29,9 +29,10 @@ import { Tabs } from '@/components/ui/tabs'
 import { QueryView } from '@/components/ui/query-view'
 import { CouponTable } from '@/features/studio/coupon-form'
 import { PriceForm } from '@/features/studio/price-form'
+import { PublicDetails } from '@/features/admin/public-details'
 import { AuditList } from '@/features/studio/audit-list'
 
-/** W3-06: course detail with Team / Students / Orders / Pricing and coupons / Reviews / History; change admin; unpublish. */
+/** W3-06: course detail with Public details / Team / Students / Orders / Pricing and coupons / Reviews / History; change admin; unpublish. */
 export default function AdminCoursePage() {
   const t = useTranslations('admin.course')
   const { can, canOpen } = useCan()
@@ -92,6 +93,24 @@ export default function AdminCoursePage() {
             <Tabs
               label={course.title}
               tabs={[
+                ...(can('admin.courses.editPublic') && !course.deletedAt
+                  ? [
+                      {
+                        id: 'public',
+                        label: t('publicDetails'),
+                        content: () => (
+                          <PublicDetails
+                            course={course}
+                            onSaved={(x) => {
+                              qc.setQueryData(['admin', 'course', id], x)
+                              qc.invalidateQueries({ queryKey: ['admin', 'courses'] })
+                              qc.invalidateQueries({ queryKey: ['admin', 'subjects'] })
+                            }}
+                          />
+                        ),
+                      },
+                    ]
+                  : []),
                 {
                   id: 'team',
                   label: t('team'),

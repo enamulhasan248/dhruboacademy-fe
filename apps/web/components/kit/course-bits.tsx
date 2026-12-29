@@ -3,6 +3,7 @@ import type { CourseSummary } from '@/lib/api/types'
 import { useFormat } from '@/lib/format/use-format'
 import { Link } from '@/i18n/navigation'
 import { Avatar, ProgressBar, StatusBadge } from '@/components/ui/display'
+import type { Drawn } from '@/lib/subjects'
 import { groundOf, SubjectArt } from './subject-art'
 
 // Course kit (prototype `thumb`, `courseCard`, price). No hooks besides i18n/format: usable on server and client.
@@ -40,7 +41,7 @@ export function Thumb({
   course,
   className,
 }: {
-  course: Pick<CourseSummary, 'id' | 'subject' | 'thumbnailUrl'>
+  course: Drawn & Pick<CourseSummary, 'thumbnailUrl'>
   className?: string
 }) {
   return (

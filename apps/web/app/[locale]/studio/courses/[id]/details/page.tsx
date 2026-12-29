@@ -17,10 +17,11 @@ import { TextField } from '@/components/ui/form'
 import { RichEditor } from '@/components/kit/rich-editor'
 import { Thumb } from '@/components/kit/course-bits'
 import { HashtagInput } from '@/features/studio/hashtag-input'
+import { SubjectSelect, useSubjects } from '@/features/studio/subject-select'
 import { ThumbnailUpload } from '@/features/studio/thumbnail-upload'
 import { useWorkspace } from '@/features/studio/use-workspace'
 
-/** W2-06: title, subtitle, overview, hashtags, 16:9 thumbnail, slug (old link keeps redirecting). */
+/** W2-06: title, subtitle, overview, subject, hashtags, 16:9 thumbnail, slug (old link keeps redirecting). */
 export default function DetailsPage() {
   const { course } = useWorkspace()
   return <Details key={course!.lockVersion} course={course!} />
@@ -38,6 +39,8 @@ function Details({ course }: { course: StudioCourse }) {
   const [subtitle, setSubtitle] = useState(course.subtitle ?? '')
   const [slug, setSlug] = useState(course.slug)
   const [overview, setOverview] = useState<RichText | null>(course.overview)
+  const [subjectId, setSubjectId] = useState(course.subjectId)
+  const { subjectOf } = useSubjects()
   const [hashtags, setHashtags] = useState<string[]>(course.hashtags ?? [])
   const save = useMutation({
     mutationFn: (extra: { thumbnailMediaId?: string } = {}) =>
@@ -50,6 +53,7 @@ function Details({ course }: { course: StudioCourse }) {
               subtitle: subtitle.trim(),
               overview: overview ?? undefined,
               ...(slug !== course.slug && { slug }),
+              subjectId,
               hashtags,
             }),
       }),
@@ -91,16 +95,21 @@ function Details({ course }: { course: StudioCourse }) {
           onChange={setOverview}
           readOnly={!canEdit}
         />
+        <SubjectSelect
+          current={course.subjectId}
+          value={subjectId}
+          onChange={setSubjectId}
+          refused={!!f.subjectId}
+        />
         <HashtagInput value={hashtags} onChange={setHashtags} />
         <div className="flex flex-col gap-2">
           <span className="text-sm font-bold">{t('thumbnail')}</span>
           <div className="flex flex-wrap items-start gap-4">
             <div className="w-56 rule">
-              {/* The studio API gives the subject's id only, so without a photo the general drawing shows. */}
               <Thumb
                 course={{
-                  ...course,
-                  subject: null,
+                  id: course.id,
+                  subject: subjectOf(subjectId),
                   thumbnailUrl: publicImage(course.thumbnailMediaId),
                 }}
               />
@@ -133,6 +142,7 @@ function Details({ course }: { course: StudioCourse }) {
         {save.isError &&
           !stale &&
           !f.slug &&
+          !f.subjectId &&
           f.title !== 'TAKEN' &&
           !(isApiError(save.error) && save.error.code === 'SLUG_TAKEN') && (
             <Banner tone="error">{errorMessage(save.error)}</Banner>
