@@ -107,6 +107,12 @@ export interface EnrollmentRow {
   lastAccessedAt: IsoDate | null
 }
 export const enrollments = (q: Q) => get<Page<EnrollmentRow>>('/admin/enrollments', q)
+export const grantStudents = (q: string) =>
+  get<{ id: Id; fullName: string; email: string }[]>('/admin/enrollments/students', { q })
+export const grantCourses = (q: string) =>
+  get<{ id: Id; title: string; status: AdminCourse['status'] }[]>('/admin/enrollments/courses', {
+    q,
+  })
 export const grantAccess = (userId: Id, courseId: Id, reason: string) =>
   post<EnrollmentRow>('/admin/enrollments', { userId, courseId, reason })
 export const revokeAccess = (id: Id, reason: string) =>

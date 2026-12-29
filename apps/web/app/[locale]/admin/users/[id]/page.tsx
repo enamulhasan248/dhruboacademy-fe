@@ -23,6 +23,7 @@ import { ConfirmDialog, Dialog } from '@/components/ui/dialog'
 import { DataTable, Pager } from '@/components/ui/table'
 import { Tabs } from '@/components/ui/tabs'
 import { QueryView } from '@/components/ui/query-view'
+import { GrantAccessDialog } from '@/features/admin/grant-access'
 import { AuditList } from '@/features/studio/audit-list'
 
 type Action = 'suspend' | 'reactivate' | 'deactivate'
@@ -31,10 +32,12 @@ type Action = 'suspend' | 'reactivate' | 'deactivate'
 export default function UserPage() {
   const t = useTranslations('admin.user')
   const c = useTranslations('common')
+  const tGrant = useTranslations('admin.enrollments')
   const f = useFormat()
   const { id } = useParams<{ id: string }>()
   const qc = useQueryClient()
   const me = useSession().user
+  const [granting, setGranting] = useState(false)
   const [action, setAction] = useState<Action | null>(null)
   const [temp, setTemp] = useState<string | null>(null)
   const [resetMode, setResetMode] = useState<'email' | 'temp' | null>(null)
@@ -56,6 +59,13 @@ export default function UserPage() {
             {/* Hierarchy: only the Super Admin acts on Admins; nobody acts on a Super Admin (as the API). */}
             {(u.role !== 'PLATFORM_ADMIN' || (me?.isSuperAdmin && !u.isSuperAdmin)) && (
               <div className="flex flex-wrap gap-2">
+                {u.role === 'STUDENT' && u.status === 'ACTIVE' && (
+                  <Can perm="admin.enrollments.grant">
+                    <Button size="sm" onClick={() => setGranting(true)}>
+                      {tGrant('grant')}
+                    </Button>
+                  </Can>
+                )}
                 {u.status === 'ACTIVE' && u.id !== me?.id && (
                   <Can perm="admin.users.suspend">
                     <Button size="sm" onClick={() => setAction('suspend')}>
@@ -155,6 +165,7 @@ export default function UserPage() {
               { id: 'history', label: t('history'), content: () => <UserHistory id={id} /> },
             ]}
           />
+          <GrantAccessDialog open={granting} onClose={() => setGranting(false)} student={u} />
           <ConfirmDialog
             open={!!action}
             danger={action !== 'reactivate'}

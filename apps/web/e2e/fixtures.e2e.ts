@@ -19,6 +19,8 @@ test('create §1.2 fixtures', async ({ browser }) => {
   const tag = uid()
   // The suite buys through the SSLCommerz stub, which is off by default (D-059).
   sql("insert into platform_settings (setting_key, value, updated_at) values ('payment_methods', json_object('sslcommerz', true), now(3)) on duplicate key update value = json_set(value, '$.sslcommerz', true)")
+  // Only the Super Admin has Grant access at first; the suites grant as the demo admin.
+  sql(`update users set permissions = json_array_append(permissions, '$', 'admin.enrollments.grant') where email_normalized = '${P.ADM}' and not json_contains(permissions, json_quote('admin.enrollments.grant'))`)
   await flushRateLimits()
   const adm = await login(P.ADM)
   const ca = await login(P.CA1)
