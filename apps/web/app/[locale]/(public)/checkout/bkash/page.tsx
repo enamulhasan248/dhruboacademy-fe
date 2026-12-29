@@ -23,6 +23,7 @@ import { TextField, formValues } from '@/components/ui/form'
 import { QueryView } from '@/components/ui/query-view'
 import { Section } from '@/components/kit/sections'
 import { useMountTime } from '@/features/auth/countdown'
+import { inReview } from '@/features/checkout/outcome'
 
 /** Manual bKash (D-059): the order is placed, so the price is fixed; send the money, then give the transaction id. */
 export default function BkashPage() {
@@ -48,7 +49,7 @@ function Pay({ order: o, account }: { order: Order; account: BkashAccount | null
   const errorMessage = useErrorMessage()
   const now = useMountTime()
   const last = o.payments.at(-1)
-  const settled = o.status !== 'PENDING' || last?.status === 'ON_HOLD'
+  const settled = o.status !== 'PENDING' || inReview(o.status, last?.status)
   const key = useRef<string | null>(null) // one Idempotency-Key per submission
   const send = useMutation({
     mutationFn: (v: Record<string, string>) => {

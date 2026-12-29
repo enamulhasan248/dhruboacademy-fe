@@ -10,11 +10,13 @@ import { Banner, Label, ProgressBar } from '@/components/ui/display'
 import { Icon } from '@/components/ui/icon'
 import { Price } from '@/components/kit/course-bits'
 import { flatItems } from '@/components/kit/outline-tree'
+import { useInReview } from '@/features/checkout/in-review'
 import { useOwned } from './use-owned'
 
 function useVariant(course: CourseDetail) {
   const { user, status } = useSession()
   const enrollment = useOwned().get(course.id)
+  const waiting = useInReview().find((o) => o.courseId === course.id)
   if (isStaff(user))
     return {
       kind: 'staff' as const,
@@ -22,8 +24,8 @@ function useVariant(course: CourseDetail) {
       teaches: !!courseRole(user, course.id) && canAccess(user, 'studio'),
     }
   if (enrollment?.status === 'ACTIVE') return { kind: 'enrolled' as const, enrollment }
-  if (course.status !== 'PUBLISHED') return { kind: 'unavailable' as const }
-  return { kind: 'buy' as const, anonymous: status !== 'authenticated' }
+  if (!waiting && course.status !== 'PUBLISHED') return { kind: 'unavailable' as const }
+  return { kind: 'buy' as const, anonymous: status !== 'authenticated', waiting }
 }
 
 const checkoutHref = (slug: string, anonymous: boolean, coupon?: boolean) => {
@@ -35,6 +37,7 @@ const checkoutHref = (slug: string, anonymous: boolean, coupon?: boolean) => {
 export function BuyBox({ course, outline }: { course: CourseDetail; outline: OutlineNode[] }) {
   const t = useTranslations('course')
   const c = useTranslations('common')
+  const k = useTranslations('checkout')
   const format = useFormatter()
   const facts = useFacts()
   const v = useVariant(course)
@@ -97,6 +100,7 @@ export function BuyBox({ course, outline }: { course: CourseDetail; outline: Out
     ...course.includes,
     !free && !!facts?.refundDays && t('refund', { days: facts.refundDays }),
     !free &&
+      !v.waiting &&
       !!facts?.methods.length &&
       t('payIn', { methods: format.list(facts.methods.map((m) => METHOD_NAMES[m])) }),
   ].filter((x) => x !== false)
@@ -108,21 +112,32 @@ export function BuyBox({ course, outline }: { course: CourseDetail; outline: Out
         className="text-6xl leading-none font-bold tracking-[-.03em] max-lg:hidden"
       />
       <div className="flex flex-col gap-2.5">
-        <ButtonLink
-          variant="primary"
-          full
-          trailing="arrow"
-          href={checkoutHref(course.slug, v.anonymous)}
-          className="py-4 text-lg max-lg:hidden"
-        >
-          {free ? t('enrollFree') : t('buyNow')}
-        </ButtonLink>
+        {v.waiting ? (
+          <>
+            <p role="status" className="text-lg font-semibold">
+              {k('underReview', { no: v.waiting.orderNo })}
+            </p>
+            <ButtonLink variant="primary" full href={`/account/orders/${v.waiting.id}`}>
+              {k('seeStatus')}
+            </ButtonLink>
+          </>
+        ) : (
+          <ButtonLink
+            variant="primary"
+            full
+            trailing="arrow"
+            href={checkoutHref(course.slug, v.anonymous)}
+            className="py-4 text-lg max-lg:hidden"
+          >
+            {free ? t('enrollFree') : t('buyNow')}
+          </ButtonLink>
+        )}
         {firstFree && (
           <ButtonLink full href={`/courses/${course.slug}/preview/${firstFree}`}>
             {t('tryPreview')}
           </ButtonLink>
         )}
-        {!free && (
+        {!free && !v.waiting && (
           <TextLink
             href={checkoutHref(course.slug, v.anonymous, true)}
             className="self-center py-1 text-base underline underline-offset-4"
@@ -149,6 +164,7 @@ export function BuyBox({ course, outline }: { course: CourseDetail; outline: Out
 /** Sticky bottom bar on phone and tablet. */
 export function MobileBuyBar({ course }: { course: CourseDetail }) {
   const t = useTranslations('course')
+  const k = useTranslations('checkout')
   const v = useVariant(course)
   if (v.kind === 'staff') return null
   return (
@@ -168,9 +184,15 @@ export function MobileBuyBar({ course }: { course: CourseDetail }) {
       ) : (
         <>
           <Price amount={course.price} className="text-xl font-bold" />
-          <ButtonLink variant="primary" href={checkoutHref(course.slug, v.anonymous)}>
-            {Number(course.price) ? t('buyNow') : t('enrollFree')}
-          </ButtonLink>
+          {v.waiting ? (
+            <ButtonLink variant="primary" href={`/account/orders/${v.waiting.id}`}>
+              {k('seeStatus')}
+            </ButtonLink>
+          ) : (
+            <ButtonLink variant="primary" href={checkoutHref(course.slug, v.anonymous)}>
+              {Number(course.price) ? t('buyNow') : t('enrollFree')}
+            </ButtonLink>
+          )}
         </>
       )}
     </div>

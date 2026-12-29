@@ -40,6 +40,9 @@ export default function ResultPage() {
   const outcome = q.data ? outcomeOf(q.data, now - start) : null
   useEffect(() => {
     if (outcome === 'success') qc.invalidateQueries({ queryKey: ['learning'] })
+    // The other pages must not go on saying that this payment is being checked.
+    if (outcome && SETTLED.includes(outcome))
+      qc.invalidateQueries({ queryKey: ['commerce', 'myOrders'] })
   }, [outcome, qc])
   return (
     <Section narrow>
@@ -64,6 +67,7 @@ function Result({ order: o, outcome }: { order: Order; outcome: Outcome }) {
     owned: 'bg-blue',
     confirming: '',
   }[outcome]
+  const reason = o.payments.at(-1)?.failureReason
   const actions: [string, string, boolean?][] = {
     confirming: [],
     success: [
@@ -110,10 +114,8 @@ function Result({ order: o, outcome }: { order: Order; outcome: Outcome }) {
           no: o.orderNo,
         })}
       </p>
-      {outcome === 'rejected' && (
-        <p className="max-w-[560px] text-base font-semibold">
-          {t('rejected.reason', { reason: o.payments.at(-1)?.failureReason ?? '' })}
-        </p>
+      {outcome === 'rejected' && reason && (
+        <p className="max-w-[560px] text-base font-semibold">{t('rejected.reason', { reason })}</p>
       )}
       <div className="flex flex-wrap gap-2.5">
         {actions.map(([label, href, primary]) => (

@@ -1,10 +1,13 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen } from '@testing-library/react'
 import { NextIntlClientProvider } from 'next-intl'
+import MyLearningPage from '@/app/[locale]/(public)/account/page'
+import OrdersPage from '@/app/[locale]/(public)/account/orders/page'
 import OrderPage from '@/app/[locale]/(public)/account/orders/[id]/page'
 import CheckoutPage from '@/app/[locale]/(public)/checkout/[slug]/page'
-import { getCourse } from '@/lib/api/endpoints/catalog'
+import { getCourse, listCourses } from '@/lib/api/endpoints/catalog'
 import { getOrder, myOrders, paymentMethods } from '@/lib/api/endpoints/commerce'
+import { myCourses } from '@/lib/api/endpoints/learning'
 import type { SiteFacts } from '@/lib/api/types'
 import { FactsProvider } from '@/lib/facts'
 import messages from '@/messages/en.json'
@@ -12,10 +15,14 @@ import messages from '@/messages/en.json'
 // What a student sees who has paid with bKash and comes back before an admin has checked it.
 jest.mock('@/lib/api/endpoints/catalog')
 jest.mock('@/lib/api/endpoints/commerce')
+jest.mock('@/lib/api/endpoints/learning')
 jest.mock('@/lib/auth/session', () => ({
-  useSession: () => ({ user: { fullName: 'X', emailVerifiedAt: '2026-12-01' } }),
+  useSession: () => ({ user: { role: 'STUDENT', fullName: 'X', emailVerifiedAt: '2026-12-01' } }),
 }))
-jest.mock('@/features/catalog/use-owned', () => ({ useOwned: () => new Map() }))
+jest.mock('@/features/catalog/use-owned', () => ({
+  useOwned: () => new Map(),
+  ownedProps: () => ({}),
+}))
 jest.mock('@/features/catalog/track-event', () => ({ TrackEvent: () => null }))
 jest.mock('@/components/meta-pixel', () => ({ PixelEvent: () => null }))
 jest.mock('next/navigation', () => ({
@@ -52,7 +59,9 @@ const checkout = (paymentStatus: string | null, status = 'PUBLISHED') => {
     subject: null,
   } as never)
   jest.mocked(myOrders).mockResolvedValue({
-    items: [{ id: 'o1', orderNo: 'ORD-1', courseId: 'c1', paymentStatus, expiresAt }],
+    items: [
+      { id: 'o1', orderNo: 'ORD-1', courseId: 'c1', status: 'PENDING', paymentStatus, expiresAt },
+    ],
   } as never)
   jest.mocked(paymentMethods).mockResolvedValue({ bkash: {}, sslcommerz: false } as never)
   show(<CheckoutPage />)
@@ -112,4 +121,108 @@ it('an order that is not being checked says neither; no refund period, no promis
   expect(await screen.findByText('Resume payment')).toBeVisible()
   expect(screen.queryByText(/admin reviews/)).toBeNull()
   expect(screen.queryByText(/Refunds are possible/)).toBeNull()
+})
+
+const orders = (...rows: object[]) =>
+  jest.mocked(myOrders).mockResolvedValue({
+    items: rows.map((x) => ({
+      id: 'o1',
+      orderNo: 'ORD-1',
+      courseId: 'c1',
+      courseTitle: 'Algebra',
+      status: 'PENDING',
+      totalAmount: '1000.00',
+      createdAt: '2026-12-29T00:00:00Z',
+      expiresAt,
+      ...x,
+    })),
+    total: rows.length,
+    page: 1,
+    pageSize: 20,
+  } as never)
+
+const card = (id: string, title: string) => ({
+  id,
+  slug: id,
+  title,
+  price: '1000.00',
+  hashtags: [],
+  teachers: [],
+  subject: null,
+  studentCount: 0,
+  language: 'en',
+  status: 'PUBLISHED',
+  counts: { chapters: 0, lessons: 0, videos: 0, pdfs: 0, images: 0, files: 0, quizzes: 0 },
+})
+const learning = (owned: string[] = []) => {
+  jest.mocked(listCourses).mockResolvedValue({
+    items: [card('c1', 'Algebra'), card('c2', 'Botany')],
+  } as never)
+  jest.mocked(myCourses).mockResolvedValue(
+    owned.map((id) => ({
+      courseId: id,
+      status: 'ACTIVE',
+      progressPercent: 0,
+      lessonsDone: 0,
+      lessonsTotal: 1,
+      course: card(id, id),
+    })) as never,
+  )
+  show(<MyLearningPage />)
+}
+
+it('My Learning names the course that waits, and does not ask to pick a first one', async () => {
+  orders({ paymentStatus: 'ON_HOLD' })
+  learning()
+  expect(await screen.findByText(WAITS)).toBeVisible()
+  expect(screen.getByText('Algebra')).toBeVisible()
+  expect(screen.queryByText(/Pick your first course|You have no courses yet/)).toBeNull()
+  // Recommended: the other course only.
+  expect(await screen.findByRole('heading', { name: 'Botany' })).toBeVisible()
+  expect(screen.queryByRole('heading', { name: 'Algebra' })).toBeNull()
+})
+
+it.each([
+  ['a refused payment', [{ paymentStatus: 'REJECTED' }]],
+  ['no order', []],
+])('My Learning with %s is as before', async (_, rows) => {
+  orders(...rows)
+  learning()
+  expect(await screen.findByText('You have no courses yet')).toBeVisible()
+  expect(await screen.findByRole('heading', { name: 'Algebra' })).toBeVisible()
+  expect(screen.queryByText(/admin reviews/)).toBeNull()
+})
+
+it('My Learning does not say a course is still to come when the student has it', async () => {
+  orders({ paymentStatus: 'ON_HOLD' })
+  learning(['c1'])
+  expect(await screen.findByText('Your courses')).toBeVisible()
+  expect(await screen.findByRole('heading', { name: 'Botany' })).toBeVisible()
+  expect(screen.queryByText(/admin reviews/)).toBeNull()
+})
+
+it('the orders list says it above the list', async () => {
+  orders({ paymentStatus: 'ON_HOLD' })
+  show(<OrdersPage />)
+  const message = await screen.findByText(WAITS)
+  const table = await screen.findByRole('table')
+  expect(message.compareDocumentPosition(table)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+  expect(screen.queryByText('Resume payment')).toBeNull()
+})
+
+it.each([
+  ['a refused payment', [{ paymentStatus: 'REJECTED' }], 'Resume payment'],
+  ['a paid order', [{ status: 'PAID', paymentStatus: 'ON_HOLD' }], 'View'],
+  ['no order', [], 'No orders yet'],
+])('the orders list with %s has no such message', async (_, rows, shown) => {
+  orders(...rows)
+  show(<OrdersPage />)
+  expect((await screen.findAllByText(shown))[0]).toBeVisible()
+  expect(screen.queryByText(/admin reviews/)).toBeNull()
+})
+
+it('a refused payment: the order offers to pay again and promises no course', async () => {
+  order('REJECTED', null)
+  expect(await screen.findByText('Resume payment')).toBeVisible()
+  expect(screen.queryByText(/admin reviews/)).toBeNull()
 })

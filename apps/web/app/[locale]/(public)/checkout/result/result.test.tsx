@@ -13,7 +13,7 @@ jest.mock('@/i18n/navigation', () => ({
   ),
 }))
 
-const show = (status: Order['status'], payment: string) => {
+const show = (status: Order['status'], payment: string, over = {}) => {
   jest.mocked(getOrder).mockResolvedValue({
     id: 'o1',
     orderNo: 'ORD-1',
@@ -21,7 +21,7 @@ const show = (status: Order['status'], payment: string) => {
     courseSlug: 'algebra',
     courseTitle: 'Algebra',
     totalAmount: '1000.00',
-    payments: [{ status: payment, method: 'BKASH' }],
+    payments: [{ status: payment, method: 'BKASH', ...over }],
   } as unknown as Order)
   render(
     <NextIntlClientProvider locale="en" messages={messages}>
@@ -50,4 +50,17 @@ it('a paid order opens at once and says nothing about a review', async () => {
     '/learn/algebra',
   )
   expect(screen.queryByText(/admin reviews/)).toBeNull()
+})
+
+it('a held SSLCommerz payment that was refused: no course is promised, and no empty reason', async () => {
+  show('PENDING', 'REJECTED', { method: 'SSLCOMMERZ', requiresReview: true, failureReason: null })
+  expect(
+    await screen.findByRole('heading', { name: 'We could not confirm your payment' }),
+  ).toBeVisible()
+  expect(screen.queryByText(/admin reviews|No money was taken|Reason/)).toBeNull()
+})
+
+it('a refused bKash payment gives the reason', async () => {
+  show('PENDING', 'FAILED', { failureReason: 'Wrong amount' })
+  expect(await screen.findByText('Reason: Wrong amount')).toBeVisible()
 })

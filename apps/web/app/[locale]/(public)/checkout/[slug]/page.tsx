@@ -10,7 +10,6 @@ import { getCourse } from '@/lib/api/endpoints/catalog'
 import {
   checkCoupon,
   createOrder,
-  myOrders,
   paymentMethods,
   payOrder,
   type PaymentMethod,
@@ -31,6 +30,8 @@ import { TrackEvent } from '@/features/catalog/track-event'
 import { PixelEvent } from '@/components/meta-pixel'
 import { coursePixel, pixelEvent } from '@/lib/meta-pixel'
 import { useOwned } from '@/features/catalog/use-owned'
+import { usePendingOrders } from '@/features/checkout/in-review'
+import { inReview } from '@/features/checkout/outcome'
 import type { CourseDetail } from '@/lib/api/types'
 import { useMountTime } from '@/features/auth/countdown'
 
@@ -59,16 +60,13 @@ function Checkout({ course, reload }: { course: CourseDetail; reload: () => void
   const { user } = useSession()
   const wantsCoupon = useSearchParams().get('coupon') === '1'
   const enrollment = useOwned().get(course.id)
-  const pendingOrders = useQuery({
-    queryKey: ['commerce', 'myOrders', { status: 'PENDING' }],
-    queryFn: () => myOrders({ status: 'PENDING', pageSize: 50 }),
-  })
-  const pending = pendingOrders.data?.items.find(
+  const pendingOrders = usePendingOrders()
+  const pending = pendingOrders.find(
     (o) => o.courseId === course.id && Date.parse(o.expiresAt) > now,
   )
   // Sent and waiting for an admin (manual bKash): the order stays open however long that takes.
-  const underReview = pendingOrders.data?.items.find(
-    (o) => o.courseId === course.id && o.paymentStatus === 'ON_HOLD',
+  const underReview = pendingOrders.find(
+    (o) => o.courseId === course.id && inReview(o.status, o.paymentStatus),
   )
   const methods = useQuery({ queryKey: ['commerce', 'methods'], queryFn: paymentMethods })
   const choices: PaymentMethod[] = [
@@ -107,7 +105,7 @@ function Checkout({ course, reload }: { course: CourseDetail; reload: () => void
       // Nothing to pay (free course or a full coupon): a Lead, with the id the server's copy has.
       if (order.status === 'PAID' && !Number(order.totalAmount))
         pixelEvent('Lead', coursePixel({ ...course, price: 0 }), `lead-${order.id}`)
-      if (order.status === 'PAID' || order.payments.at(-1)?.status === 'ON_HOLD')
+      if (order.status === 'PAID' || inReview(order.status, order.payments.at(-1)?.status))
         return { done: order.id }
       if (method === 'BKASH') return { bkash: order.id }
       keys.current.pay ??= newIdempotencyKey()

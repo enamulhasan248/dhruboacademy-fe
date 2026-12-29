@@ -14,6 +14,7 @@ import { DataTable } from '@/components/ui/table'
 import { QueryView } from '@/components/ui/query-view'
 import { Logo } from '@/components/kit/course-bits'
 import { useMountTime } from '@/features/auth/countdown'
+import { inReview } from '@/features/checkout/outcome'
 
 // The night sky's star trails round the logo, on the printed receipt: radius, length and start (of 100), colour.
 // The inner ones stop above the order number.
@@ -44,7 +45,7 @@ export default function OrderPage() {
   return (
     <QueryView query={q}>
       {(o) => {
-        const checking = o.payments.at(-1)?.status === 'ON_HOLD' // by an admin: nothing to pay
+        const checking = inReview(o.status, o.payments.at(-1)?.status) // nothing to pay
         const live = o.status === 'PENDING' && !checking && Date.parse(o.expiresAt) > now
         return (
           <div className="flex flex-col gap-5 print:px-6 print:[print-color-adjust:exact]">
