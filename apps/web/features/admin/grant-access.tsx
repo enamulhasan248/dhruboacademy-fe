@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/display'
 import { SelectField, TextField } from '@/components/ui/form'
 import { grantAccess, grantCourses, grantStudents } from '@/lib/api/endpoints/admin'
 import type { Id } from '@/lib/api/types'
+import { useErrorMessage } from '@/lib/api/use-error-message'
 
 type Student = Awaited<ReturnType<typeof grantStudents>>[number]
 type Course = Awaited<ReturnType<typeof grantCourses>>[number]
@@ -28,6 +29,7 @@ export function GrantAccessDialog({
 }) {
   const t = useTranslations('admin.enrollments')
   const s = useTranslations('status')
+  const errorMessage = useErrorMessage()
   const qc = useQueryClient()
   const [who, setWho] = useState('')
   const [pickedStudent, setPickedStudent] = useState<Student | null>(null)
@@ -63,7 +65,11 @@ export function GrantAccessDialog({
       body={t('grantBody')}
       onConfirm={async (reason) => {
         await grantAccess(chosen!.id, course!.id, reason)
-        await qc.invalidateQueries({ queryKey: ['admin', 'enrollments'] })
+        await Promise.all(
+          ['enrollments', 'userHistory'].map((k) =>
+            qc.invalidateQueries({ queryKey: ['admin', k] }),
+          ),
+        )
       }}
     >
       {student ? (
@@ -82,6 +88,8 @@ export function GrantAccessDialog({
           />
           <SelectField
             label={t('student')}
+            error={found.error ? errorMessage(found.error) : undefined}
+            hint={found.data?.length === 0 ? t('noStudent') : undefined}
             value={pickedStudent?.id ?? ''}
             onChange={(e) =>
               setPickedStudent(studentList.find((u) => u.id === e.target.value) ?? null)
@@ -102,6 +110,8 @@ export function GrantAccessDialog({
       />
       <SelectField
         label={t('course')}
+        error={courses.error ? errorMessage(courses.error) : undefined}
+        hint={courses.data?.length === 0 ? t('noCourse') : undefined}
         value={course?.id ?? ''}
         onChange={(e) => setCourse(courseList.find((x) => x.id === e.target.value) ?? null)}
         options={[

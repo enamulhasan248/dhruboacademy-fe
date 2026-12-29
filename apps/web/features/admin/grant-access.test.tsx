@@ -31,7 +31,9 @@ function show(student?: { id: string; fullName: string }) {
   const onClose = jest.fn()
   render(
     <NextIntlClientProvider locale="en" messages={messages}>
-      <QueryClientProvider client={new QueryClient()}>
+      <QueryClientProvider
+        client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+      >
         <GrantAccessDialog open onClose={onClose} student={student} />
       </QueryClientProvider>
     </NextIntlClientProvider>,
@@ -100,4 +102,33 @@ it('stays open and says so when the course is already open', async () => {
     'This course is already open on this account.',
   )
   expect(onClose).not.toHaveBeenCalled()
+})
+
+it('grants a picked course to a given student', async () => {
+  show({ id: 's9', fullName: 'Rafi' })
+  await screen.findByRole('option', { name: 'Algebra' })
+  await userEvent.selectOptions(courseSelect(), 'c1')
+  await userEvent.type(screen.getByRole('textbox', { name: /reason/i }), 'Scholarship')
+  await userEvent.click(confirm())
+  expect(grantAccess).toHaveBeenCalledTimes(1)
+  expect(grantAccess).toHaveBeenCalledWith('s9', 'c1', 'Scholarship')
+})
+
+it('says when no student is found', async () => {
+  jest.mocked(grantStudents).mockResolvedValue([])
+  show()
+  await userEvent.type(studentSearch(), 'm')
+  expect(screen.queryByText('No active student found.')).toBeNull()
+  await userEvent.type(studentSearch(), 'i')
+  expect(await screen.findByText('No active student found.')).toBeInTheDocument()
+})
+
+it('shows a failed student search and keeps Confirm disabled', async () => {
+  jest
+    .mocked(grantStudents)
+    .mockRejectedValue(new ApiError(500, { code: 'INTERNAL_ERROR' } as never))
+  show()
+  await userEvent.type(studentSearch(), 'mi')
+  expect(await screen.findByText(messages.errors.INTERNAL_ERROR)).toBeInTheDocument()
+  expect(confirm()).toBeDisabled()
 })

@@ -1724,6 +1724,8 @@
       "grantBody": "Opens the course for this student without an order. No payment is recorded. If they paid another way, write it in the reason.",
       "findStudent": "Find a student by name or email",
       "findCourse": "Find a course",
+      "noStudent": "No active student found.",
+      "noCourse": "No course found.",
       "revokeTitle": "Revoke {name}’s access to {course}?",
       "revokeBody": "They lose access at once. Payments are not refunded by this."
     },
