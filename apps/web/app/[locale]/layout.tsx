@@ -7,7 +7,8 @@ import { Suspense } from 'react'
 import { MetaPixel } from '@/components/meta-pixel'
 import { Providers } from '@/components/providers'
 import { routing } from '@/i18n/routing'
-import { marketing } from '@/lib/api/public'
+import { facts, marketing } from '@/lib/api/public'
+import { FactsProvider } from '@/lib/facts'
 import '../globals.css'
 
 /** Gabarito was drawn for a learning platform; Anek for Bangla. */
@@ -41,7 +42,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
   const { locale } = await params
   if (!hasLocale(routing.locales, locale)) notFound()
   const t = await getTranslations('common')
-  const { pixelId } = await marketing()
+  const [{ pixelId }, siteFacts] = await Promise.all([marketing(), facts()])
 
   return (
     <html lang={locale} className={`${gabarito.variable} ${anek.variable}`}>
@@ -53,7 +54,9 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
           {t('skipToContent')}
         </a>
         <NextIntlClientProvider>
-          <Providers>{children}</Providers>
+          <FactsProvider value={siteFacts}>
+            <Providers>{children}</Providers>
+          </FactsProvider>
           <Suspense fallback={null}>
             <MetaPixel id={pixelId} />
           </Suspense>

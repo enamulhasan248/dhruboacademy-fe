@@ -8,7 +8,14 @@ import {
 } from './endpoints/catalog'
 import { isApiError } from './errors'
 import { listReviews } from './endpoints/community'
-import { getMarketing, getSitePage, type SiteContent, type SitePageId } from './endpoints/site'
+import {
+  getFacts,
+  getMarketing,
+  getSitePage,
+  type SiteContent,
+  type SitePageId,
+} from './endpoints/site'
+import type { SiteFacts } from './types'
 import { getCarousel, shownSlides } from '@/features/site/carousel'
 import { getHomePage, withRequired } from '@/features/site/home-page'
 
@@ -139,6 +146,20 @@ export async function marketing() {
   return getMarketing().catch(() => {
     cacheLife({ stale: 60, revalidate: 60, expire: 3600 })
     return { origin: null, pixelId: null, domainCode: '', googleCode: '' }
+  })
+}
+
+/**
+ * Refund period and payment methods, tagged `site:facts` (the API sends it when either setting changes). Every page
+ * reads this too: on a failure it is null, no page promises anything, and it is tried again after a minute.
+ */
+export async function facts(): Promise<SiteFacts | null> {
+  'use cache'
+  cacheLife(LIFE)
+  cacheTag('site:facts')
+  return getFacts().catch(() => {
+    cacheLife({ stale: 60, revalidate: 60, expire: 3600 })
+    return null
   })
 }
 

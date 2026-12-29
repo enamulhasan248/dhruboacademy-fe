@@ -20,7 +20,16 @@ export const searchCourses = (q: string, query: Omit<CourseQuery, 'q'> = {}) =>
 /** Hashtags on published courses, most used first. */
 export const listHashtags = () => request<{ tag: string; courses: number }[]>('/hashtags')
 
-export const getCourse = (slug: string) => request<CourseDetail>(`/courses/${enc(slug)}`)
+/** What an API from before the public details leaves out (be rolled back under this web). */
+const NO_DETAILS: Pick<CourseDetail, 'offlineStudents' | 'includes' | 'faq'> = {
+  offlineStudents: 0,
+  includes: [],
+  faq: [],
+}
+export const getCourse = async (slug: string) => ({
+  ...NO_DETAILS,
+  ...(await request<CourseDetail>(`/courses/${enc(slug)}`)),
+})
 
 export const getCourseOutline = (slug: string) =>
   request<OutlineNode[]>(`/courses/${enc(slug)}/outline`)

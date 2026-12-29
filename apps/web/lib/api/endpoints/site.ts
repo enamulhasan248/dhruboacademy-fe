@@ -1,5 +1,5 @@
 import { request } from '../client'
-import type { Id, IsoDate } from '../types'
+import type { Id, IsoDate, SiteFacts } from '../types'
 import type { PresignedUpload } from './community'
 
 // Site pages (W3-28…30, NEW): admins edit the text and images of /about and /contact; layout stays fixed.
@@ -94,6 +94,9 @@ export const getMarketing = () =>
     domainCode: string
     googleCode: string
   }>('/marketing')
+
+/** Public: the refund period and the payment methods that are switched on. */
+export const getFacts = () => request<SiteFacts>('/facts')
 
 export const adminSitePages = () => request<SitePageRow[]>('/admin/site-pages')
 export const adminSitePage = <P extends SitePageId>(page: P) =>

@@ -9,6 +9,7 @@ import { getNode, type ProgressNode } from '@/lib/api/endpoints/learning'
 import { isApiError } from '@/lib/api/errors'
 import { canPreview, isStaff } from '@/lib/auth/permissions'
 import { useSession } from '@/lib/auth/session'
+import { useFacts } from '@/lib/facts'
 import { useFormat } from '@/lib/format/use-format'
 import { ButtonLink } from '@/components/ui/button'
 import { Banner, PageSkeleton } from '@/components/ui/display'
@@ -65,7 +66,9 @@ function Preview({
   nodeId: string
 }) {
   const t = useTranslations('preview')
+  const c = useTranslations('common')
   const f = useFormat()
+  const refundDays = useFacts()?.refundDays
   const { status, user } = useSession()
   const staff = isStaff(user)
   // Admins and the course's teachers can open every lesson from here; other teachers only free ones.
@@ -166,6 +169,7 @@ function Preview({
             : free
               ? t('lockedFree')
               : t('lockedBody', { n: course.counts.lessons, price: f.money(course.price) })}
+          {!staff && !free && !!refundDays && ` ${c('refundWithin', { days: refundDays })}`}
         </p>
       </Dialog>
     </LearnShell>

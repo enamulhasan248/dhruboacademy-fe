@@ -1,5 +1,5 @@
 /** @jest-environment node */
-import { cacheTag } from 'next/cache'
+import { cacheLife, cacheTag } from 'next/cache'
 import { getCarousel } from '@/features/site/carousel'
 import {
   getCourse,
@@ -8,10 +8,12 @@ import {
   listCourses,
   listTeachers,
 } from './endpoints/catalog'
-import { catalog, course, homeCarousel, teacher, teachers } from './public'
+import { getFacts } from './endpoints/site'
+import { catalog, course, facts, homeCarousel, teacher, teachers } from './public'
 
 jest.mock('next/cache', () => ({ cacheTag: jest.fn(), cacheLife: jest.fn() }))
 jest.mock('./endpoints/catalog')
+jest.mock('./endpoints/site')
 jest.mock('@/features/site/carousel', () => ({
   ...jest.requireActual('@/features/site/carousel'),
   getCarousel: jest.fn(),
@@ -71,5 +73,17 @@ test('the home carousel takes the subject from the catalogue, none for a course 
   expect(shown!.slides.map((s) => s.drawn)).toEqual([
     { id: 'c1', subject },
     { id: 'c2', subject: null },
+  ])
+})
+
+test('the site facts have their own tag; a failure gives null and is tried again after a minute', async () => {
+  const live = { refundDays: 5, methods: ['bkash' as const] }
+  jest.mocked(getFacts).mockResolvedValueOnce(live)
+  await expect(facts()).resolves.toEqual(live)
+  expect(cacheTag).toHaveBeenCalledWith('site:facts')
+  jest.mocked(getFacts).mockRejectedValueOnce(new Error('down'))
+  await expect(facts()).resolves.toBeNull()
+  expect(jest.mocked(cacheLife).mock.lastCall).toEqual([
+    expect.objectContaining({ revalidate: 60 }),
   ])
 })

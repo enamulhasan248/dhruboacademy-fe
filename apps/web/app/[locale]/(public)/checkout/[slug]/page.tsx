@@ -173,25 +173,32 @@ function Checkout({ course, reload }: { course: CourseDetail; reload: () => void
                 </Button>
               ),
             }
-          : underReview
-            ? {
-                tone: 'info',
-                text: t('underReview', { no: underReview.orderNo }),
-                action: (
-                  <ButtonLink
-                    size="sm"
-                    variant="dark"
-                    href={{ pathname: '/checkout/result', query: { order: underReview.id } }}
-                  >
-                    {t('seeStatus')}
-                  </ButtonLink>
-                ),
-              }
-            : errCode === 'PAYMENT_ATTEMPTS_EXCEEDED'
-              ? { tone: 'error', text: errorMessage(pay.error) }
-              : null
+          : errCode === 'PAYMENT_ATTEMPTS_EXCEEDED'
+            ? { tone: 'error', text: errorMessage(pay.error) }
+            : null
 
   if (redirecting) return <RedirectScreen />
+  // Paid already: no price, no payment method, no pay button.
+  if (underReview && enrollment?.status !== 'ACTIVE')
+    return (
+      <Section>
+        <h1 className="page-title">{course.title}</h1>
+        <Banner
+          tone="info"
+          actions={
+            <ButtonLink
+              size="sm"
+              variant="dark"
+              href={{ pathname: '/checkout/result', query: { order: underReview.id } }}
+            >
+              {t('seeStatus')}
+            </ButtonLink>
+          }
+        >
+          {t('underReview', { no: underReview.orderNo })}
+        </Banner>
+      </Section>
+    )
   return (
     <Section>
       <TrackEvent name="checkout_start" courseId={course.id} />
@@ -355,7 +362,7 @@ function Checkout({ course, reload }: { course: CourseDetail; reload: () => void
         </Card>
       </div>
       {!free && method && (
-        <p className="text-base text-muted">{t(method === 'BKASH' ? 'noteBkash' : 'note')}</p>
+        <p className="text-base">{t(method === 'BKASH' ? 'noteBkash' : 'note')}</p>
       )}
     </Section>
   )

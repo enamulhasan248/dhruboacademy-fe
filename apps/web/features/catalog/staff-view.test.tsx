@@ -45,6 +45,7 @@ const course = {
   price: '1000.00',
   status: 'PUBLISHED',
   counts: { lessons: 1, pdfs: 0, quizzes: 0 },
+  includes: [],
 } as unknown as CourseDetail
 const outline = [
   { id: 'n1', nodeType: 'LESSON', isFreePreview: true, children: [] },

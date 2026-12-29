@@ -185,7 +185,7 @@ function Pay({ order: o, account }: { order: Order; account: BkashAccount | null
               {t('submit')}
             </Button>
           </form>
-          <p className="text-sm text-muted">{t('after')}</p>
+          <p className="text-base">{t('after')}</p>
         </Card>
       </div>
     </>

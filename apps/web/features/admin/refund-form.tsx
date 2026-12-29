@@ -15,7 +15,7 @@ import { Segmented, Switch, TextArea, TextField } from '@/components/ui/form'
 
 /**
  * W3-12 create refund: remaining amount, method, reference (manual), revoke switch, window override with reason.
- * The DB enforces the paid limit, the 7-day window and the reference; this form only makes them visible.
+ * The DB enforces the paid limit, the refund window and the reference; this form only makes them visible.
  */
 export function RefundForm({ order, onDone }: { order: AdminOrder; onDone: () => void }) {
   const t = useTranslations('admin.refund')

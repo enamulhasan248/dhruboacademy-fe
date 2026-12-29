@@ -1,9 +1,10 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
+import { useFormatter, useTranslations } from 'next-intl'
 import type { CourseDetail, OutlineNode } from '@/lib/api/types'
 import { canAccess, canPreview, courseRole, isStaff } from '@/lib/auth/permissions'
 import { useSession } from '@/lib/auth/session'
+import { METHOD_NAMES, useFacts } from '@/lib/facts'
 import { ButtonLink, TextLink } from '@/components/ui/button'
 import { Banner, Label, ProgressBar } from '@/components/ui/display'
 import { Icon } from '@/components/ui/icon'
@@ -34,7 +35,8 @@ const checkoutHref = (slug: string, anonymous: boolean, coupon?: boolean) => {
 export function BuyBox({ course, outline }: { course: CourseDetail; outline: OutlineNode[] }) {
   const t = useTranslations('course')
   const c = useTranslations('common')
-  const h = useTranslations('home')
+  const format = useFormatter()
+  const facts = useFacts()
   const v = useVariant(course)
   const firstFree = flatItems(outline).find((n) => n.isFreePreview)?.id
   if (v.kind === 'enrolled') {
@@ -92,9 +94,11 @@ export function BuyBox({ course, outline }: { course: CourseDetail; outline: Out
     lessons > 0 && c('lessonsCount', { n: lessons }),
     pdfs > 0 && c('pdfCount', { n: pdfs }),
     quizzes > 0 && c('quizCount', { n: quizzes }),
-    t('lifetime'),
-    !free && t('refund'),
-    !free && h('trust1Body'),
+    ...course.includes,
+    !free && !!facts?.refundDays && t('refund', { days: facts.refundDays }),
+    !free &&
+      !!facts?.methods.length &&
+      t('payIn', { methods: format.list(facts.methods.map((m) => METHOD_NAMES[m])) }),
   ].filter((x) => x !== false)
   return (
     <div className="flex flex-col gap-4">
@@ -130,8 +134,8 @@ export function BuyBox({ course, outline }: { course: CourseDetail; outline: Out
       <div className="flex flex-col gap-3 border-t border-line pt-4">
         <h2 className="text-xl">{t('includes')}</h2>
         <ul className="grid gap-2.5 sm:max-lg:grid-cols-2">
-          {includes.map((text) => (
-            <li key={text} className="flex items-start gap-2.5 text-base">
+          {includes.map((text, i) => (
+            <li key={i} className="flex items-start gap-2.5 text-base">
               <Icon name="check" size={18} className="mt-0.5" />
               {text}
             </li>

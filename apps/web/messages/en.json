@@ -20,6 +20,7 @@
     "vsPrevious": "vs previous period",
     "home": "Dhrubo Academy home",
     "free": "Free",
+    "refundWithin": "Refunds are possible within {days, plural, one {# day} other {# days}} of purchase.",
     "languageShort": {
       "en": "EN",
       "bn": "বাংলা"
@@ -150,7 +151,7 @@
     "STATUS_REASON_REQUIRED": "Please give a reason.",
     "GRANT_FORBIDDEN": "You can’t grant access.",
     "REFUND_EXCEEDS_PAID": "The refund is more than what is left to refund.",
-    "REFUND_WINDOW_CLOSED": "The 7-day refund window has passed. Add an override reason to continue.",
+    "REFUND_WINDOW_CLOSED": "The refund window has passed. Add an override reason to continue.",
     "REFUND_REF_REQUIRED": "Enter the bKash or bank reference to complete a manual refund.",
     "REVIEW_REQUIRED": "This payment needs a review decision first.",
     "REVENUE_SHARE_OVERLAP": "Shares for this course would go over 100% or overlap in time.",
@@ -323,21 +324,7 @@
     "teachersTitle": "Meet the Teachers",
     "allTeachers": "All teachers",
     "reviewsTitle": "What HSC Science Students Say",
-    "trust1": "Secure payment",
-    "trust1Body": "Pay in BDT, for example with bKash",
-    "trust2": "Lifetime access",
-    "trust2Body": "Buy once, learn forever",
-    "trust3": "7-day refund window",
-    "trust3Body": "Ask support within 7 days",
     "faqTitle": "FAQ",
-    "faq1": "When do I get access after paying?",
-    "faq1Body": "Access starts only after our server confirms the payment — usually within seconds.",
-    "faq2": "Can I get a refund?",
-    "faq2Body": "Yes, within 7 days. Contact support and our team will process it.",
-    "faq3": "Which languages are courses taught in?",
-    "faq3Body": "Each course is taught in one language, shown by the badge on every card. The interface switches between English and বাংলা.",
-    "faq4": "Can I preview before buying?",
-    "faq4Body": "Yes. Lessons marked Preview open without an account.",
     "ctaTitle": "Start with a free preview.",
     "ctaBody": "Create an account in a minute. No phone number needed.",
     "signup": "Sign up",
@@ -447,15 +434,14 @@
     "teachers": "Teachers",
     "reviews": "Student reviews",
     "noReviews": "No reviews yet. Students can rate the course after they enroll.",
-    "lifetime": "Lifetime access",
-    "lifetimeBody": "Learn as long as the course exists.",
-    "refund": "7-day refund",
+    "refund": "{days}-day refund",
+    "payIn": "Pay in BDT with {methods}",
+    "offline": "{n, plural, one {# student} other {# students}} taught in offline batches",
     "related": "Related courses",
     "buyBox": "Buy this course",
     "buyNow": "Buy now",
     "enrollFree": "Enroll for free",
     "haveCoupon": "Have a coupon?",
-    "buyNote": "Lifetime access · 7-day refund window",
     "resume": "Resume",
     "goToCourse": "Go to course",
     "percentDone": "{n}% done",
@@ -474,7 +460,7 @@
     "staffBanner": "Teachers can open the free preview lessons of other teachers’ courses.",
     "buy": "Buy now",
     "lockedTitle": "This lesson is locked",
-    "lockedBody": "Unlock all {n, plural, one {# lesson} other {# lessons}} for {price}. Lifetime access, 7-day refund window.",
+    "lockedBody": "Unlock all {n, plural, one {# lesson} other {# lessons}} for {price}.",
     "lockedFree": "Enroll for free to open every lesson.",
     "login": "Log in",
     "backToCourse": "Course page"
@@ -519,7 +505,7 @@
           "Using the content",
           "Course material is for your personal learning. Do not share, resell or publish it."
         ],
-        ["Refunds", "You can ask for a refund within 7 days of buying. See the refund policy."],
+        ["Refunds", "Refunds follow our refund policy."],
         [
           "Changes",
           "We may update these terms. We will show the date of the latest change on this page."
@@ -550,11 +536,12 @@
     },
     "refund": {
       "title": "Refund policy",
-      "lead": "Refunds are possible within 7 days of purchase.",
+      "lead": "Refunds are possible for a limited time after purchase.",
+      "none": "We do not offer refunds at the moment.",
       "sections": [
         [
           "How to ask",
-          "Write to support with your order number (for example ORD-2026-000123) within 7 days of buying."
+          "Write to support with your order number (for example ORD-2026-000123) within the refund period."
         ],
         [
           "What happens next",
@@ -732,7 +719,7 @@
     "noAttempts": "No payment was started for this order.",
     "time": "Time",
     "refunds": "Refunds",
-    "help": "Need help? Write to support@dhruboacademy.com. Refunds are possible within 7 days of purchase."
+    "help": "Need help? Write to support@dhruboacademy.com."
   },
   "checkout": {
     "title": "Checkout",
@@ -743,7 +730,7 @@
     "price": "Price",
     "discount": "Discount ({code})",
     "total": "Total",
-    "consent": "I agree to the <terms>Terms</terms> and the <refund>7-day refund policy</refund>",
+    "consent": "I agree to the <terms>Terms</terms> and the <refund>refund policy</refund>",
     "pay": "Pay with SSLCommerz",
     "enrollFree": "Enroll for free",
     "wait": "Please wait…",
@@ -764,9 +751,9 @@
     "methodBkash": "bKash",
     "methodSslcommerz": "SSLCommerz (cards and mobile banking)",
     "payBkash": "Continue to bKash payment",
-    "noteBkash": "You send the money with bKash, then give us the transaction ID. The course opens once our team approves the payment.",
+    "noteBkash": "You send the money with bKash, then give us the transaction ID. Your course will be available after an admin reviews and approves your payment. We will email you when it opens.",
     "noMethods": "Payments are not available right now. Please try again later.",
-    "underReview": "We are checking your payment for this course ({no}). You don’t need to pay again.",
+    "underReview": "We received your payment ({no}). Your course will be available after an admin reviews and approves it. You don’t need to pay again.",
     "seeStatus": "See status"
   },
   "result": {
@@ -800,8 +787,8 @@
       "body": "You cancelled the payment. Your order is saved for a short time."
     },
     "review": {
-      "title": "We’re checking your payment",
-      "body": "{course} · {amount} · {no}. Our team is checking it and will email you. You don’t need to pay again."
+      "title": "Payment received. Waiting for review",
+      "body": "{course} · {amount} · {no}. Your course will be available after an admin reviews and approves your payment. We will email you when it opens. You don’t need to pay again."
     },
     "expired": {
       "title": "This order expired",
@@ -1776,7 +1763,7 @@
       "reason": "Reason",
       "revoke": "End access",
       "revokeHint": "Usual for a full refund.",
-      "override": "Override the 7-day window",
+      "override": "Override the refund window",
       "overrideHint": "The order is older than the refund window.",
       "overrideReason": "Why the exception?",
       "create": "Create refund",
@@ -2644,7 +2631,7 @@
       "links": "Links (untick to hide)",
       "showLink": "Show {name}",
       "linkText": "Link text for {page}",
-      "pay": "Show payment partners (bKash, Nagad, SSLCommerz)",
+      "pay": "Show the payment methods that are switched on",
       "payNote": "Line under the payment partners",
       "copy": "Copyright line (“All rights reserved by TrevioIT” is added after it)",
       "preview": "Live preview",
@@ -2776,7 +2763,7 @@
     "transactionIdHint": "It is in the bKash message and in your bKash statement.",
     "transactionIdInvalid": "Enter the transaction ID exactly as bKash shows it: letters and numbers only.",
     "submit": "Send for review",
-    "after": "Our team checks the payment and approves it. You get an email when your course is open.",
+    "after": "Your course will be available after an admin reviews and approves your payment. We will email you when it opens.",
     "rejected": "We could not confirm your last payment. Reason: {reason}",
     "off": "bKash payments are not available right now. If you have already sent the money, contact us before you pay again.",
     "expired": "This order has expired. If you have already sent the money, don’t pay again: start a new checkout and use the same transaction ID.",
