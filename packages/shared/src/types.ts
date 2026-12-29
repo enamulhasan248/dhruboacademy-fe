@@ -223,6 +223,15 @@ export interface CourseQuery {
   pageSize?: number
 }
 
+// ---- Site facts ----
+/** GET /facts, public. Never carries the bKash number or any other setting. */
+export interface SiteFacts {
+  /** 0 = no refunds. */
+  refundDays: number
+  /** Only what is switched on. */
+  methods: ('bkash' | 'sslcommerz')[]
+}
+
 // ---- Learning ----
 export interface MyEnrollment {
   courseId: Id
