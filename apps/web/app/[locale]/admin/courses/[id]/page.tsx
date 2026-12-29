@@ -29,7 +29,7 @@ import { Tabs } from '@/components/ui/tabs'
 import { QueryView } from '@/components/ui/query-view'
 import { CouponTable } from '@/features/studio/coupon-form'
 import { PriceForm } from '@/features/studio/price-form'
-import { PublicDetails } from '@/features/admin/public-details'
+import { PublicDetails, type PublicDetailsDraft } from '@/features/admin/public-details'
 import { AuditList } from '@/features/studio/audit-list'
 
 /** W3-06: course detail with Public details / Team / Students / Orders / Pricing and coupons / Reviews / History; change admin; unpublish. */
@@ -44,6 +44,7 @@ export default function AdminCoursePage() {
   const [next, setNext] = useState('')
   const [search, setSearch] = useState('')
   const [unpub, setUnpub] = useState(false)
+  const draft = useState<PublicDetailsDraft>(null)
   const q = useQuery({ queryKey: ['admin', 'course', id], queryFn: () => adminCourse(id) })
   const found = useQuery({
     queryKey: ['admin', 'teacherSearch', search],
@@ -101,6 +102,7 @@ export default function AdminCoursePage() {
                         content: () => (
                           <PublicDetails
                             course={course}
+                            draft={draft}
                             onSaved={(x) => {
                               qc.setQueryData(['admin', 'course', id], x)
                               qc.invalidateQueries({ queryKey: ['admin', 'courses'] })

@@ -2,7 +2,7 @@
 
 import { useMutation } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
-import { useState } from 'react'
+import { useState, type Dispatch, type SetStateAction } from 'react'
 import { toast } from 'sonner'
 import { savePublicDetails, type AdminCourse } from '@/lib/api/endpoints/admin'
 import { fieldErrors } from '@/lib/api/errors'
@@ -16,6 +16,7 @@ import { SubjectSelect } from '@/features/studio/subject-select'
 const MAX = { offline: 100_000, includes: 6, line: 80, faq: 10, q: 120, a: 400 } as const
 
 const formOf = (c: AdminCourse) => ({
+  id: c.id,
   lockVersion: c.lockVersion,
   subjectId: c.subjectId,
   offline: String(c.offlineStudents),
@@ -23,39 +24,48 @@ const formOf = (c: AdminCourse) => ({
   faq: c.faq,
 })
 type Form = ReturnType<typeof formOf>
+/** State of the page, so what is typed outlives the tab: `useState<PublicDetailsDraft>(null)`. */
+export type PublicDetailsDraft = Form | null
 
 /** What the course page says besides the teacher's own text: subject, offline students, extra lines, questions. */
 export function PublicDetails({
   course,
+  draft: [draft, setDraft],
   onSaved,
 }: {
   course: AdminCourse
+  draft: [PublicDetailsDraft, Dispatch<SetStateAction<PublicDetailsDraft>>]
   onSaved: (c: AdminCourse) => unknown
 }) {
   const t = useTranslations('admin.publicDetails')
   const e = useTranslations('errors')
   const errorMessage = useErrorMessage()
   // Kept with the version it was typed on, so a change made meanwhile is refused and never overwritten.
-  const [typed, setTyped] = useState<Form | null>(null)
+  const typed = draft?.id === course.id ? draft : null
   const [tried, setTried] = useState(false)
   const v = typed ?? formOf(course)
-  const set = (change: Partial<Form>) => setTyped({ ...v, ...change })
+  const set = (change: Partial<Form>) => setDraft({ ...v, ...change })
   const setQuestion = (i: number, change: Partial<Form['faq'][number]>) =>
     set({ faq: v.faq.map((x, k) => (k === i ? { ...x, ...change } : x)) })
 
   const save = useMutation({
-    mutationFn: () =>
-      savePublicDetails(course.id, {
-        lockVersion: v.lockVersion,
-        subjectId: v.subjectId,
-        offlineStudents: Number(v.offline),
-        includes: v.includes.map((x) => x.trim()).filter(Boolean),
-        faq: v.faq.map(({ q, a }) => ({ q: q.trim(), a: a.trim() })).filter(({ q }) => q),
-      }),
-    onSuccess: (c) => {
+    mutationFn: (sent: PublicDetailsDraft) => {
+      const d = sent ?? formOf(course)
+      return savePublicDetails(course.id, {
+        lockVersion: d.lockVersion,
+        subjectId: d.subjectId,
+        offlineStudents: Number(d.offline),
+        includes: d.includes.map((x) => x.trim()).filter(Boolean),
+        faq: d.faq.map(({ q, a }) => ({ q: q.trim(), a: a.trim() })).filter(({ q }) => q),
+      })
+    },
+    onSuccess: (c, sent) => {
       toast.success(t('saved'))
       onSaved(c)
-      setTyped(null)
+      // Typed while the save was running: stays, on top of what was just saved.
+      setDraft((now) =>
+        now === sent ? null : now?.id === c.id ? { ...now, lockVersion: c.lockVersion } : now,
+      )
       setTried(false)
     },
   })
@@ -91,7 +101,7 @@ export function PublicDetails({
         onSubmit={(ev) => {
           ev.preventDefault()
           setTried(true)
-          if (!bad) save.mutate()
+          if (!bad) save.mutate(typed)
         }}
       >
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

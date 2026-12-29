@@ -1,13 +1,14 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { NextIntlClientProvider } from 'next-intl'
+import { useState } from 'react'
 import { adminSubjects, savePublicDetails, type AdminCourse } from '@/lib/api/endpoints/admin'
 import { studioSubjects } from '@/lib/api/endpoints/studio'
 import { ApiError } from '@/lib/api/errors'
 import type { SubjectRow } from '@/lib/api/types'
 import messages from '@/messages/en.json'
-import { PublicDetails } from './public-details'
+import { PublicDetails, type PublicDetailsDraft } from './public-details'
 
 let allowed: string[] = []
 jest.mock('@/lib/api/endpoints/admin')
@@ -35,13 +36,18 @@ const course = {
   faq: [],
 } as unknown as AdminCourse
 const onSaved = jest.fn()
+/** As the course page holds it. */
+function Details({ course }: { course: AdminCourse }) {
+  const draft = useState<PublicDetailsDraft>(null)
+  return <PublicDetails course={course} draft={draft} onSaved={onSaved} />
+}
 
 /** The form with its subjects loaded. */
 async function show(over: Partial<AdminCourse> = {}) {
   render(
     <NextIntlClientProvider locale="en" messages={messages}>
       <QueryClientProvider client={new QueryClient()}>
-        <PublicDetails course={{ ...course, ...over }} onSaved={onSaved} />
+        <Details course={{ ...course, ...over }} />
       </QueryClientProvider>
     </NextIntlClientProvider>,
   )
@@ -163,11 +169,30 @@ it('a stale save says so and keeps what was typed', async () => {
   expect(onSaved).not.toHaveBeenCalled()
 })
 
+it('text typed while a save is running stays, and the next save sends it with the new version', async () => {
+  let answer: (c: AdminCourse) => void = () => {}
+  jest.mocked(savePublicDetails).mockImplementationOnce(() => new Promise((r) => (answer = r)))
+  const user = await show()
+  const line = screen.getByLabelText('Line 1')
+  await user.type(line, ' A')
+  await user.click(save())
+  await user.type(line, ' B')
+  await act(async () => answer({ ...course, lockVersion: 4, includes: ['Lifetime access A'] }))
+  await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1))
+  expect(line).toHaveValue('Lifetime access A B')
+  await user.click(save())
+  await waitFor(() => expect(savePublicDetails).toHaveBeenCalledTimes(2))
+  expect(jest.mocked(savePublicDetails).mock.calls[1][1]).toMatchObject({
+    lockVersion: 4,
+    includes: ['Lifetime access A B'],
+  })
+})
+
 it('typed text keeps the version it was typed on, so a change made meanwhile is not overwritten', async () => {
   const at = (lockVersion: number) => (
     <NextIntlClientProvider locale="en" messages={messages}>
       <QueryClientProvider client={client}>
-        <PublicDetails course={{ ...course, lockVersion }} onSaved={onSaved} />
+        <Details course={{ ...course, lockVersion }} />
       </QueryClientProvider>
     </NextIntlClientProvider>
   )
