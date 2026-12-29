@@ -3,8 +3,7 @@
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import type { TeacherProfile } from '@/lib/api/types'
-import { subjectOf } from '@/lib/subjects'
-import { Button } from '@/components/ui/button'
+import { subjectsIn } from '@/lib/subjects'
 import { EmptyState } from '@/components/ui/display'
 import { Subjects, type SubjectFilter } from './subjects'
 import { MentorCard } from './teacher-card'
@@ -16,10 +15,15 @@ export function TeacherGrid({ teachers }: { teachers: TeacherProfile[] }) {
   const [f, setF] = useState<SubjectFilter>('all')
   const shown = teachers
     .map((x, tint) => ({ x, tint }))
-    .filter(({ x }) => f === 'all' || subjectOf(x.headline) === f)
+    .filter(({ x }) => f === 'all' || x.subjects.some((s) => s.slug === f))
   return (
     <div className="flex flex-col gap-12">
-      <Subjects label={c('all')} value={f} onChange={setF} omit={['ict']} />
+      <Subjects
+        subjects={subjectsIn(teachers.flatMap((x) => x.subjects))}
+        label={c('all')}
+        value={f}
+        onChange={setF}
+      />
       {shown.length ? (
         <ul className="grid grid-cols-2 gap-x-4 gap-y-9 sm:gap-x-7 lg:grid-cols-4 lg:gap-y-12">
           {shown.map(({ x, tint }) => (
@@ -29,10 +33,7 @@ export function TeacherGrid({ teachers }: { teachers: TeacherProfile[] }) {
           ))}
         </ul>
       ) : (
-        <EmptyState
-          title={t('noSubject')}
-          action={<Button onClick={() => setF('all')}>{t('showAll')}</Button>}
-        />
+        <EmptyState title={t('empty')} />
       )}
     </div>
   )

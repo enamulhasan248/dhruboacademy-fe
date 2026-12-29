@@ -59,7 +59,7 @@ export default function MyLearningPage() {
                 {last?.course && (
                   <div
                     data-theme="paper"
-                    style={{ background: groundOf(last.course.title) }}
+                    style={{ background: groundOf(last.course) }}
                     className="grid overflow-hidden rounded-glass sm:grid-cols-[1fr_minmax(0,44%)]"
                   >
                     <div className="flex min-w-0 flex-col items-start justify-between gap-8 p-6 sm:p-9">

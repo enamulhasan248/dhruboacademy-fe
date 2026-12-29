@@ -40,20 +40,21 @@ export function Thumb({
   course,
   className,
 }: {
-  course: Pick<CourseSummary, 'id' | 'title' | 'thumbnailUrl'>
+  course: Pick<CourseSummary, 'id' | 'subject' | 'thumbnailUrl'>
   className?: string
 }) {
   return (
     <div
       className={`poster aspect-video w-full shrink-0 rounded-glass ${className ?? ''}`}
-      style={{ background: groundOf(course.title) }}
+      style={{ background: groundOf(course) }}
     >
       {course.thumbnailUrl ? (
         // eslint-disable-next-line @next/next/no-img-element -- API image redirect (D-043)
         <img src={course.thumbnailUrl} alt="" loading="lazy" className="size-full object-cover" />
       ) : (
         <SubjectArt
-          title={course.title}
+          id={course.id}
+          subject={course.subject}
           className="absolute top-1/2 left-1/2 h-[104%] -translate-1/2"
         />
       )}

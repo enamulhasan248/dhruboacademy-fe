@@ -1,15 +1,14 @@
-import type { CourseSummary } from '@/lib/api/types'
-import { subjectOf, SUBJECTS, type SubjectId } from '@/lib/subjects'
+import type { CourseSummary, SubjectColour } from '@/lib/api/types'
+import { subjectsIn } from '@/lib/subjects'
 
 // The rules behind the filters of the courses page (W1-02): address ↔ filters, matching, sorting and counting.
 
-const SUBJECT_IDS = [...SUBJECTS.map((s) => s.id), 'other'] as const
 const PRICES = ['free', 'paid'] as const
 const HAS = ['videos', 'pdfs', 'quizzes'] as const
 export const SORTS = ['newest', 'price_asc', 'price_desc', 'students'] as const
 
-/** `other`: the title names none of the subjects. */
-export type Subject = SubjectId | 'other'
+/** A subject's slug, or `other`: courses without a subject. */
+export type Subject = string
 export type Price = (typeof PRICES)[number]
 export type Has = (typeof HAS)[number]
 export type Sort = (typeof SORTS)[number]
@@ -28,8 +27,10 @@ export interface Option<T> {
   value: T
   /** Courses this choice gives together with the other groups. */
   count: number
-  /** Mentors only: the other groups are named by their value. */
+  /** Mentors and subjects only: the other groups are named by their value. */
   name?: string
+  /** Subjects only. */
+  colour?: SubjectColour
 }
 export interface Options {
   subject: Option<Subject>[]
@@ -59,7 +60,7 @@ export function parseFilters(sp: URLSearchParams): Filters {
     list(key).flatMap((v) => oneOf(values, v) ?? [])
   return {
     q: sp.get('q')?.trim() ?? '',
-    subject: known('subject', SUBJECT_IDS),
+    subject: list('subject'),
     price: oneOf(PRICES, sp.get('price')),
     teacher: list('teacher'),
     has: known('has', HAS),
@@ -80,7 +81,13 @@ export function withFilters(sp: URLSearchParams, patch: Partial<Filters>): strin
   return next.size ? `?${next}` : ''
 }
 
-const subjectIn = (c: CourseSummary): Subject => subjectOf(c.title) ?? 'other'
+const subjectIn = (c: CourseSummary): Subject => c.subject?.slug ?? 'other'
+
+/** Without the subjects no course has now: an old link then shows the courses, not an empty page. */
+export function knownFilters(f: Filters, courses: CourseSummary[]): Filters {
+  const known = new Set(courses.map(subjectIn))
+  return { ...f, subject: f.subject.filter((s) => known.has(s)) }
+}
 
 function matches(c: CourseSummary, f: Filters): boolean {
   const tags = c.hashtags.map(fold)
@@ -124,12 +131,12 @@ export function optionsFor(courses: CourseSummary[], f: Filters): Options {
       .map(([v]) => v)
   }
   const names = new Map(courses.flatMap((c) => c.teachers.map((x) => [x.id, x.fullName])))
-  const subjects = new Set(courses.map(subjectIn))
+  const subjects: Omit<Option<Subject>, 'count'>[] = subjectsIn(courses.map((c) => c.subject)).map(
+    ({ slug, name, colour }) => ({ value: slug, name, colour }),
+  )
+  if (courses.some((c) => !c.subject)) subjects.push({ value: 'other' })
   return {
-    subject: SUBJECT_IDS.filter((s) => subjects.has(s)).map((value) => ({
-      value,
-      count: count({ subject: [value] }),
-    })),
+    subject: subjects.map((s) => ({ ...s, count: count({ subject: [s.value] }) })),
     price: [null, ...PRICES].map((value) => ({ value, count: count({ price: value }) })),
     teacher: mostUsed(
       courses.flatMap((c) => c.teachers.map((x) => x.id)),

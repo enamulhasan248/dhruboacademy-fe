@@ -13,7 +13,8 @@ import { getCarousel, shownSlides } from '@/features/site/carousel'
 import { getHomePage, withRequired } from '@/features/site/home-page'
 
 // Server-side reads for public pages (Arch §5 ISR): cached, tagged `catalog` / `course:<id>`; the API calls
-// POST /api/revalidate on publish, price change or outline edits. Anonymous only (no token on the server).
+// POST /api/revalidate on publish, price change or outline edits. A changed subject sends only `site:subjects`, so
+// every read of courses or teachers has that tag too. Anonymous only (no token on the server).
 const LIFE = { stale: 60, revalidate: 300, expire: 3600 }
 
 /**
@@ -36,6 +37,7 @@ export async function catalog() {
   'use cache'
   cacheLife(LIFE)
   cacheTag('catalog')
+  cacheTag('site:subjects')
   // shortcut: launch has ≤ 5 courses (Brief W1-01), so one page of 100 is the whole catalog; paginate past that.
   return listCourses({ pageSize: 100 }).then(
     (p) => p.items,
@@ -47,6 +49,7 @@ export async function teachers() {
   'use cache'
   cacheLife(LIFE)
   cacheTag('catalog')
+  cacheTag('site:subjects')
   return listTeachers({ pageSize: 100 }).then(
     (p) => p.items,
     (e) => buildFallback(e, []),
@@ -58,6 +61,7 @@ export async function course(slug: string) {
   'use cache'
   cacheLife(LIFE)
   cacheTag('catalog')
+  cacheTag('site:subjects')
   try {
     const [c, outline] = await Promise.all([getCourse(slug), getCourseOutline(slug)])
     cacheTag(`course:${c.id}`)
@@ -72,6 +76,7 @@ export async function teacher(id: string) {
   'use cache'
   cacheLife(LIFE)
   cacheTag('catalog')
+  cacheTag('site:subjects')
   try {
     const [t, courses] = await Promise.all([
       getTeacher(id),
@@ -102,18 +107,19 @@ export async function sitePage<P extends SitePageId>(page: P): Promise<SiteConte
 
 /**
  * Home carousel slides as visitors see them; null until first publish (the home page then shows its
- * built-in hero). Tagged `site:home` (publish) and `catalog` (a course was unpublished or changed).
+ * built-in hero). Tagged `site:home` (publish), `catalog` (a course was unpublished or changed) and `site:subjects`.
  */
 export async function homeCarousel() {
   'use cache'
   cacheLife(LIFE)
   cacheTag('site:home')
   cacheTag('catalog')
+  cacheTag('site:subjects')
   try {
     const [live, list] = await Promise.all([getCarousel(), catalog()])
     const courses = { ...live.courses }
-    for (const { id, hashtags, studentCount } of list)
-      if (courses[id]) courses[id] = { ...courses[id], hashtags, students: studentCount }
+    for (const { id, hashtags, studentCount, subject } of list)
+      if (courses[id]) courses[id] = { ...courses[id], hashtags, students: studentCount, subject }
     const slides = shownSlides(live.content, courses)
     return slides.length ? { slides, interval: live.content.interval } : null
   } catch (e) {

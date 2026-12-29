@@ -96,7 +96,14 @@ function Details({ course }: { course: StudioCourse }) {
           <span className="text-sm font-bold">{t('thumbnail')}</span>
           <div className="flex flex-wrap items-start gap-4">
             <div className="w-56 rule">
-              <Thumb course={{ ...course, thumbnailUrl: publicImage(course.thumbnailMediaId) }} />
+              {/* The studio API gives the subject's id only, so without a photo the general drawing shows. */}
+              <Thumb
+                course={{
+                  ...course,
+                  subject: null,
+                  thumbnailUrl: publicImage(course.thumbnailMediaId),
+                }}
+              />
             </div>
             <div className="min-w-64 flex-1">
               <Can perm="studio.media.upload">

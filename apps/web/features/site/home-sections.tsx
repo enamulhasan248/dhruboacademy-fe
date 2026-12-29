@@ -2,6 +2,7 @@ import { useTranslations } from 'next-intl'
 import type { CSSProperties, ReactNode } from 'react'
 import type { Review } from '@/lib/api/endpoints/community'
 import type { CourseSummary, TeacherProfile } from '@/lib/api/types'
+import { drawnAs } from '@/lib/subjects'
 import { Link } from '@/i18n/navigation'
 import { ButtonLink, buttonClass } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/display'
@@ -416,15 +417,16 @@ function Body({ s, data }: { s: BodySection; data: HomeData }) {
             {s.items.map((x, i) => {
               const href = hrefOf(x.link, catalog)
               const title = <h3 className="text-2xl">{x.t}</h3>
+              const drawn = x.img.startsWith('/art/course-') && drawnAs(x.img, `${s.id}-${i}`)
               return (
                 <li key={i} className="course group relative flex flex-col gap-4">
-                  {x.img.startsWith('/art/course-') ? (
+                  {drawn ? (
                     <span
                       className="poster aspect-video w-full rounded-glass"
-                      style={{ background: groundOf(x.t) }}
+                      style={{ background: groundOf(drawn) }}
                     >
                       <SubjectArt
-                        title={x.t}
+                        {...drawn}
                         className="absolute top-1/2 left-1/2 h-[104%] -translate-1/2"
                       />
                     </span>

@@ -354,7 +354,6 @@
     "popularKicker": "Popular Sciences",
     "popularSub": "Targeted programs designed for Board & Admission excellence",
     "allScience": "All Science",
-    "noSubject": "No course in this subject yet — showing all.",
     "whyKicker": "About Us",
     "whyTitle": "Built for HSC Science Students",
     "whySub": "Tailored education ecosystem aligned with the NCTB syllabus",
@@ -495,8 +494,7 @@
     "kickerDark": "HSC Science Mentorship",
     "titleA": "Meet Our",
     "titleB": "Science Mentors",
-    "noSubject": "No mentor for this subject yet",
-    "showAll": "Show all"
+    "empty": "Mentors are coming soon"
   },
   "static": {
     "updated": "Draft text — the final wording will be supplied by Dhrubo Academy.",
@@ -2756,13 +2754,6 @@
       "save": "Save",
       "saved": "Saved"
     }
-  },
-  "subjects": {
-    "physics": "Physics",
-    "chemistry": "Chemistry",
-    "math": "Higher Math",
-    "biology": "Biology",
-    "ict": "ICT"
   },
   "bkash": {
     "title": "Pay with bKash",

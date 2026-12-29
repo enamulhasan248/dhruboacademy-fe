@@ -87,7 +87,7 @@ export function CourseView({
           {/* On the subject's own colour, so the price and the button are what stands out on the page. */}
           <aside
             data-theme="paper"
-            style={{ background: groundOf(course.title) }}
+            style={{ background: groundOf(course) }}
             className="flex flex-col rounded-glass p-6 sm:p-8 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1"
             aria-label={t('buyBox')}
           >

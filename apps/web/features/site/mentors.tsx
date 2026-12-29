@@ -13,7 +13,7 @@ import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import type { TeacherProfile } from '@/lib/api/types'
 import { Link } from '@/i18n/navigation'
 import { Arrows } from '@/components/kit/arrows'
-import { GROUND } from '@/components/kit/subject-art'
+import { COLOUR } from '@/components/kit/subject-art'
 import { skyTurn, useStill } from './sky'
 import { mod, placeOf } from './turn'
 
@@ -159,7 +159,7 @@ function Card({
   )
 }
 
-const TINTS = Object.values(GROUND)
+const TINTS = Object.values(COLOUR)
 
 /** A mentor's photo; until there is one, their initial on a colour. */
 export function Face({

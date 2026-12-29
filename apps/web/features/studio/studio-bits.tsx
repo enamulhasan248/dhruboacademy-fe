@@ -13,8 +13,9 @@ export function StudioCourseCard({ course }: { course: StudioCourse }) {
   const f = useFormat()
   return (
     <article className="course group relative flex min-w-0 flex-col overflow-hidden glass lift">
+      {/* The studio API gives the subject's id only, so without a photo the general drawing shows. */}
       <Thumb
-        course={{ ...course, thumbnailUrl: publicImage(course.thumbnailMediaId) }}
+        course={{ ...course, subject: null, thumbnailUrl: publicImage(course.thumbnailMediaId) }}
         className="rounded-none!"
       />
       <div className="flex flex-1 flex-col gap-3 p-5">

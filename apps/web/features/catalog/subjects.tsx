@@ -1,31 +1,29 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
 import type { CSSProperties } from 'react'
-import { SUBJECTS, type SubjectId } from '@/lib/subjects'
-import { GROUND } from '@/components/kit/subject-art'
+import type { SubjectRef } from '@/lib/api/types'
+import { COLOUR } from '@/components/kit/subject-art'
 
-export type SubjectFilter = SubjectId | 'all'
+/** A subject's slug, or `all` (no subject may be called that). */
+export type SubjectFilter = string
 
 /** The subjects, set large as one line of text; the chosen one lights up in its colour. */
 export function Subjects({
+  subjects,
   value,
   onChange,
   label,
-  omit = [],
 }: {
+  subjects: SubjectRef[]
   value: SubjectFilter
   onChange: (v: SubjectFilter) => void
   /** The word for “all”, also the name of the group. */
   label: string
-  omit?: SubjectId[]
 }) {
-  const s = useTranslations('subjects')
+  if (!subjects.length) return null
   const words: [SubjectFilter, string, string?][] = [
     ['all', label],
-    ...SUBJECTS.filter((x) => !omit.includes(x.id)).map(
-      (x) => [x.id, s(x.id), GROUND[x.id]] as [SubjectFilter, string, string],
-    ),
+    ...subjects.map((s): [SubjectFilter, string, string] => [s.slug, s.name, COLOUR[s.colour]]),
   ]
   return (
     <div role="group" aria-label={label} className="subjects">
