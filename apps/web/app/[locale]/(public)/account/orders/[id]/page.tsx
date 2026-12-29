@@ -5,14 +5,16 @@ import { useTranslations } from 'next-intl'
 import { useParams } from 'next/navigation'
 import { getOrder } from '@/lib/api/endpoints/commerce'
 import { useSession } from '@/lib/auth/session'
+import { useFacts } from '@/lib/facts'
 import { useFormat } from '@/lib/format/use-format'
 import { Link } from '@/i18n/navigation'
 import { Button, ButtonLink } from '@/components/ui/button'
-import { Card, Label, StatusBadge } from '@/components/ui/display'
+import { Banner, Card, Label, StatusBadge } from '@/components/ui/display'
 import { DataTable } from '@/components/ui/table'
 import { QueryView } from '@/components/ui/query-view'
 import { Logo } from '@/components/kit/course-bits'
 import { useMountTime } from '@/features/auth/countdown'
+import { inReview } from '@/features/checkout/outcome'
 
 // The night sky's star trails round the logo, on the printed receipt: radius, length and start (of 100), colour.
 // The inner ones stop above the order number.
@@ -32,7 +34,9 @@ const TRAILS = [
 /** W1-17: totals, coupon, every payment attempt, refunds, receipt (print / save as PDF). */
 export default function OrderPage() {
   const t = useTranslations('orders')
+  const k = useTranslations('checkout')
   const now = useMountTime()
+  const refundDays = useFacts()?.refundDays
   const c = useTranslations('common')
   const f = useFormat()
   const { id } = useParams<{ id: string }>()
@@ -41,10 +45,8 @@ export default function OrderPage() {
   return (
     <QueryView query={q}>
       {(o) => {
-        const live =
-          o.status === 'PENDING' &&
-          o.payments.at(-1)?.status !== 'ON_HOLD' && // being checked: nothing to pay
-          Date.parse(o.expiresAt) > now
+        const checking = inReview(o.status, o.payments.at(-1)?.status) // nothing to pay
+        const live = o.status === 'PENDING' && !checking && Date.parse(o.expiresAt) > now
         return (
           <div className="flex flex-col gap-5 print:px-6 print:[print-color-adjust:exact]">
             <nav aria-label={t('title')} className="flex gap-1.5 text-xs text-muted print:hidden">
@@ -100,6 +102,9 @@ export default function OrderPage() {
                 </Button>
               </div>
             </div>
+            {checking && !o.enrolled && (
+              <Banner tone="info">{k('underReview', { no: o.orderNo })}</Banner>
+            )}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Card className="print:px-0">
                 <Label>{t('course')}</Label>
@@ -198,7 +203,10 @@ export default function OrderPage() {
                 />
               </>
             )}
-            <div className="rounded-glass bg-glass p-5 text-base print:hidden">{t('help')}</div>
+            <div className="rounded-glass bg-glass p-5 text-base print:hidden">
+              {t('help')}
+              {!!refundDays && ` ${c('refundWithin', { days: refundDays })}`}
+            </div>
           </div>
         )
       }}

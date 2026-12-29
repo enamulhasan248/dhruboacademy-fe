@@ -5,7 +5,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/form'
 import { Icon } from '@/components/ui/icon'
-import { GROUND } from '@/components/kit/subject-art'
+import { COLOUR } from '@/components/kit/subject-art'
 import {
   NO_FILTERS,
   type Filters,
@@ -27,13 +27,10 @@ interface Props {
 const FEW = 6
 const TYPING_MS = 250
 
-const tintOf = (s: Subject) => (s === 'other' ? undefined : GROUND[s])
-
 function useNames(options: Options) {
   const t = useTranslations('catalog')
-  const s = useTranslations('subjects')
   return {
-    subject: (v: Subject) => (v === 'other' ? t('other') : s(v)),
+    subject: (v: Subject) => options.subject.find((x) => x.value === v)?.name ?? t('other'),
     price: (v: Price | null) => (v ? t(v) : t('allPrices')),
     /** A shared link can name a mentor who has no courses now. */
     teacher: (id: string) => options.teacher.find((x) => x.value === id)?.name ?? t('mentor'),
@@ -181,7 +178,10 @@ export function FilterPanel({ filters: f, options, onChange }: Props) {
         options={options.subject}
         ticked={f.subject}
         name={names.subject}
-        tint={tintOf}
+        tint={(v) => {
+          const colour = options.subject.find((x) => x.value === v)?.colour
+          return colour && COLOUR[colour]
+        }}
         onChange={(subject) => onChange({ subject })}
       />
       <Group title={t('price')}>

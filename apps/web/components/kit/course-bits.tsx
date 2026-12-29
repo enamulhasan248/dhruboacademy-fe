@@ -3,6 +3,7 @@ import type { CourseSummary } from '@/lib/api/types'
 import { useFormat } from '@/lib/format/use-format'
 import { Link } from '@/i18n/navigation'
 import { Avatar, ProgressBar, StatusBadge } from '@/components/ui/display'
+import type { Drawn } from '@/lib/subjects'
 import { groundOf, SubjectArt } from './subject-art'
 
 // Course kit (prototype `thumb`, `courseCard`, price). No hooks besides i18n/format: usable on server and client.
@@ -40,20 +41,21 @@ export function Thumb({
   course,
   className,
 }: {
-  course: Pick<CourseSummary, 'id' | 'title' | 'thumbnailUrl'>
+  course: Drawn & Pick<CourseSummary, 'thumbnailUrl'>
   className?: string
 }) {
   return (
     <div
       className={`poster aspect-video w-full shrink-0 rounded-glass ${className ?? ''}`}
-      style={{ background: groundOf(course.title) }}
+      style={{ background: groundOf(course) }}
     >
       {course.thumbnailUrl ? (
         // eslint-disable-next-line @next/next/no-img-element -- API image redirect (D-043)
         <img src={course.thumbnailUrl} alt="" loading="lazy" className="size-full object-cover" />
       ) : (
         <SubjectArt
-          title={course.title}
+          id={course.id}
+          subject={course.subject}
           className="absolute top-1/2 left-1/2 h-[104%] -translate-1/2"
         />
       )}

@@ -1,6 +1,6 @@
 import { request } from '@/lib/api/client'
-import type { CourseStatus, IsoDate } from '@/lib/api/types'
-import { artFor } from '@/lib/subjects'
+import type { CourseStatus, IsoDate, SubjectRef } from '@/lib/api/types'
+import { artFor, type Drawn } from '@/lib/subjects'
 
 // Home hero carousel (W1-01, edited on W3-31). Stored as site page 'home' (same draft / publish / history
 // API as About and Contact); the API checks the same rules (site-content.ts checkCarousel).
@@ -35,6 +35,7 @@ export interface CourseRef {
   /** For the line under the title; the site-pages API leaves these out, the course lists have them. */
   hashtags?: string[]
   students?: number
+  subject?: SubjectRef | null
 }
 export type CourseRefs = Record<string, CourseRef>
 
@@ -47,6 +48,8 @@ export interface ShownSlide {
   alt: string
   href: string
   external: boolean
+  /** Course slides without a picture: `img` is then the built-in art for it. */
+  drawn?: Drawn
   /** Course slides only. */
   tag?: string
   students?: number
@@ -81,7 +84,9 @@ export function shownSlides(c: CarouselContent, courses: CourseRefs): ShownSlide
     if (!s.on) return []
     const course = s.type === 'course' ? published(courses, s.courseId) : null
     if (s.type === 'course' && !course) return []
-    const img = pictureOf(s.img) || course?.thumbnailUrl || (course && artFor(course.title).dark)
+    const subject = course?.subject ?? null
+    const picture = pictureOf(s.img) || course?.thumbnailUrl
+    const img = picture || (course && artFor(subject).dark)
     if (!img) return []
     const l = s.link
     let href: string
@@ -98,6 +103,7 @@ export function shownSlides(c: CarouselContent, courses: CourseRefs): ShownSlide
         alt: s.alt || course?.title || '',
         href,
         external: l.kind === 'url',
+        drawn: picture ? undefined : { id: s.courseId!, subject },
         tag: course?.hashtags?.[0],
         students: course?.students,
       },

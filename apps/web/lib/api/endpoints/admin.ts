@@ -6,6 +6,8 @@ import type {
   Money,
   Page,
   PaymentStatus,
+  PublicDetailsBody,
+  SubjectRow,
   UserRole,
   UserStatus,
 } from '../types'
@@ -85,6 +87,19 @@ export const adminCourses = (q: Q) => get<Page<AdminCourse>>('/admin/courses', q
 export const adminCourse = (id: Id) => get<AdminCourse>(`/admin/courses/${id}`)
 export const reassignAdmin = (id: Id, userId: Id, reason: string) =>
   request<AdminCourse>(`/admin/courses/${id}/admin`, { method: 'PUT', body: { userId, reason } })
+export const savePublicDetails = (courseId: Id, body: PublicDetailsBody) =>
+  request<AdminCourse>(`/admin/courses/${courseId}/public-details`, { method: 'PUT', body })
+
+/** Subjects, the hidden ones too. Every write answers with the whole list. */
+export const adminSubjects = () => get<SubjectRow[]>('/admin/subjects')
+export type SubjectInput = Pick<SubjectRow, 'name' | 'colour' | 'art'>
+export const createSubject = (body: SubjectInput) => post<SubjectRow[]>('/admin/subjects', body)
+export const updateSubject = (id: Id, body: Partial<SubjectInput> & { isActive?: boolean }) =>
+  request<SubjectRow[]>(`/admin/subjects/${id}`, { method: 'PATCH', body })
+/** `ids`: every subject once, in the new order. */
+export const orderSubjects = (ids: Id[]) =>
+  request<SubjectRow[]>('/admin/subjects/order', { method: 'PUT', body: { ids } })
+
 export const adminDeleted = (courseId?: Id) =>
   get<(DeletedBatch & { courseId: Id })[]>('/admin/deleted', { courseId })
 export const restoreNode = (id: Id, reason: string) =>

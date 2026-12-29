@@ -17,6 +17,7 @@ import { Dialog } from '@/components/ui/dialog'
 import { TextField, inputClass } from '@/components/ui/form'
 import { Icon } from '@/components/ui/icon'
 import { QueryView } from '@/components/ui/query-view'
+import { useSubjects } from '@/features/studio/subject-select'
 import {
   adminCarousel,
   CAROUSEL,
@@ -58,6 +59,7 @@ export function CarouselEditor() {
     queryKey: ['admin', 'courses', 'carousel'],
     queryFn: () => adminCourses({ pageSize: 100 }),
   })
+  const { subjectOf } = useSubjects()
   return (
     <QueryView query={carousel}>
       {(data) => (
@@ -76,6 +78,7 @@ export function CarouselEditor() {
                     thumbnailUrl: publicImage(c.thumbnailMediaId),
                     hashtags: c.hashtags,
                     students: c.students,
+                    subject: subjectOf(c.subjectId),
                   },
                 ]),
               )}

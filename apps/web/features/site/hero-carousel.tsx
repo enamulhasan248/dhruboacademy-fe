@@ -11,6 +11,7 @@ import {
 import { useTranslations } from 'next-intl'
 import { useRef, useState, type MouseEvent } from 'react'
 import { Link } from '@/i18n/navigation'
+import { drawnAs } from '@/lib/subjects'
 import { groundOf, SubjectArt } from '@/components/kit/subject-art'
 import { buttonClass } from '@/components/ui/button'
 import { Icon } from '@/components/ui/icon'
@@ -188,15 +189,13 @@ function Card({
     draggable: false,
     className: 'block rounded-2xl',
   }
+  const drawn = s.drawn ?? (s.img.startsWith('/art/') ? drawnAs(s.img, s.id) : null)
   const body = (
     <>
-      {s.img.startsWith('/art/') ? (
-        <span className="poster aspect-video" style={{ background: groundOf(s.title) }}>
+      {drawn ? (
+        <span className="poster aspect-video" style={{ background: groundOf(drawn) }}>
           <motion.span className="absolute inset-0" style={{ rotate }}>
-            <SubjectArt
-              title={s.title}
-              className="absolute top-1/2 left-1/2 h-[104%] -translate-1/2"
-            />
+            <SubjectArt {...drawn} className="absolute top-1/2 left-1/2 h-[104%] -translate-1/2" />
           </motion.span>
         </span>
       ) : (

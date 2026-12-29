@@ -3,12 +3,13 @@
 import { useQuery } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import { useParams } from 'next/navigation'
-import { useState } from 'react'
+import { useState, type ComponentProps } from 'react'
 import { getCourse, getCourseOutline } from '@/lib/api/endpoints/catalog'
 import { getNode, type ProgressNode } from '@/lib/api/endpoints/learning'
 import { isApiError } from '@/lib/api/errors'
 import { canPreview, isStaff } from '@/lib/auth/permissions'
 import { useSession } from '@/lib/auth/session'
+import { useFacts } from '@/lib/facts'
 import { useFormat } from '@/lib/format/use-format'
 import { ButtonLink } from '@/components/ui/button'
 import { Banner, PageSkeleton } from '@/components/ui/display'
@@ -17,6 +18,7 @@ import { QueryView } from '@/components/ui/query-view'
 import { PageBody } from '@/components/kit/sections'
 import { PreviewBanner } from '@/features/catalog/buy-box'
 import { TrackEvent } from '@/features/catalog/track-event'
+import { useInReview } from '@/features/checkout/in-review'
 import { LearnShell } from '@/features/learn/learn-shell'
 import { LessonContent } from '@/features/learn/lesson-content'
 
@@ -65,7 +67,10 @@ function Preview({
   nodeId: string
 }) {
   const t = useTranslations('preview')
+  const c = useTranslations('common')
+  const k = useTranslations('checkout')
   const f = useFormat()
+  const refundDays = useFacts()?.refundDays
   const { status, user } = useSession()
   const staff = isStaff(user)
   // Admins and the course's teachers can open every lesson from here; other teachers only free ones.
@@ -80,6 +85,18 @@ function Preview({
       ? `/checkout/${slug}`
       : { pathname: '/login', query: { returnTo: `/checkout/${slug}` } }
   const free = !Number(course.price)
+  // Paid already: the message and the order take the place of everything about buying.
+  const waiting = useInReview().find((o) => o.courseId === course.id)
+  const underReview = waiting && k('underReview', { no: waiting.orderNo })
+  const next = (
+    buyLabel: string,
+    look: Pick<ComponentProps<typeof ButtonLink>, 'size' | 'variant'>,
+  ) =>
+    !staff && (
+      <ButtonLink {...look} href={waiting ? `/account/orders/${waiting.id}` : buyHref}>
+        {waiting ? k('seeStatus') : buyLabel}
+      </ButtonLink>
+    )
   const locked = isApiError(node.error) && node.error.code === 'NOT_ENROLLED'
   return (
     <LearnShell
@@ -97,15 +114,9 @@ function Preview({
         ) : (
           <Banner
             tone="info"
-            actions={
-              !staff && (
-                <ButtonLink size="sm" variant="dark" href={buyHref}>
-                  {free ? t('lockedFree') : t('buy')}
-                </ButtonLink>
-              )
-            }
+            actions={next(free ? t('lockedFree') : t('buy'), { size: 'sm', variant: 'dark' })}
           >
-            {t(staff ? 'staffBanner' : 'buyBanner')}
+            {underReview ?? t(staff ? 'staffBanner' : 'buyBanner')}
           </Banner>
         )
       }
@@ -122,17 +133,9 @@ function Preview({
             <LessonContent data={node.data} trackProgress={false} />
           </>
         ) : (
-          <Banner
-            tone="warning"
-            actions={
-              !staff && (
-                <ButtonLink size="sm" variant="dark" href={buyHref}>
-                  {t('buy')}
-                </ButtonLink>
-              )
-            }
-          >
+          <Banner tone="warning" actions={next(t('buy'), { size: 'sm', variant: 'dark' })}>
             {locked ? t('lockedTitle') : t('backToCourse')}
+            {underReview && <span className="block">{underReview}</span>}
           </Banner>
         )}
       </div>
@@ -142,11 +145,7 @@ function Preview({
         title={t('lockedTitle')}
         actions={
           <>
-            {!staff && (
-              <ButtonLink variant="primary" href={buyHref}>
-                {free ? t('lockedFree') : t('buy')}
-              </ButtonLink>
-            )}
+            {next(free ? t('lockedFree') : t('buy'), { variant: 'primary' })}
             {status !== 'authenticated' && (
               <ButtonLink
                 href={{
@@ -161,11 +160,17 @@ function Preview({
         }
       >
         <p className="text-sm">
-          {staff
-            ? t('staffBanner')
-            : free
-              ? t('lockedFree')
-              : t('lockedBody', { n: course.counts.lessons, price: f.money(course.price) })}
+          {underReview ??
+            (staff
+              ? t('staffBanner')
+              : free
+                ? t('lockedFree')
+                : t('lockedBody', { n: course.counts.lessons, price: f.money(course.price) }))}
+          {!staff &&
+            !free &&
+            !waiting &&
+            !!refundDays &&
+            ` ${c('refundWithin', { days: refundDays })}`}
         </p>
       </Dialog>
     </LearnShell>

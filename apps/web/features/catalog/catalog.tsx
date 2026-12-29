@@ -17,6 +17,7 @@ import { PageHead } from '@/components/kit/sections'
 import { useStill } from '@/features/site/sky'
 import {
   filterCourses,
+  knownFilters,
   NO_FILTERS,
   optionsFor,
   parseFilters,
@@ -83,7 +84,8 @@ function Board({ all }: { all: CourseSummary[] }) {
   const c = useTranslations('common')
   const owned = useOwned()
   const still = useStill()
-  const [filters, setFilters] = useFilters()
+  const [asked, setFilters] = useFilters()
+  const filters = knownFilters(asked, all)
   const list = filterCourses(all, filters)
   const options = optionsFor(all, filters)
   const active =

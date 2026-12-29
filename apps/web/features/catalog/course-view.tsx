@@ -1,6 +1,6 @@
 import { useTranslations } from 'next-intl'
 import type { Review } from '@/lib/api/endpoints/community'
-import type { CourseDetail, CourseSummary, OutlineNode } from '@/lib/api/types'
+import type { CourseDetail, CourseFaq, CourseSummary, OutlineNode } from '@/lib/api/types'
 import { formatDuration } from '@/lib/format'
 import { Link } from '@/i18n/navigation'
 import { Avatar, StatusBadge } from '@/components/ui/display'
@@ -20,22 +20,33 @@ import { Curriculum } from './curriculum'
 
 const H2 = 'text-3xl sm:text-5xl'
 
+/** The course's own questions, then the home page's; a question asked twice keeps its first answer. */
+function questionsOf(own: CourseFaq[], home: CourseFaq[]) {
+  const key = (x: CourseFaq) => x.q.trim().toLowerCase()
+  const all = [...own, ...home]
+  return all.filter((x, i) => all.findIndex((y) => key(y) === key(x)) === i)
+}
+
 /** W1-04 body. Pure (no data fetching): rendered on the server for visitors and in the browser for owners. */
 export function CourseView({
   course,
   outline,
   reviews = [],
   related = [],
+  faq,
 }: {
   course: CourseDetail
   outline: OutlineNode[]
   reviews?: Review[]
   related?: CourseSummary[]
+  /** The home page's questions. */
+  faq: CourseFaq[]
 }) {
   const t = useTranslations('course')
   const c = useTranslations('common')
   const h = useTranslations('home')
   const firstFree = flatItems(outline).find((n) => n.isFreePreview)
+  const questions = questionsOf(course.faq, faq)
   return (
     <>
       <TrackEvent name="course_view" courseId={course.id} />
@@ -69,6 +80,9 @@ export function CourseView({
                 </Link>
               ))}
               <span className="text-body">{c(`languageName.${course.language}`)}</span>
+              {course.offlineStudents > 0 && (
+                <span className="text-body">{t('offline', { n: course.offlineStudents })}</span>
+              )}
               {course.rating && (
                 <a href="#reviews" className="flex items-center gap-2 text-body">
                   <Stars
@@ -87,7 +101,7 @@ export function CourseView({
           {/* On the subject's own colour, so the price and the button are what stands out on the page. */}
           <aside
             data-theme="paper"
-            style={{ background: groundOf(course.title) }}
+            style={{ background: groundOf(course) }}
             className="flex flex-col rounded-glass p-6 sm:p-8 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1"
             aria-label={t('buyBox')}
           >
@@ -145,16 +159,12 @@ export function CourseView({
                 <p className="text-lg text-body">{t('noReviews')}</p>
               )}
             </section>
-            <section className="flex flex-col gap-5">
-              <h2 className={H2}>{h('faqTitle')}</h2>
-              <Faq
-                items={[
-                  [h('faq1'), h('faq1Body')],
-                  [h('faq2'), h('faq2Body')],
-                  [h('faq4'), h('faq4Body')],
-                ]}
-              />
-            </section>
+            {questions.length > 0 && (
+              <section className="flex flex-col gap-5">
+                <h2 className={H2}>{h('faqTitle')}</h2>
+                <Faq items={questions.map((x) => [x.q, x.a])} />
+              </section>
+            )}
           </div>
         </div>
         {related.length > 0 && (

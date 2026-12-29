@@ -11,6 +11,8 @@ import { SelectField } from '@/components/ui/form'
 import { DataTable, Pager } from '@/components/ui/table'
 import { QueryView } from '@/components/ui/query-view'
 import { useMountTime } from '@/features/auth/countdown'
+import { InReviewNotes, useInReview } from '@/features/checkout/in-review'
+import { inReview } from '@/features/checkout/outcome'
 
 const STATUSES = [
   'PENDING',
@@ -28,6 +30,7 @@ export default function OrdersPage() {
   const s = useTranslations('status')
   const c = useTranslations('common')
   const f = useFormat()
+  const waiting = useInReview()
   const [status, setStatus] = useState('')
   const [page, setPage] = useState(1)
   const q = useQuery({
@@ -36,10 +39,11 @@ export default function OrdersPage() {
     placeholderData: keepPreviousData,
   })
   const pendingLive = (o: OrderSummary) =>
-    o.status === 'PENDING' && o.paymentStatus !== 'ON_HOLD' && Date.parse(o.expiresAt) > now
+    o.status === 'PENDING' && !inReview(o.status, o.paymentStatus) && Date.parse(o.expiresAt) > now
   return (
     <>
       <PageHeader title={t('title')} />
+      <InReviewNotes orders={waiting} />
       <SelectField
         wrap="w-52"
         label={t('filter')}

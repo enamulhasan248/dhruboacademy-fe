@@ -95,6 +95,7 @@ const PAGES: PageRule[] = [
   [/^\/admin\/users/, ['admin.users.view']],
   [/^\/admin\/teachers\/new/, ['admin.teachers.create']],
   [/^\/admin\/courses/, ['admin.courses.view']],
+  [/^\/admin\/subjects/, ['admin.subjects.view']],
   [/^\/admin\/deleted/, ['admin.deleted.view']],
   [/^\/admin\/enrollments/, ['admin.enrollments.view']],
   [/^\/admin\/orders/, ['admin.orders.view']],

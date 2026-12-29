@@ -11,6 +11,7 @@ import { QueryView } from '@/components/ui/query-view'
 import { CardGrid, CourseCard, TeacherLine, Thumb } from '@/components/kit/course-bits'
 import { groundOf } from '@/components/kit/subject-art'
 import { ownedProps } from '@/features/catalog/use-owned'
+import { InReviewNotes, useInReview } from '@/features/checkout/in-review'
 
 /** W1-21: welcome, the course to go on with, figures, enrolled courses, recommendations. */
 export default function MyLearningPage() {
@@ -21,6 +22,7 @@ export default function MyLearningPage() {
     queryKey: ['catalog', 'courses', { pageSize: 12 }],
     queryFn: () => listCourses({ pageSize: 12 }),
   })
+  const waiting = useInReview()
   const first = user?.fullName.split(' ')[0] ?? ''
   return (
     <QueryView query={q}>
@@ -30,7 +32,7 @@ export default function MyLearningPage() {
         const last =
           active.find((e) => e.progressPercent < 100 && e.lastAccessedAt) ??
           active.find((e) => e.progressPercent < 100)
-        const owned = new Set(list.map((e) => e.courseId))
+        const owned = new Set([...list, ...waiting].map((x) => x.courseId))
         const recommended = (catalog.data?.items ?? []).filter((c) => !owned.has(c.id)).slice(0, 3)
         const stats: [number, string][] = [
           [active.length, t('statActive')],
@@ -41,25 +43,30 @@ export default function MyLearningPage() {
           <>
             <div className="flex flex-col gap-3 pt-2 sm:pt-6">
               <h1 className="page-title max-w-none!">{t('welcome', { name: first })}</h1>
-              {!list.length && <p className="text-xl text-body">{t('pickFirst')}</p>}
+              {!list.length && !waiting.length && (
+                <p className="text-xl text-body">{t('pickFirst')}</p>
+              )}
             </div>
+            <InReviewNotes orders={waiting} />
             {!list.length ? (
-              <EmptyState
-                title={t('emptyTitle')}
-                body={t('emptyBody')}
-                action={
-                  <ButtonLink variant="primary" href="/courses">
-                    {t('browse')}
-                  </ButtonLink>
-                }
-              />
+              !waiting.length && (
+                <EmptyState
+                  title={t('emptyTitle')}
+                  body={t('emptyBody')}
+                  action={
+                    <ButtonLink variant="primary" href="/courses">
+                      {t('browse')}
+                    </ButtonLink>
+                  }
+                />
+              )
             ) : (
               <>
                 {/* The one thing most visits are for, on the course's own colour. */}
                 {last?.course && (
                   <div
                     data-theme="paper"
-                    style={{ background: groundOf(last.course.title) }}
+                    style={{ background: groundOf(last.course) }}
                     className="grid overflow-hidden rounded-glass sm:grid-cols-[1fr_minmax(0,44%)]"
                   >
                     <div className="flex min-w-0 flex-col items-start justify-between gap-8 p-6 sm:p-9">

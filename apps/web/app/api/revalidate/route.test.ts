@@ -45,3 +45,9 @@ it('revalidates the editable site pages, nothing else under site:', async () => 
   expect(revalidateTag).toHaveBeenCalledWith('site:contact', { expire: 0 })
   expect((await call({ tags: ['site:terms'] }, 's3cret')).status).toBe(422)
 })
+
+it('revalidates subjects and course facts', async () => {
+  expect((await call({ tags: ['site:subjects', 'site:facts'] }, 's3cret')).status).toBe(200)
+  expect(revalidateTag).toHaveBeenCalledWith('site:subjects', { expire: 0 })
+  expect(revalidateTag).toHaveBeenCalledWith('site:facts', { expire: 0 })
+})

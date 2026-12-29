@@ -4,7 +4,7 @@ import { motion, useScroll, useTransform } from 'motion/react'
 import { useTranslations } from 'next-intl'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import type { CourseSummary } from '@/lib/api/types'
-import { subjectOf } from '@/lib/subjects'
+import { subjectsIn } from '@/lib/subjects'
 import { CourseCard } from '@/components/kit/course-bits'
 import { Arrows } from '@/components/kit/arrows'
 import { useStill } from '@/features/site/sky'
@@ -13,7 +13,7 @@ import { Subjects, type SubjectFilter } from './subjects'
 /**
  * Home “Popular courses” (W1-01, chosen on W3-36): the subjects as large words over a row of courses that runs to the
  * edges of the screen. Visitors swipe, drag with the mouse, scroll or use the arrows; arrow keys work when the row has
- * focus. A subject with no course yet falls back to all.
+ * focus.
  */
 export function PopularCourses({
   courses,
@@ -32,8 +32,7 @@ export function PopularCourses({
   const { scrollYProgress } = useScroll({ target: row, offset: ['start end', 'start 35%'] })
   const x = useTransform(scrollYProgress, (p) => `${(1 - p) ** 2 * 38}%`)
   const [edge, setEdge] = useState({ start: true, end: true })
-  const match = courses.filter((c) => f === 'all' || subjectOf(c.title) === f)
-  const list = match.length ? match : courses
+  const list = courses.filter((c) => f === 'all' || c.subject?.slug === f)
 
   const sync = () => {
     const el = track.current
@@ -102,9 +101,13 @@ export function PopularCourses({
   return (
     <div className="flex flex-col gap-8 @3xl:gap-12">
       {chips && courses.length > 1 && (
-        <Subjects label={t('allScience')} value={f} onChange={setF} />
+        <Subjects
+          subjects={subjectsIn(courses.map((c) => c.subject))}
+          label={t('allScience')}
+          value={f}
+          onChange={setF}
+        />
       )}
-      {!match.length && <p className="text-center text-base text-body">{t('noSubject')}</p>}
       {/* The row comes in from the right as the page scrolls to it, and runs to both edges of the screen. */}
       <motion.div ref={row} style={{ x: still ? 0 : x }} className="bleed">
         <div

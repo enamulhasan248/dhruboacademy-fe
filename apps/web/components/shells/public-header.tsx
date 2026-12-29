@@ -8,6 +8,7 @@ import { homePath, isStaff, profilePath } from '@/lib/auth/permissions'
 import { DEFAULT_CONTACT } from '@/features/site/content'
 import { copyLine, DEFAULT_FOOTER, type FooterSection } from '@/features/site/home-page'
 import { useSession } from '@/lib/auth/session'
+import { METHOD_NAMES, useFacts } from '@/lib/facts'
 import { ButtonLink } from '@/components/ui/button'
 import { Avatar } from '@/components/ui/display'
 import { Icon } from '@/components/ui/icon'
@@ -135,8 +136,6 @@ export function PublicHeader({ action }: { action?: ReactNode }) {
   )
 }
 
-const PAYMENT_PARTNERS = ['bKash', 'Nagad', 'SSLCommerz'] as const
-
 const LEGAL: readonly string[] = ['/privacy', '/terms', '/refund-policy']
 /** Its place in the order the footer comes in (sky.css). */
 const at = (i: number) => ({ '--i': i }) as CSSProperties
@@ -155,6 +154,7 @@ export function Footer({
 }) {
   const t = useTranslations('footer')
   const tc = useTranslations('common')
+  const methods = useFacts()?.methods ?? []
   const ref = useRef<HTMLDivElement>(null)
   // In px: more than that is always below its top, so it is reached on any screen.
   const seen = useInView(ref, { once: true, margin: '0px 0px -260px 0px' })
@@ -211,15 +211,15 @@ export function Footer({
               {email}
             </a>
           </div>
-          {content.pay && (
+          {content.pay && methods.length > 0 && (
             <div className="flex flex-col gap-1.5 lg:items-center">
               <div className="flex gap-1.5">
-                {PAYMENT_PARTNERS.map((x) => (
+                {methods.map((x) => (
                   <span
                     key={x}
                     className="rounded-md bg-chip px-[9px] py-1 text-sm font-bold text-ink"
                   >
-                    {x}
+                    {METHOD_NAMES[x]}
                   </span>
                 ))}
               </div>

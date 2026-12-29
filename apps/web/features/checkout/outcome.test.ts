@@ -35,6 +35,13 @@ it('a bKash payment waits for review, then is rejected, whatever happened to the
   expect(outcomeOf(order('PAID', [{ status: 'FAILED', method: 'BKASH' }]), 0)).toBe('success')
 })
 
+it('a held payment an admin refused is not one that still waits', () => {
+  // The database keeps requires_review on it: the money is owed back.
+  expect(outcomeOf(order('PENDING', [{ status: 'REJECTED', requiresReview: true }]), 0)).toBe(
+    'rejected',
+  )
+})
+
 it('says "waiting for the bank" after a minute instead of spinning forever', () => {
   expect(outcomeOf(order('PENDING', [{ status: 'PENDING' }]), 59_000)).toBe('confirming')
   expect(outcomeOf(order('PENDING', [{ status: 'PENDING' }]), 61_000)).toBe('pendingLong')

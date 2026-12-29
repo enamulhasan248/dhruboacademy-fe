@@ -28,6 +28,7 @@ const GROUPS: [string, Item[]][] = [
     'courses',
     [
       ['/admin/courses', 'courses', 'book'],
+      ['/admin/subjects', 'subjects', 'atom'],
       ['/admin/deleted', 'deleted', 'trash'],
       ['/admin/enrollments', 'enrollments', 'check'],
     ],

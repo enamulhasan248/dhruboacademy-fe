@@ -1,3 +1,4 @@
+import type { SubjectRef } from '@/lib/api/types'
 import {
   carouselProblems,
   pictureOf,
@@ -84,6 +85,27 @@ test('shows on, published slides; falls back to the course thumbnail', () => {
       external: true,
     },
   ])
+})
+
+test('without a picture a course slide is drawn as its subject; a picked built-in picture stays', () => {
+  const chemistry = { colour: 'azure', art: 'chemistry' } as SubjectRef
+  const drawn = (subject?: SubjectRef | null, dark = '') =>
+    shownSlides(
+      { interval: 6, slides: [{ ...course('1', 'a'), img: { light: '', dark } }] },
+      { a: { ...courses.a!, title: 'Physics', thumbnailUrl: null, subject } },
+    )[0]
+  expect(drawn(chemistry)).toMatchObject({
+    img: '/art/course-3-dark.jpg',
+    drawn: { id: 'a', subject: chemistry },
+  })
+  // The site-pages API sends no subject.
+  expect(drawn(undefined)).toMatchObject({
+    img: '/art/course-6-dark.jpg',
+    drawn: { id: 'a', subject: null },
+  })
+  const picked = drawn(chemistry, '/art/course-4-dark.jpg')
+  expect(picked).toMatchObject({ img: '/art/course-4-dark.jpg' })
+  expect(picked!.drawn).toBeUndefined()
 })
 
 test('publish problems match the API rules', () => {

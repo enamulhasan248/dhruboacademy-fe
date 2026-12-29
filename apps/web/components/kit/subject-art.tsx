@@ -1,22 +1,23 @@
-import { subjectOf, type SubjectId } from '@/lib/subjects'
+import type { SubjectColour } from '@/lib/api/types'
+import type { Drawn } from '@/lib/subjects'
 
 // Course pictures for courses without a photo: one flat colour and one drawing per subject, made from the maths or
 // shape the subject is known for. Drawn in code, so they stay sharp on a full-width slide.
 
 /** Colours of real stars, hot to cool, so the pictures and the sky behind them belong together. */
-export const GROUND: Record<SubjectId, string> = {
-  physics: 'var(--color-amber)',
-  chemistry: 'var(--color-coral)',
-  math: 'var(--color-azure)',
-  biology: 'var(--color-leaf)',
-  ict: 'var(--color-cream)',
+export const COLOUR: Record<SubjectColour, string> = {
+  amber: 'var(--color-amber)',
+  coral: 'var(--color-coral)',
+  azure: 'var(--color-azure)',
+  leaf: 'var(--color-leaf)',
+  cream: 'var(--color-cream)',
 }
-const GROUNDS = Object.values(GROUND)
-/** Subject colour; other courses get one of the same colours by their title, always the same one. */
-export function groundOf(title: string) {
-  const s = subjectOf(title)
-  return s ? GROUND[s] : GROUNDS[title.length % GROUNDS.length]!
-}
+const COLOURS = Object.values(COLOUR)
+/** A number that is always the same for one id. */
+const seedOf = (id: string) => [...id].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 9973, 7)
+/** Subject colour; without a subject one of the same colours by the id, always the same one. */
+export const groundOf = ({ id, subject }: Drawn) =>
+  subject ? COLOUR[subject.colour] : COLOURS[seedOf(id) % COLOURS.length]!
 
 // One decimal: enough for the eye, and the server and every browser then print the same path.
 const f = (n: number) => n.toFixed(1)
@@ -53,7 +54,7 @@ const BITS = range(81).map((i) => {
   // Each row counts one further in binary.
   return { x: (x - 4) * 84, y: (y - 4) * 84, on: ((37 * (y + 3)) >> x) & 1 }
 })
-/** Star trails, a different night for each title. */
+/** Star trails, a different night for each id. */
 const trails = (seed: number) =>
   range(9).map((i) => {
     const r = 60 + i * 38
@@ -62,7 +63,7 @@ const trails = (seed: number) =>
   })
 
 /** The drawing alone, on a square centred at 0,0. `.art-a` and `.art-b` move on hover (globals.css). */
-export function SubjectArt({ title, className }: { title: string; className?: string }) {
+export function SubjectArt({ id, subject, className }: Drawn & { className?: string }) {
   const stroke = { fill: 'none', stroke: 'var(--night)', strokeWidth: 13 }
   const art = {
     // Two sources, one pattern: interference.
@@ -114,7 +115,7 @@ export function SubjectArt({ title, className }: { title: string; className?: st
     other: (
       <>
         <g className="art-spin" {...stroke} strokeWidth={15} strokeLinecap="round">
-          {trails(title.length).map((t) => (
+          {trails(seedOf(id)).map((t) => (
             <path
               key={t.r}
               d={`M${t.from.map(f).join(' ')}A${t.r} ${t.r} 0 0 1 ${t.to.map(f).join(' ')}`}
@@ -124,7 +125,7 @@ export function SubjectArt({ title, className }: { title: string; className?: st
         <circle r="24" fill="var(--night)" />
       </>
     ),
-  }[subjectOf(title) ?? 'other']
+  }[subject?.art ?? 'other']
   return (
     <svg aria-hidden viewBox="-420 -420 840 840" className={`overflow-visible ${className ?? ''}`}>
       {art}

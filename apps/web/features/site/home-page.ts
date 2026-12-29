@@ -322,7 +322,7 @@ export const DEFAULT_HOME: HomePageContent = {
         },
         {
           q: 'Can I get a refund?',
-          a: 'Yes, within 7 days. Contact support and our team will process it.',
+          a: 'Our refund policy explains when and how you can ask for one.',
         },
         {
           q: 'Can I preview before buying?',
@@ -451,11 +451,11 @@ export function newSection(type: (typeof EXTRA)[number], id: string): BodySectio
         items: [
           {
             q: 'When do I get access after paying?',
-            a: 'As soon as the payment is confirmed, usually within seconds.',
+            a: 'As soon as your payment is confirmed.',
           },
           {
             q: 'Can I get a refund?',
-            a: 'Yes, within 7 days. Contact support and our team will process it.',
+            a: 'Our refund policy explains when and how you can ask for one.',
           },
         ],
       }
@@ -492,6 +492,10 @@ export function newSection(type: (typeof EXTRA)[number], id: string): BodySectio
 
 export const footerOf = (c: HomePageContent | null | undefined) =>
   (c?.sections.find((s) => s.type === 'footer') as FooterSection | undefined) ?? DEFAULT_FOOTER
+
+/** The questions the home page shows. */
+export const faqOf = (c: HomePageContent | null | undefined) =>
+  (c ?? DEFAULT_HOME).sections.flatMap((s) => (s.type === 'faq' && s.on ? s.items : []))
 
 /** The copyright line without its own “All rights reserved”: the footer adds that, with the credit. */
 export const copyLine = (copy: string) => copy.replace(/\s*all rights reserved\.?\s*$/i, '')

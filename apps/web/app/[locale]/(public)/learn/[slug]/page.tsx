@@ -72,7 +72,7 @@ export default function CourseHomePage() {
         ) : done ? (
           <div
             data-theme="paper"
-            style={{ background: groundOf(course.title) }}
+            style={{ background: groundOf(course) }}
             className="flex flex-col gap-3 rounded-glass p-6 sm:p-9"
           >
             <h2 className="text-4xl sm:text-6xl">{t('finished')}</h2>
@@ -91,7 +91,7 @@ export default function CourseHomePage() {
         ) : (
           <div
             data-theme="paper"
-            style={{ background: groundOf(course.title) }}
+            style={{ background: groundOf(course) }}
             className="flex flex-col gap-6 rounded-glass p-6 text-base sm:p-9"
           >
             {progress && (

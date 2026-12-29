@@ -3,7 +3,7 @@ import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { NextIntlClientProvider } from 'next-intl'
 import { listCourses } from '@/lib/api/endpoints/catalog'
-import type { CourseSummary } from '@/lib/api/types'
+import type { CourseSummary, SubjectRef } from '@/lib/api/types'
 import messages from '@/messages/en.json'
 import { Catalog } from './catalog'
 
@@ -35,11 +35,29 @@ history.replaceState = (...args) => {
 }
 
 const none = { chapters: 0, lessons: 0, videos: 0, pdfs: 0, images: 0, files: 0, quizzes: 0 }
-const course = (id: string, title: string, price: string, mentor: string, hashtags: string[]) =>
+const subject = (slug: string, name: string, sortOrder: number): SubjectRef => ({
+  id: slug,
+  slug,
+  name,
+  colour: 'azure',
+  art: 'other',
+  sortOrder,
+})
+const physics = subject('physics', 'Physics', 1)
+const math = subject('math', 'Higher Math', 2)
+const course = (
+  id: string,
+  title: string,
+  price: string,
+  mentor: string,
+  hashtags: string[],
+  subject: SubjectRef | null = null,
+) =>
   ({
     id,
     slug: id,
     title,
+    subject,
     subtitle: null,
     price,
     studentCount: 0,
@@ -49,9 +67,9 @@ const course = (id: string, title: string, price: string, mentor: string, hashta
     teachers: [{ id: mentor.toLowerCase(), fullName: mentor, avatarUrl: null }],
   }) as unknown as CourseSummary
 const four = [
-  course('p1', 'HSC Physics 1st Paper', '1500.00', 'Nusrat', ['hsc27', 'waves']),
-  course('p2', 'HSC Physics 2nd Paper', '0.00', 'Rafiq', ['hsc27']),
-  course('c1', 'HSC Chemistry', '900.00', 'Nusrat', ['organic']),
+  course('p1', 'HSC Physics 1st Paper', '1500.00', 'Nusrat', ['hsc27', 'waves'], physics),
+  course('p2', 'HSC Physics 2nd Paper', '0.00', 'Rafiq', ['hsc27'], physics),
+  course('c1', 'HSC Chemistry', '900.00', 'Nusrat', ['organic'], math),
   course('e1', 'Spoken English', '0.00', 'Tania', []),
 ]
 const reply = (items: CourseSummary[], total = items.length) => ({
@@ -150,6 +168,25 @@ test('chips remove one filter, “Clear all” the rest, and focus goes to the c
   await userEvent.click(screen.getByRole('button', { name: 'Clear all' }))
   await shows(...four.map((c) => c.title))
   expect(screen.getByRole('status')).toHaveFocus()
+})
+
+test('subjects are named as the admin named them', async () => {
+  await open('?subject=math')
+  await shows('HSC Chemistry')
+  expect(screen.getByRole('checkbox', { name: /^Higher Math/ })).toBeChecked()
+  expect(screen.getByRole('button', { name: 'Remove filter: Higher Math' })).toBeInTheDocument()
+  expect(screen.getByRole('checkbox', { name: /^Other/ })).toBeInTheDocument()
+  expect(screen.queryByRole('checkbox', { name: /ICT/ })).not.toBeInTheDocument()
+})
+
+test('an old link to a subject without courses shows them all, with no filter on', async () => {
+  await open('?subject=ict')
+  await shows(...four.map((c) => c.title))
+  expect(screen.getByRole('status')).toHaveTextContent('4 courses')
+  expect(screen.queryByRole('button', { name: /^Remove filter/ })).not.toBeInTheDocument()
+  // The phone button counts the active filters.
+  expect(screen.getByRole('button', { name: 'Filters' })).toBeInTheDocument()
+  for (const box of screen.getAllByRole('checkbox')) expect(box).not.toBeChecked()
 })
 
 test('a link to a mentor without courses shows none, and the filter can be removed', async () => {
