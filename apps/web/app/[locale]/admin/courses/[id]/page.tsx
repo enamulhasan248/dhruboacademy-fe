@@ -8,6 +8,7 @@ import { useParams } from 'next/navigation'
 import { useState } from 'react'
 import {
   adminCourse,
+  type AdminCourse,
   adminCoupons,
   updateAdminCoupon,
   adminOrders,
@@ -17,7 +18,12 @@ import {
   reassignAdmin,
   showReview,
 } from '@/lib/api/endpoints/admin'
-import { courseHistory, searchTeachers, unpublishCourse } from '@/lib/api/endpoints/studio'
+import {
+  courseHistory,
+  searchTeachers,
+  unpublishCourse,
+  type StudioCourse,
+} from '@/lib/api/endpoints/studio'
 import { useFormat } from '@/lib/format/use-format'
 import { Button, ButtonLink } from '@/components/ui/button'
 import { Card, Label, StatusBadge, Tag } from '@/components/ui/display'
@@ -52,6 +58,20 @@ export default function AdminCoursePage() {
     enabled: reassign,
     placeholderData: keepPreviousData,
   })
+  /**
+   * After a price, an unpublish or a new course admin. Each raises the version by one, or by none if it was
+   * done already. So one step from the typed details to the answer is this change alone, and they move along;
+   * more steps hold a change of somebody else, and saving them stays refused.
+   */
+  const changed = (x: StudioCourse) => {
+    draft[1]((d) =>
+      d?.id === x.id && x.lockVersion === d.lockVersion + 1
+        ? { ...d, lockVersion: x.lockVersion }
+        : d,
+    )
+    qc.setQueryData<AdminCourse>(['admin', 'course', id], (old) => old && { ...old, ...x })
+    return qc.invalidateQueries({ queryKey: ['admin', 'course', id] })
+  }
   return (
     <QueryView query={q}>
       {(course) => {
@@ -156,15 +176,7 @@ export default function AdminCoursePage() {
                         label: t('pricing'),
                         content: () => (
                           <div className="flex flex-col gap-4">
-                            {setsPrice && (
-                              <PriceForm
-                                course={course}
-                                canEdit
-                                onSaved={() =>
-                                  qc.invalidateQueries({ queryKey: ['admin', 'course', id] })
-                                }
-                              />
-                            )}
+                            {setsPrice && <PriceForm course={course} canEdit onSaved={changed} />}
                             {can('admin.coupons.view') && <Coupons courseId={id} />}
                           </div>
                         ),
@@ -191,8 +203,7 @@ export default function AdminCoursePage() {
               body={t('changeAdminBody')}
               onConfirm={async (reason) => {
                 if (!next) throw new Error('pick a teacher')
-                qc.setQueryData(['admin', 'course', id], await reassignAdmin(id, next, reason))
-                qc.invalidateQueries({ queryKey: ['admin', 'course', id] })
+                changed(await reassignAdmin(id, next, reason))
               }}
             >
               <TextField
@@ -221,10 +232,7 @@ export default function AdminCoursePage() {
               onClose={() => setUnpub(false)}
               title={t('unpublish')}
               body={t('unpublishBody')}
-              onConfirm={async (reason) => {
-                await unpublishCourse(id, reason)
-                await qc.invalidateQueries({ queryKey: ['admin', 'course', id] })
-              }}
+              onConfirm={async (reason) => changed(await unpublishCourse(id, reason))}
             />
           </>
         )

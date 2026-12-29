@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import { NextIntlClientProvider } from 'next-intl'
 import MyLearningPage from '@/app/[locale]/(public)/account/page'
 import OrdersPage from '@/app/[locale]/(public)/account/orders/page'
@@ -19,10 +19,6 @@ jest.mock('@/lib/api/endpoints/learning')
 jest.mock('@/lib/auth/session', () => ({
   useSession: () => ({ user: { role: 'STUDENT', fullName: 'X', emailVerifiedAt: '2026-12-01' } }),
 }))
-jest.mock('@/features/catalog/use-owned', () => ({
-  useOwned: () => new Map(),
-  ownedProps: () => ({}),
-}))
 jest.mock('@/features/catalog/track-event', () => ({ TrackEvent: () => null }))
 jest.mock('@/components/meta-pixel', () => ({ PixelEvent: () => null }))
 jest.mock('next/navigation', () => ({
@@ -33,6 +29,8 @@ jest.mock('@/i18n/navigation', () => ({
   Link: ({ children }: { children: React.ReactNode }) => <a href="#x">{children}</a>,
   useRouter: () => ({ push: jest.fn() }),
 }))
+
+beforeEach(() => jest.mocked(myCourses).mockResolvedValue([]))
 
 const WAITS =
   'We received your payment (ORD-1). Your course will be available after an admin reviews and approves it. You don’t need to pay again.'
@@ -88,7 +86,7 @@ it('checkout with bKash says before paying that an admin has to approve it', asy
   expect(await screen.findByRole('button', { name: 'Continue to bKash payment' })).toBeVisible()
 })
 
-const order = (payment: string, facts: SiteFacts | null) => {
+const order = (payment: string, facts: SiteFacts | null, enrolled = false) => {
   jest.mocked(getOrder).mockResolvedValue({
     id: 'o1',
     orderNo: 'ORD-1',
@@ -101,6 +99,7 @@ const order = (payment: string, facts: SiteFacts | null) => {
     refundedAmount: '0.00',
     createdAt: '2026-12-29T00:00:00Z',
     expiresAt,
+    enrolled,
     payments: [
       { id: 'p1', status: payment, amount: '1000.00', initiatedAt: '2026-12-29T00:00:00Z' },
     ],
@@ -121,6 +120,13 @@ it('an order that is not being checked says neither; no refund period, no promis
   expect(await screen.findByText('Resume payment')).toBeVisible()
   expect(screen.queryByText(/admin reviews/)).toBeNull()
   expect(screen.queryByText(/Refunds are possible/)).toBeNull()
+})
+
+it('the order of a student who has the course already: go to it, no message and nothing to pay', async () => {
+  order('ON_HOLD', null, true)
+  expect(await screen.findByText('Go to course')).toBeVisible()
+  expect(screen.queryByText(/admin reviews/)).toBeNull()
+  expect(screen.queryByText('Resume payment')).toBeNull()
 })
 
 const orders = (...rows: object[]) =>
@@ -154,20 +160,22 @@ const card = (id: string, title: string) => ({
   status: 'PUBLISHED',
   counts: { chapters: 0, lessons: 0, videos: 0, pdfs: 0, images: 0, files: 0, quizzes: 0 },
 })
-const learning = (owned: string[] = []) => {
-  jest.mocked(listCourses).mockResolvedValue({
-    items: [card('c1', 'Algebra'), card('c2', 'Botany')],
-  } as never)
+const owns = (ids: string[], status = 'ACTIVE') =>
   jest.mocked(myCourses).mockResolvedValue(
-    owned.map((id) => ({
+    ids.map((id) => ({
       courseId: id,
-      status: 'ACTIVE',
+      status,
       progressPercent: 0,
       lessonsDone: 0,
       lessonsTotal: 1,
       course: card(id, id),
     })) as never,
   )
+const learning = (owned: string[] = []) => {
+  jest.mocked(listCourses).mockResolvedValue({
+    items: [card('c1', 'Algebra'), card('c2', 'Botany')],
+  } as never)
+  owns(owned)
   show(<MyLearningPage />)
 }
 
@@ -208,6 +216,26 @@ it('the orders list says it above the list', async () => {
   const table = await screen.findByRole('table')
   expect(message.compareDocumentPosition(table)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
   expect(screen.queryByText('Resume payment')).toBeNull()
+})
+
+it('the orders list leaves out a course the student has, and keeps the others', async () => {
+  owns(['c1'])
+  orders(
+    { paymentStatus: 'ON_HOLD' },
+    { id: 'o2', orderNo: 'ORD-2', courseId: 'c2', paymentStatus: 'ON_HOLD' },
+  )
+  show(<OrdersPage />)
+  expect(await screen.findByText(WAITS.replace('ORD-1', 'ORD-2'))).toBeVisible()
+  await waitFor(() => expect(screen.queryByText(WAITS)).toBeNull())
+  expect(screen.queryByText('Resume payment')).toBeNull()
+})
+
+it('the orders list says it when the access of before was taken back', async () => {
+  owns(['c1'], 'REVOKED')
+  orders({ paymentStatus: 'ON_HOLD' })
+  show(<OrdersPage />)
+  await waitFor(() => expect(myCourses).toHaveBeenCalled())
+  expect(await screen.findByText(WAITS)).toBeVisible()
 })
 
 it.each([

@@ -1726,7 +1726,8 @@
       "answerMissing": "Write the answer, or remove the question.",
       "tooLong": "Use at most {max} characters. This has {n}.",
       "save": "Save public details",
-      "saved": "Public details saved"
+      "saved": "Public details saved",
+      "stale": "This course changed after you opened it. Copy what you typed before you reload the page: reloading clears it."
     },
     "course": {
       "adminIs": "course admin: {name}",
@@ -2053,6 +2054,7 @@
       "updated": "Updated",
       "change": "Change",
       "newValue": "New value",
+      "valueMissing": "Enter a number. This field cannot be empty.",
       "keys": {
         "order_ttl_minutes": "Unpaid order lifetime (minutes)",
         "refund_window_days": "Refund window (days)",

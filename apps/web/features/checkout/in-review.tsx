@@ -6,6 +6,7 @@ import { myOrders, type OrderSummary } from '@/lib/api/endpoints/commerce'
 import { useSession } from '@/lib/auth/session'
 import { ButtonLink } from '@/components/ui/button'
 import { Banner } from '@/components/ui/display'
+import { useOwned } from '@/features/catalog/use-owned'
 import { inReview } from './outcome'
 
 /** The student's open orders; visitors and staff have none, so nothing is asked for them. */
@@ -19,9 +20,16 @@ export function usePendingOrders(): OrderSummary[] {
   return q.data?.items ?? []
 }
 
-/** Orders paid for and waiting for an admin; none while the answer is loading or failed. */
-export const useInReview = () =>
-  usePendingOrders().filter((o) => inReview(o.status, o.paymentStatus))
+/**
+ * Orders paid for and waiting for an admin; none while the answer is loading or failed. Not those of a course the
+ * student has already (an admin gave access meanwhile): nothing is still to come.
+ */
+export function useInReview(): OrderSummary[] {
+  const owned = useOwned()
+  return usePendingOrders().filter(
+    (o) => inReview(o.status, o.paymentStatus) && owned.get(o.courseId)?.status !== 'ACTIVE',
+  )
+}
 
 /** One message per waiting order. */
 export function InReviewNotes({ orders }: { orders: OrderSummary[] }) {

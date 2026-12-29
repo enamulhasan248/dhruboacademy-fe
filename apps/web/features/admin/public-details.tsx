@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl'
 import { useState, type Dispatch, type SetStateAction } from 'react'
 import { toast } from 'sonner'
 import { savePublicDetails, type AdminCourse } from '@/lib/api/endpoints/admin'
-import { fieldErrors } from '@/lib/api/errors'
+import { fieldErrors, isApiError } from '@/lib/api/errors'
 import { useErrorMessage } from '@/lib/api/use-error-message'
 import { Button } from '@/components/ui/button'
 import { Banner, Card } from '@/components/ui/display'
@@ -89,8 +89,15 @@ export function PublicDetails({
   const bad =
     !!errors.offline || errors.includes.some(Boolean) || errors.faq.some((x) => x.q || x.a)
   const shown = tried ? errors : null
+  const stale = isApiError(save.error) && save.error.code === 'STALE_WRITE'
   const problem =
-    tried && bad ? e('VALIDATION_FAILED') : save.isError ? errorMessage(save.error) : null
+    tried && bad
+      ? e('VALIDATION_FAILED')
+      : stale
+        ? t('stale')
+        : save.isError
+          ? errorMessage(save.error)
+          : null
 
   return (
     <Card as="section">

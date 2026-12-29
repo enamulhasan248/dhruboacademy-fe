@@ -164,7 +164,9 @@ it('a stale save says so and keeps what was typed', async () => {
   await user.clear(line)
   await user.type(line, 'Printed notes')
   await user.click(save())
-  expect(await screen.findByRole('alert')).toHaveTextContent(messages.errors.STALE_WRITE)
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    /Copy what you typed before you reload/,
+  )
   expect(line).toHaveValue('Printed notes')
   expect(onSaved).not.toHaveBeenCalled()
 })

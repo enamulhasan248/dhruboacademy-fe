@@ -102,7 +102,9 @@ export default function OrderPage() {
                 </Button>
               </div>
             </div>
-            {checking && <Banner tone="info">{k('underReview', { no: o.orderNo })}</Banner>}
+            {checking && !o.enrolled && (
+              <Banner tone="info">{k('underReview', { no: o.orderNo })}</Banner>
+            )}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Card className="print:px-0">
                 <Label>{t('course')}</Label>

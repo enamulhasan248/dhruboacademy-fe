@@ -5,6 +5,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import { setSetting, settings, type Setting } from '@/lib/api/endpoints/admin'
+import { ApiError } from '@/lib/api/errors'
 import { useFormat } from '@/lib/format/use-format'
 import { Button } from '@/components/ui/button'
 import { PageHeader } from '@/components/ui/display'
@@ -79,6 +80,8 @@ export default function SettingsPage() {
         title={edit ? label(edit.key) : ''}
         body={edit?.description ?? undefined}
         onConfirm={async (reason) => {
+          // Number('') is 0. Same answer as the API's; the field says what is wrong.
+          if (!value) throw new ApiError(422, { code: 'VALIDATION_FAILED', message: '' })
           await setSetting(edit!.key, Number(value), reason)
           await qc.invalidateQueries({ queryKey: ['admin', 'settings'] })
         }}
@@ -90,6 +93,7 @@ export default function SettingsPage() {
           max={edit?.bounds?.max}
           value={value}
           onChange={(e) => setValue(e.target.value)}
+          error={value ? null : t('valueMissing')}
         />
       </ConfirmDialog>
     </>

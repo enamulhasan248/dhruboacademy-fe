@@ -22,7 +22,7 @@ export default function MyLearningPage() {
     queryKey: ['catalog', 'courses', { pageSize: 12 }],
     queryFn: () => listCourses({ pageSize: 12 }),
   })
-  const inReview = useInReview()
+  const waiting = useInReview()
   const first = user?.fullName.split(' ')[0] ?? ''
   return (
     <QueryView query={q}>
@@ -32,7 +32,6 @@ export default function MyLearningPage() {
         const last =
           active.find((e) => e.progressPercent < 100 && e.lastAccessedAt) ??
           active.find((e) => e.progressPercent < 100)
-        const waiting = inReview.filter((o) => !active.some((e) => e.courseId === o.courseId))
         const owned = new Set([...list, ...waiting].map((x) => x.courseId))
         const recommended = (catalog.data?.items ?? []).filter((c) => !owned.has(c.id)).slice(0, 3)
         const stats: [number, string][] = [
