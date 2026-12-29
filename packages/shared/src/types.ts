@@ -170,8 +170,28 @@ export interface RatingSummary {
   count: number
 }
 
-export interface CourseDetail extends CourseSummary {
+export interface CourseFaq {
+  q: string
+  a: string
+}
+
+export interface CourseExtras {
+  /** Lines added to "This course includes". */
+  includes: string[]
+  faq: CourseFaq[]
+}
+
+/** PUT /admin/courses/:id/public-details */
+export interface PublicDetailsBody extends CourseExtras {
+  lockVersion: number
+  subjectId: Id | null
+  offlineStudents: number
+}
+
+export interface CourseDetail extends CourseSummary, CourseExtras {
   overview: RichText | null
+  /** Taught in offline batches; shown apart, never part of `studentCount`. */
+  offlineStudents: number
   courseAdminId: Id
   /** null while the course has no visible reviews. */
   rating: RatingSummary | null
