@@ -48,7 +48,8 @@ test('CAT-04/05 cards + catalog filters, URL state, zero → clear filters', asy
   // Several ticks: any of the subjects, all of “includes”.
   await page.goto('/en/courses?subject=physics,math&has=quizzes'); await settle(page)
   const all = (await call('GET', '/courses?pageSize=100')).body.items as any[]
-  out.multi = { ui: (await page.locator('main article h3').allInnerTexts()).sort(), want: all.filter((c) => c.counts.quizzes > 0 && /physics|math|পদার্থ|গণিত/i.test(c.title)).map((c) => c.title).sort() }
+  const asked = ['physics', 'math'].filter((s) => all.some((c) => c.subject?.slug === s)) // the page ignores a subject no course has
+  out.multi = { ui: (await page.locator('main article h3').allInnerTexts()).sort(), want: all.filter((c) => c.counts.quizzes > 0 && (!asked.length || asked.includes(c.subject?.slug))).map((c) => c.title).sort() }
   await page.goto('/en/courses?price=free&teacher=01a2381c-71b7-718a-b2c5-db857170d9fe'); await settle(page)
   out.zero = { text: (await body(page)).match(/No courses match these filters|Clear filters/g) }
   save('cat04-05', out)
