@@ -6,6 +6,10 @@ import { expect, type BrowserContext, type Page } from '@playwright/test'
 export const EVID = require('node:path').resolve(__dirname, '../../../Agentic_AI_Docs/QA/evidence')
 export const API = process.env.API_URL ?? 'http://localhost:4000/api/v1'
 export const PW = 'shikhi-demo-2026'
+/** Students and staff log in on separate sites (D-066). All staff in these tests are @shikhi.example. */
+export const WEB = process.env.WEB_URL ?? 'http://localhost:3000'
+export const STAFF_WEB = process.env.STAFF_URL ?? 'http://staff.localhost:3000'
+export const siteOf = (email: string) => (email.endsWith('@shikhi.example') ? STAFF_WEB : WEB)
 
 export const P = {
   ADM: 'admin@shikhi.example',
@@ -39,7 +43,7 @@ export type Session = { token: string; refresh: string; user: { id: string; role
 export async function login(email: string, password = PW): Promise<Session> {
   const r = await fetch(`${API}/auth/login`, {
     method: 'POST',
-    headers: { 'content-type': 'application/json' },
+    headers: { 'content-type': 'application/json', origin: siteOf(email) },
     body: JSON.stringify({ email, password }),
   })
   if (!r.ok) throw new Error(`login ${email}: ${r.status} ${await r.text()}`)
@@ -69,10 +73,20 @@ export async function callOnce(method: string, path: string, token?: string, bod
   return { status: r.status, body: parsed, headers: r.headers }
 }
 
-/** Signed-in browser context: the web restores the session from the refresh cookie on load. */
+/** Signed-in browser context: the web restores the session from the refresh cookie on load. Staff pages open on the staff site. */
 export async function signIn(ctx: BrowserContext, email: string, password = PW): Promise<Session> {
   const s = await login(email, password)
-  await ctx.addCookies([{ name: 'shikhi_rt', value: s.refresh, domain: 'localhost', path: '/api/v1/auth', httpOnly: true, secure: true, sameSite: 'Lax' }])
+  const site = siteOf(email)
+  await ctx.addCookies([{ name: 'shikhi_rt', value: s.refresh, domain: new URL(site).hostname, path: '/api/v1/auth', httpOnly: true, secure: true, sameSite: 'Lax' }])
+  if (site === STAFF_WEB) {
+    const newPage = ctx.newPage.bind(ctx)
+    ctx.newPage = async () => {
+      const page = await newPage()
+      const goto = page.goto.bind(page)
+      page.goto = (url, o) => goto(new URL(url, site).href, o)
+      return page
+    }
+  }
   return s
 }
 

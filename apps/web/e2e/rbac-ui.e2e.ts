@@ -1,6 +1,6 @@
 import fs from 'node:fs'
 import { test, expect, type Page } from '@playwright/test'
-import { C, P, call, flushRateLimits, login, settle, shows404, signIn } from './lib'
+import { C, P, call, flushRateLimits, login, settle, shows404, signIn, siteOf } from './lib'
 import { EVID } from './lib'
 
 const OUT = `${EVID}/rbac-ui`
@@ -128,7 +128,7 @@ test('RBAC-08 login redirect by role', async ({ browser }) => {
   for (const [k, email] of [['student', P.S1], ['teacher', P.T1], ['admin', P.ADM]] as const) {
     await flushRateLimits()
     const ctx = await browser.newContext(); const page = await ctx.newPage()
-    await page.goto('/en/login'); await settle(page)
+    await page.goto(`${siteOf(email)}/en/login`); await settle(page)
     await page.getByLabel(/^Email/i).fill(email)
     await page.getByLabel(/^Password/i).fill('shikhi-demo-2026')
     await page.locator('main').getByRole('button', { name: /^Log in$/ }).click()

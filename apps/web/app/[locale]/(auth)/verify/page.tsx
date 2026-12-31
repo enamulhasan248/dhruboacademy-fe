@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from 'react'
 import { resendVerification, verifyEmail } from '@/lib/api/endpoints/auth'
 import { isApiError } from '@/lib/api/errors'
 import { useErrorMessage } from '@/lib/api/use-error-message'
-import { profilePath } from '@/lib/auth/permissions'
+import { homePath, profilePath } from '@/lib/auth/permissions'
 import { useSession } from '@/lib/auth/session'
 import { Button, ButtonLink, TextLink } from '@/components/ui/button'
 import { Banner, PageSkeleton } from '@/components/ui/display'
@@ -24,7 +24,7 @@ export default function VerifyPage() {
 /** W1-10: four outcomes of opening the link. */
 function VerifyResult({ token }: { token: string }) {
   const t = useTranslations('auth.verify')
-  const { status, reload } = useSession()
+  const { status, user, reload } = useSession()
   const m = useMutation({
     mutationFn: () => verifyEmail(token),
     onSuccess: () => status === 'authenticated' && reload(),
@@ -37,12 +37,13 @@ function VerifyResult({ token }: { token: string }) {
   }, [m])
   if (m.isPending || m.isIdle) return <PageSkeleton />
   const code = isApiError(m.error) ? m.error.code : null
+  const home = user ? homePath(user) : '/login'
   const [tone, title, body, href, action] = m.isSuccess
-    ? (['success', t('okTitle'), t('okBody'), '/account', t('okAction')] as const)
+    ? (['success', t('okTitle'), t('okBody'), home, t('okAction')] as const)
     : code === 'TOKEN_EXPIRED'
       ? (['warning', t('expiredTitle'), t('expiredBody'), '/verify', t('expiredAction')] as const)
       : code === 'TOKEN_ALREADY_USED'
-        ? (['info', t('usedTitle'), t('usedBody'), '/account', t('usedAction')] as const)
+        ? (['info', t('usedTitle'), t('usedBody'), home, t('usedAction')] as const)
         : code === 'TOKEN_LOCKED'
           ? (['error', t('lockedTitle'), t('lockedBody'), '/login', t('lockedAction')] as const)
           : (['error', t('badTitle'), t('badBody'), '/verify', t('expiredAction')] as const)
@@ -74,7 +75,7 @@ function CheckEmail() {
     return (
       <>
         <Banner tone="success">{t('usedTitle')}</Banner>
-        <ButtonLink variant="primary" full href={returnTo ?? '/account'}>
+        <ButtonLink variant="primary" full href={returnTo ?? homePath(user)}>
           {t('continue')}
         </ButtonLink>
       </>

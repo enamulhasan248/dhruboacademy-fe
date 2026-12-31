@@ -1,6 +1,6 @@
 import fs from 'node:fs'
 import { test, expect, type Page } from '@playwright/test'
-import { API, P, PW, call, flushRateLimits, fx, login, mailBody, mails, settle, signIn, uid, waitMail } from './lib'
+import { API, P, PW, STAFF_WEB, call, flushRateLimits, fx, login, mailBody, mails, settle, signIn, uid, waitMail } from './lib'
 import { EVID } from './lib'
 
 const OUT = `${EVID}/auth`
@@ -257,19 +257,19 @@ test('AUTH-24 change password wrong current / revokes others', async () => {
 test('AUTH-25/26 teacher first login + expired temp password', async ({ page }) => {
   const F = fx()
   const out: Record<string, unknown> = {}
-  out.expApi = (await call('POST', '/auth/login', undefined, { email: F.T_EXP.email, password: F.T_EXP.tempPassword })).body?.code
-  await page.goto('/en/login'); await settle(page)
+  out.expApi = (await call('POST', '/auth/login', undefined, { email: F.T_EXP.email, password: F.T_EXP.tempPassword }, { origin: STAFF_WEB })).body?.code
+  await page.goto(`${STAFF_WEB}/en/login`); await settle(page)
   await page.locator('input[type=email]').fill(F.T_EXP.email); await page.locator('input[type=password]').fill(F.T_EXP.tempPassword)
   await page.locator('main form button[type=submit]').click(); await page.waitForTimeout(2500)
   out.expUi = (await page.locator('main').innerText()).slice(0, 400)
   await flushRateLimits()
   // T-NEW: first login → /first-login; studio blocked until changed
-  await page.goto('/en/login'); await settle(page)
+  await page.goto(`${STAFF_WEB}/en/login`); await settle(page)
   await page.locator('input[type=email]').fill(F.T_NEW.email); await page.locator('input[type=password]').fill(F.T_NEW.tempPassword)
   await page.locator('main form button[type=submit]').click()
   await page.waitForURL((u) => !u.pathname.endsWith('/login'), { timeout: 15_000 }).catch(() => {})
   await settle(page); out.afterLogin = new URL(page.url()).pathname
-  await page.goto('/en/studio/courses'); await settle(page); out.studioWhileTemp = new URL(page.url()).pathname
+  await page.goto(`${STAFF_WEB}/en/studio/courses`); await settle(page); out.studioWhileTemp = new URL(page.url()).pathname
   save('auth25-26', out)
   expect(out.expApi).toBe('TEMP_PASSWORD_EXPIRED')
   expect(out.expUi).toMatch(/temporary password has expired/i)

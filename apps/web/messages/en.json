@@ -567,6 +567,7 @@
     "showPassword": "Show password",
     "forgotLink": "Forgot password?",
     "loginTitle": "Welcome back",
+    "staffLoginTitle": "Teacher and admin login",
     "loginButton": "Log in",
     "loginLink": "Log in",
     "lockedFor": "Too many attempts. Try again in {time}.",

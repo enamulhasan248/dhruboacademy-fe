@@ -48,6 +48,7 @@ import {
 import { PREVIEW_READY, type PreviewMessage } from './home-preview'
 import { type HomeData } from './home-sections'
 import { ImageSlot } from './site-editor'
+import { ViewHomeLink } from './view-home-link'
 
 const KEY = ['admin', 'site-pages', 'homepage']
 const clone = <T,>(x: T): T => structuredClone(x)
@@ -286,9 +287,7 @@ function Editor({ data, pool }: { data: HomePageAdmin; pool: Pool }) {
           >
             {t('history')}
           </Button>
-          <ButtonLink size="sm" icon="eye" href="/" target="_blank">
-            {t('viewHome')}
-          </ButtonLink>
+          <ViewHomeLink>{t('viewHome')}</ViewHomeLink>
           {canUpdate && (changed || hasDraft) && (
             <Button size="sm" onClick={() => setDialog('discard')}>
               {t('discard')}

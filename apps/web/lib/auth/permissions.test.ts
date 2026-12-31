@@ -75,6 +75,8 @@ it('returns to the original page only when safe and allowed', () => {
   expect(afterLoginPath(student, '/studio')).toBe('/account')
   expect(afterLoginPath(admin, '/studio/courses')).toBe('/admin')
   expect(afterLoginPath(teacher, '/studio/courses')).toBe('/studio/courses')
+  // On the staff site these would leave for the student site (D-066).
+  expect(afterLoginPath(teacher, '/checkout/python')).toBe('/studio')
   for (const evil of ['//evil.com', 'https://evil.com', '/\\evil.com', '']) {
     expect(afterLoginPath(student, evil)).toBe('/account')
   }

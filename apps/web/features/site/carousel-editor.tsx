@@ -11,7 +11,7 @@ import { isApiError } from '@/lib/api/errors'
 import { useErrorMessage } from '@/lib/api/use-error-message'
 import { useFormat } from '@/lib/format/use-format'
 import { Link } from '@/i18n/navigation'
-import { Button, ButtonLink } from '@/components/ui/button'
+import { Button } from '@/components/ui/button'
 import { Banner, Card, Tag } from '@/components/ui/display'
 import { Dialog } from '@/components/ui/dialog'
 import { TextField, inputClass } from '@/components/ui/form'
@@ -37,6 +37,7 @@ import {
 } from './carousel'
 import { HeroCarousel } from './hero-carousel'
 import { ImageSlot } from './site-editor'
+import { ViewHomeLink } from './view-home-link'
 
 const KEY = ['admin', 'site-pages', 'home']
 const clone = <T,>(x: T): T => structuredClone(x)
@@ -190,9 +191,7 @@ function Editor({ data, courses }: { data: CarouselAdmin; courses: CourseRefs })
           >
             {t('history')}
           </Button>
-          <ButtonLink size="sm" icon="eye" href="/" target="_blank">
-            {t('viewHome')}
-          </ButtonLink>
+          <ViewHomeLink>{t('viewHome')}</ViewHomeLink>
           {dirty && canEdit && (
             <Button size="sm" onClick={() => setDialog('discard')}>
               {t('discard')}

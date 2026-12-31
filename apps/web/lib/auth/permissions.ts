@@ -38,7 +38,7 @@ export const isStaff = (user: AuthUser | null) => !!user && user.role !== 'STUDE
 export const canPreview = (user: AuthUser | null, courseId: string) =>
   user?.role === 'PLATFORM_ADMIN' || !!courseRole(user, courseId)
 
-/** One login for all roles; each lands in its own area (Brief W1-11, W2-01). */
+/** Each role lands in its own area after login (Brief W1-11, W2-01). */
 export function homePath(user: AuthUser): string {
   // An Admin without the dashboard permission lands on their account page, not a 404.
   if (user.role === 'PLATFORM_ADMIN')
@@ -72,7 +72,9 @@ export function afterLoginPath(user: AuthUser, returnTo: string | null | undefin
     ? 'admin'
     : returnTo.startsWith('/studio')
       ? 'studio'
-      : 'public'
+      : /^\/(account|checkout)/.test(returnTo)
+        ? 'student'
+        : 'public'
   return canAccess(user, area) ? returnTo : homePath(user)
 }
 

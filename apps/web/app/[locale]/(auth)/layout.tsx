@@ -5,13 +5,25 @@ import { PublicHeader } from '@/components/shells/public-header'
 import { SiteFooter } from '@/components/shells/site-footer'
 import { AuthSwitchLink } from '@/features/auth/auth-switch-link'
 import { Sky } from '@/features/site/sky'
+import { onStaffSite } from '@/lib/site'
+
+/** Nobody signs up on the staff site (D-066). */
+async function HeaderAction() {
+  return (await onStaffSite()) ? null : <AuthSwitchLink />
+}
 
 /** Log in, sign up and the rest: one card in the open sky. */
 export default function AuthLayout({ children }: LayoutProps<'/[locale]'>) {
   return (
     <>
       <Suspense fallback={<div className="h-(--bar)" />}>
-        <PublicHeader action={<AuthSwitchLink />} />
+        <PublicHeader
+          action={
+            <Suspense>
+              <HeaderAction />
+            </Suspense>
+          }
+        />
       </Suspense>
       <Sky>
         <div className="page-head flex min-h-[620px] flex-1 items-center justify-center px-4 py-10">
