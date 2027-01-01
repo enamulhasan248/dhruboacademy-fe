@@ -7,6 +7,9 @@ services:
     image: dhrubo-web-${APP_ENV}
     restart: unless-stopped
     env_file: ${ENV_DIR}/fe.env # API_INTERNAL_URL, REVALIDATE_SECRET
+    environment: # missing: the deploy stops here and the running version stays up
+      STAFF_HOST: ${STAFF_HOST:?set it in fe.env}
+      WEB_ORIGIN: ${WEB_ORIGIN:?set it in fe.env}
     ports: ["127.0.0.1:${WEB_PORT}:3000"]
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/en').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]

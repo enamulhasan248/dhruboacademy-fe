@@ -6,16 +6,10 @@ import { useEffect } from 'react'
 import { useErrorMessage } from '@/lib/api/use-error-message'
 import { Link, useRouter } from '@/i18n/navigation'
 import { ButtonLink, TextLink } from '@/components/ui/button'
-import {
-  Avatar,
-  Banner,
-  Card,
-  ErrorState,
-  PageSkeleton,
-  ProgressBar,
-} from '@/components/ui/display'
+import { Avatar, Banner, ErrorState, PageSkeleton, ProgressBar } from '@/components/ui/display'
 import { Tabs } from '@/components/ui/tabs'
 import { OutlineTree, flatItems } from '@/components/kit/outline-tree'
+import { groundOf } from '@/components/kit/subject-art'
 import { RichText } from '@/components/kit/rich-text'
 import { Section } from '@/components/kit/sections'
 import { PreviewBanner } from '@/features/catalog/buy-box'
@@ -56,14 +50,14 @@ export default function CourseHomePage() {
     <>
       <PreviewBanner course={course} />
       <Section>
-        <nav aria-label={t('breadcrumb')} className="flex gap-1.5 text-xs text-muted">
-          <Link href="/account" className="hover:underline">
-            {t('myLearning')}
+        <nav aria-label={t('breadcrumb')} className="flex gap-2 text-base text-muted">
+          <Link href={s.preview ? `/courses/${slug}` : '/account'} className="hover:underline">
+            {t(s.preview ? 'coursePage' : 'myLearning')}
           </Link>
           <span aria-hidden>/</span>
           <span className="font-bold text-ink">{course.title}</span>
         </nav>
-        <h1 className="text-3xl sm:text-[42px]">{course.title}</h1>
+        <h1 className="page-title">{course.title}</h1>
         {s.ended ? (
           <Banner
             tone="error"
@@ -76,9 +70,13 @@ export default function CourseHomePage() {
             {t('accessEnded')}
           </Banner>
         ) : done ? (
-          <div className="flex flex-col gap-2 rule bg-mint p-5">
-            <h2 className="text-lg sm:text-[22px]">{t('finished')}</h2>
-            <p className="text-sm">{t('finishedBody')}</p>
+          <div
+            data-theme="paper"
+            style={{ background: groundOf(course) }}
+            className="flex flex-col gap-3 rounded-glass p-6 sm:p-9"
+          >
+            <h2 className="text-4xl sm:text-6xl">{t('finished')}</h2>
+            <p className="text-lg">{t('finishedBody')}</p>
             <div className="flex flex-wrap gap-2">
               <ButtonLink size="sm" variant="dark" icon="cert" href={`/learn/${slug}/certificate`}>
                 {t('certificate')}
@@ -91,7 +89,11 @@ export default function CourseHomePage() {
             </div>
           </div>
         ) : (
-          <Card>
+          <div
+            data-theme="paper"
+            style={{ background: groundOf(course) }}
+            className="flex flex-col gap-6 rounded-glass p-6 text-base sm:p-9"
+          >
             {progress && (
               <ProgressBar
                 percent={progress.percent}
@@ -105,12 +107,12 @@ export default function CourseHomePage() {
                 </ButtonLink>
               )}
               {progress && (
-                <span className="text-[13px] text-muted">
+                <span>
                   {t('doneOf', { done: progress.lessonsDone, total: progress.lessonsTotal })}
                 </span>
               )}
             </div>
-          </Card>
+          </div>
         )}
         {!s.preview && !s.ended && <ReviewForm courseId={course.id} />}
         <Tabs
@@ -120,12 +122,14 @@ export default function CourseHomePage() {
               id: 'content',
               label: t('content'),
               content: () => (
-                <OutlineTree
-                  nodes={tree}
-                  mode="learn"
-                  slug={slug}
-                  currentId={progress?.lastNodeId ?? undefined}
-                />
+                <div className="glass p-2">
+                  <OutlineTree
+                    nodes={tree}
+                    mode="learn"
+                    slug={slug}
+                    currentId={progress?.lastNodeId ?? undefined}
+                  />
+                </div>
               ),
             },
             {
@@ -139,7 +143,7 @@ export default function CourseHomePage() {
                       <Avatar name={x.fullName} url={x.avatarUrl} size={48} />
                       <div>
                         <TextLink href={`/teachers/${x.id}`}>{x.fullName}</TextLink>
-                        {x.headline && <p className="text-[13px] text-muted">{x.headline}</p>}
+                        {x.headline && <p className="text-sm text-muted">{x.headline}</p>}
                       </div>
                     </div>
                   ))}

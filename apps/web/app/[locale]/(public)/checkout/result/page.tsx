@@ -12,7 +12,7 @@ import { Icon } from '@/components/ui/icon'
 import { QueryView } from '@/components/ui/query-view'
 import { Section } from '@/components/kit/sections'
 
-const SETTLED: Outcome[] = ['success', 'failed', 'cancelled', 'expired', 'owned']
+const SETTLED: Outcome[] = ['success', 'failed', 'cancelled', 'rejected', 'expired', 'owned']
 
 export default function ResultPage() {
   const id = useSearchParams().get('order') ?? ''
@@ -28,8 +28,8 @@ export default function ResultPage() {
       if (!o) return 2000
       return SETTLED.includes(outcomeOf(o, Date.now() - start))
         ? false
-        : Date.now() - start > SLOW_AFTER_MS
-          ? 15_000
+        : Date.now() - start > SLOW_AFTER_MS || outcomeOf(o, 0) === 'review'
+          ? 15_000 // a person decides: no hurry
           : 2000
     },
   })
@@ -40,6 +40,9 @@ export default function ResultPage() {
   const outcome = q.data ? outcomeOf(q.data, now - start) : null
   useEffect(() => {
     if (outcome === 'success') qc.invalidateQueries({ queryKey: ['learning'] })
+    // The other pages must not go on saying that this payment is being checked.
+    if (outcome && SETTLED.includes(outcome))
+      qc.invalidateQueries({ queryKey: ['commerce', 'myOrders'] })
   }, [outcome, qc])
   return (
     <Section narrow>
@@ -56,6 +59,7 @@ function Result({ order: o, outcome }: { order: Order; outcome: Outcome }) {
   const tone = {
     success: 'bg-mint',
     failed: 'bg-red',
+    rejected: 'bg-red',
     expired: 'bg-yellow',
     cancelled: 'bg-yellow',
     pendingLong: 'bg-yellow',
@@ -63,6 +67,7 @@ function Result({ order: o, outcome }: { order: Order; outcome: Outcome }) {
     owned: 'bg-blue',
     confirming: '',
   }[outcome]
+  const reason = o.payments.at(-1)?.failureReason
   const actions: [string, string, boolean?][] = {
     confirming: [],
     success: [
@@ -81,6 +86,10 @@ function Result({ order: o, outcome }: { order: Order; outcome: Outcome }) {
       [t('resume'), `/checkout/${o.courseSlug}`, true],
       [t('backToCourse'), `/courses/${o.courseSlug}`],
     ],
+    rejected: [
+      [t('tryAgain'), `/checkout/${o.courseSlug}`, true],
+      [t('viewOrder'), `/account/orders/${o.id}`],
+    ],
     review: [[t('viewOrders'), '/account/orders']],
     expired: [[t('startAgain'), `/checkout/${o.courseSlug}`, true]],
     owned: [[t('goToCourse'), `/learn/${o.courseSlug}`, true]],
@@ -97,14 +106,17 @@ function Result({ order: o, outcome }: { order: Order; outcome: Outcome }) {
           <Icon name={outcome === 'success' ? 'check' : 'alert'} size={32} />
         </div>
       )}
-      <h1 className="text-3xl sm:text-[42px]">{t(`${outcome}.title`)}</h1>
-      <p className="max-w-[560px] text-[17px] text-body">
+      <h1 className="text-3xl sm:text-5xl">{t(`${outcome}.title`)}</h1>
+      <p className="max-w-[560px] text-base text-body">
         {t(`${outcome}.body`, {
           course: o.courseTitle,
           amount: f.money(o.totalAmount),
           no: o.orderNo,
         })}
       </p>
+      {outcome === 'rejected' && reason && (
+        <p className="max-w-[560px] text-base font-semibold">{t('rejected.reason', { reason })}</p>
+      )}
       <div className="flex flex-wrap gap-2.5">
         {actions.map(([label, href, primary]) => (
           <ButtonLink key={href} href={href} variant={primary ? 'primary' : 'outline'}>

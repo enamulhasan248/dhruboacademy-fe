@@ -51,18 +51,18 @@ export function LineChart({
         ))}
         <path
           d={`${d}L${xy.at(-1)![0]},${height}L${xy[0][0]},${height}Z`}
-          fill="var(--color-red)"
+          fill="var(--color-cta)"
           opacity={0.22}
         />
         <path
           d={d}
           fill="none"
-          stroke="var(--color-ink)"
+          stroke="var(--color-cta)"
           strokeWidth={2.5}
           vectorEffect="non-scaling-stroke"
         />
       </svg>
-      <figcaption className="flex justify-between text-[11px] text-muted">
+      <figcaption className="flex justify-between text-xs text-muted">
         <span>{points[0].x}</span>
         {points.length > 1 && <span>{points.at(-1)!.x}</span>}
       </figcaption>
@@ -96,10 +96,10 @@ export function Bars({
     <ul className="flex flex-col gap-2.5">
       {items.map((it, i) => (
         <li key={i} className="grid grid-cols-[minmax(0,140px)_1fr_auto] items-center gap-3">
-          <span className="truncate text-[13px] font-semibold">{it.label}</span>
-          <span className="h-2.5 border border-hairline bg-white">
+          <span className="truncate text-sm font-semibold">{it.label}</span>
+          <span className="h-3 overflow-hidden rounded-full bg-chip">
             <span
-              className={`block h-full ${PALETTE[i % PALETTE.length]}`}
+              className={`block h-full rounded-full ${PALETTE[i % PALETTE.length]}`}
               style={{ width: `${Math.min(100, (100 * it.value) / top)}%` }}
             />
           </span>

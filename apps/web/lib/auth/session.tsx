@@ -7,6 +7,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   useSyncExternalStore,
   type ReactNode,
@@ -35,10 +36,14 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null)
   const [status, setStatus] = useState<SessionStatus>('loading')
 
+  // Without a session there is nothing private to forget, and clearing would drop public data still loading:
+  // its page then waits forever.
+  const hadSession = useRef(false)
   const signedOut = useCallback(() => {
     setUser(null)
     setStatus('anonymous')
-    queryClient.clear()
+    if (hadSession.current) queryClient.clear()
+    hadSession.current = false
   }, [queryClient])
 
   const reload = useCallback(async () => {
@@ -46,6 +51,16 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     setUser(me)
     setStatus('authenticated')
   }, [])
+
+  // A failed silent refresh anywhere clears the token: treat it as signed out. Before the restore below, to see its token.
+  useEffect(
+    () =>
+      onAccessTokenChange((token) => {
+        if (token === null) signedOut()
+        else hadSession.current = true
+      }),
+    [signedOut],
+  )
 
   // Restore the session from the refresh cookie on first load (access token is memory-only).
   useEffect(() => {
@@ -57,9 +72,6 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       cancelled = true
     }
   }, [reload, signedOut])
-
-  // A failed silent refresh anywhere clears the token: treat it as signed out.
-  useEffect(() => onAccessTokenChange((token) => token === null && signedOut()), [signedOut])
 
   const signIn = useCallback(({ accessToken, user: u }: AuthTokens) => {
     setAccessToken(accessToken)

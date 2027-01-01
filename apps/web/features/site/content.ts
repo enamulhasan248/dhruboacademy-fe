@@ -1,3 +1,4 @@
+import { pictureOf } from './carousel'
 import type {
   AboutContent,
   ContactContent,
@@ -23,12 +24,9 @@ export const DEFAULT_ABOUT: AboutContent = {
   ),
   storyUrl: '',
   image: {
-    light: '/art/about-map-light.jpg',
-    dark: '/art/about-map-dark.jpg',
-    alt: B(
-      'Map of Bangladesh with learning hubs connected across the country',
-      'সারা দেশে যুক্ত শিক্ষাকেন্দ্রসহ বাংলাদেশের মানচিত্র',
-    ),
+    light: '/art/earth.webp',
+    dark: '/art/earth.webp',
+    alt: B('The Earth from space, turned to Bangladesh', 'মহাকাশ থেকে দেখা পৃথিবী, সামনে বাংলাদেশ'),
   },
   caption: B('Empowering Learners Nationwide', 'সারা দেশের শিক্ষার্থীদের পাশে'),
   chips: [
@@ -179,22 +177,20 @@ const RE = {
   url: /^https:\/\/\S+\.\S+/,
 }
 
-export type ErrorCode = 'required' | 'requiredBn' | 'tooLong' | 'email' | 'phone' | 'url' | 'image'
+export type ErrorCode = 'required' | 'tooLong' | 'email' | 'phone' | 'url' | 'image'
 /** Keys: `<path>|en`, `<path>|bn` for text slots, `<path>` for shared slots. */
 export type Errors = Record<string, ErrorCode>
 
-/** Saving a draft needs English; publishing also needs every Bangla slot (prototype `validate`). */
+/** English text is required (Bangla was removed 2026-12-18; `forPublish` kept for the editor's two checks). */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 export function validate(page: SitePageId, d: SiteContent, forPublish: boolean): Errors {
   const e: Errors = {}
   for (const sec of SCHEMA[page]) {
     for (const slot of sec.text ?? []) {
       const v = (getPath(d, slot.path) ?? { en: '', bn: '' }) as Localized
-      for (const l of ['en', 'bn'] as const) {
-        const s = (v[l] ?? '').trim()
-        if (!s && !slot.optional && (l === 'en' || forPublish))
-          e[`${slot.path}|${l}`] = l === 'en' ? 'required' : 'requiredBn'
-        else if (s.length > slot.max) e[`${slot.path}|${l}`] = 'tooLong'
-      }
+      const s = (v.en ?? '').trim()
+      if (!s && !slot.optional) e[`${slot.path}|en`] = 'required'
+      else if (s.length > slot.max) e[`${slot.path}|en`] = 'tooLong'
     }
     for (const slot of sec.shared ?? []) {
       if (slot.kind === 'bool') continue
@@ -203,7 +199,7 @@ export function validate(page: SitePageId, d: SiteContent, forPublish: boolean):
         if (slot.required) e[slot.path] = 'required'
       } else if (!RE[slot.kind].test(s)) e[slot.path] = slot.kind
     }
-    if (sec.image && !(d as AboutContent).image.light) e['image.light'] = 'image'
+    if (sec.image && !pictureOf((d as AboutContent).image)) e['image.light'] = 'image'
   }
   return e
 }
@@ -217,12 +213,3 @@ export function diffCount(a: unknown, b: unknown): number {
     0,
   )
 }
-
-/** Bangla slots that still need text (counted on the বাংলা tab). */
-export const missingBangla = (page: SitePageId, d: SiteContent) =>
-  SCHEMA[page]
-    .flatMap((s) => s.text ?? [])
-    .filter(({ path }) => {
-      const v = getPath(d, path) as Localized | undefined
-      return !!v?.en.trim() && !v.bn.trim()
-    }).length

@@ -2,6 +2,7 @@
 
 import { useMutation } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
+import { toast } from 'sonner'
 import { useRef, useState } from 'react'
 import { newIdempotencyKey } from '@/lib/api/client'
 import { createRefund, type AdminOrder } from '@/lib/api/endpoints/admin'
@@ -14,7 +15,7 @@ import { Segmented, Switch, TextArea, TextField } from '@/components/ui/form'
 
 /**
  * W3-12 create refund: remaining amount, method, reference (manual), revoke switch, window override with reason.
- * The DB enforces the paid limit, the 7-day window and the reference; this form only makes them visible.
+ * The DB enforces the paid limit, the refund window and the reference; this form only makes them visible.
  */
 export function RefundForm({ order, onDone }: { order: AdminOrder; onDone: () => void }) {
   const t = useTranslations('admin.refund')
@@ -23,6 +24,7 @@ export function RefundForm({ order, onDone }: { order: AdminOrder; onDone: () =>
   const remaining = Number(order.totalAmount) - Number(order.refundedAmount)
   const [amount, setAmount] = useState(String(remaining))
   const [method, setMethod] = useState<'GATEWAY' | 'MANUAL'>('MANUAL')
+  const byHand = order.payments.some((p) => p.status === 'VALIDATED' && p.method === 'BKASH')
   const [reference, setReference] = useState('')
   const [reason, setReason] = useState('')
   const [revoke, setRevoke] = useState(true)
@@ -47,6 +49,7 @@ export function RefundForm({ order, onDone }: { order: AdminOrder; onDone: () =>
     },
     onSuccess: () => {
       key.current = null
+      toast.success(t('createdToast'))
       onDone()
     },
     onError: () => (key.current = null),
@@ -74,16 +77,20 @@ export function RefundForm({ order, onDone }: { order: AdminOrder; onDone: () =>
           required
         />
         <div className="flex flex-col gap-1.5">
-          <span className="text-[13px] font-bold">{t('method')}</span>
-          <Segmented
-            label={t('method')}
-            value={method}
-            onChange={setMethod}
-            options={[
-              ['MANUAL', t('manual')],
-              ['GATEWAY', t('gateway')],
-            ]}
-          />
+          <span className="text-sm font-bold">{t('method')}</span>
+          {byHand ? (
+            <p className="text-sm">{t('manualOnly')}</p>
+          ) : (
+            <Segmented
+              label={t('method')}
+              value={method}
+              onChange={setMethod}
+              options={[
+                ['MANUAL', t('manual')],
+                ['GATEWAY', t('gateway')],
+              ]}
+            />
+          )}
         </div>
         {method === 'MANUAL' && (
           <TextField

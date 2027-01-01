@@ -1,5 +1,6 @@
 'use client'
 
+import { Can } from '@/components/auth/can'
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import { useParams } from 'next/navigation'
@@ -22,6 +23,7 @@ import { ConfirmDialog, Dialog } from '@/components/ui/dialog'
 import { DataTable, Pager } from '@/components/ui/table'
 import { Tabs } from '@/components/ui/tabs'
 import { QueryView } from '@/components/ui/query-view'
+import { GrantAccessDialog } from '@/features/admin/grant-access'
 import { AuditList } from '@/features/studio/audit-list'
 
 type Action = 'suspend' | 'reactivate' | 'deactivate'
@@ -30,10 +32,12 @@ type Action = 'suspend' | 'reactivate' | 'deactivate'
 export default function UserPage() {
   const t = useTranslations('admin.user')
   const c = useTranslations('common')
+  const tGrant = useTranslations('admin.enrollments')
   const f = useFormat()
   const { id } = useParams<{ id: string }>()
   const qc = useQueryClient()
   const me = useSession().user
+  const [granting, setGranting] = useState(false)
   const [action, setAction] = useState<Action | null>(null)
   const [temp, setTemp] = useState<string | null>(null)
   const [resetMode, setResetMode] = useState<'email' | 'temp' | null>(null)
@@ -45,38 +49,58 @@ export default function UserPage() {
           <div className="flex flex-wrap items-center gap-4">
             <Avatar name={u.fullName} url={u.avatarUrl} size={64} />
             <div className="flex min-w-0 flex-1 flex-col gap-1">
-              <h1 className="text-2xl sm:text-[30px]">{u.fullName}</h1>
+              <h1 className="text-2xl sm:text-3xl">{u.fullName}</h1>
               <div className="flex flex-wrap items-center gap-2 text-sm">
                 <span>{u.email}</span>
                 <StatusBadge status={u.role} />
                 <StatusBadge status={u.status} />
               </div>
             </div>
-            <div className="flex flex-wrap gap-2">
-              {u.status === 'ACTIVE' && u.id !== me?.id && (
-                <Button size="sm" onClick={() => setAction('suspend')}>
-                  {t('suspend')}
-                </Button>
-              )}
-              {u.status !== 'ACTIVE' && (
-                <Button size="sm" onClick={() => setAction('reactivate')}>
-                  {t('reactivate')}
-                </Button>
-              )}
-              {u.status !== 'DEACTIVATED' && u.id !== me?.id && (
-                <Button size="sm" variant="danger" onClick={() => setAction('deactivate')}>
-                  {t('deactivate')}
-                </Button>
-              )}
-              <Button size="sm" onClick={() => setResetMode('email')}>
-                {t('resetEmail')}
-              </Button>
-              {u.role !== 'STUDENT' && (
-                <Button size="sm" onClick={() => setResetMode('temp')}>
-                  {t('resetTemp')}
-                </Button>
-              )}
-            </div>
+            {/* Hierarchy: only the Super Admin acts on Admins; nobody acts on a Super Admin (as the API). */}
+            {(u.role !== 'PLATFORM_ADMIN' || (me?.isSuperAdmin && !u.isSuperAdmin)) && (
+              <div className="flex flex-wrap gap-2">
+                {u.role === 'STUDENT' && u.status === 'ACTIVE' && (
+                  <Can perm="admin.enrollments.grant">
+                    <Button size="sm" onClick={() => setGranting(true)}>
+                      {tGrant('grant')}
+                    </Button>
+                  </Can>
+                )}
+                {u.status === 'ACTIVE' && u.id !== me?.id && (
+                  <Can perm="admin.users.suspend">
+                    <Button size="sm" onClick={() => setAction('suspend')}>
+                      {t('suspend')}
+                    </Button>
+                  </Can>
+                )}
+                {u.status !== 'ACTIVE' && (
+                  <Can perm="admin.users.reactivate">
+                    <Button size="sm" onClick={() => setAction('reactivate')}>
+                      {t('reactivate')}
+                    </Button>
+                  </Can>
+                )}
+                {u.status !== 'DEACTIVATED' && u.id !== me?.id && (
+                  <Can perm="admin.users.deactivate">
+                    <Button size="sm" variant="danger" onClick={() => setAction('deactivate')}>
+                      {t('deactivate')}
+                    </Button>
+                  </Can>
+                )}
+                <Can perm="admin.users.resetPassword">
+                  <Button size="sm" onClick={() => setResetMode('email')}>
+                    {t('resetEmail')}
+                  </Button>
+                </Can>
+                {u.role !== 'STUDENT' && (
+                  <Can perm="admin.users.resetPassword">
+                    <Button size="sm" onClick={() => setResetMode('temp')}>
+                      {t('resetTemp')}
+                    </Button>
+                  </Can>
+                )}
+              </div>
+            )}
           </div>
           {u.statusReason && (
             <Banner tone="warning">{t('statusReason', { reason: u.statusReason })}</Banner>
@@ -141,6 +165,7 @@ export default function UserPage() {
               { id: 'history', label: t('history'), content: () => <UserHistory id={id} /> },
             ]}
           />
+          <GrantAccessDialog open={granting} onClose={() => setGranting(false)} student={u} />
           <ConfirmDialog
             open={!!action}
             danger={action !== 'reactivate'}

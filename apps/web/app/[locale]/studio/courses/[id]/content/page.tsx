@@ -1,5 +1,7 @@
 'use client'
 
+import { Can } from '@/components/auth/can'
+import { useCan } from '@/lib/auth/use-can'
 import {
   DndContext,
   KeyboardSensor,
@@ -49,7 +51,10 @@ import {
   keyAt,
   moveTargets,
   nodeChip,
+  tickOf,
 } from '@/features/studio/tree-rules'
+import { BulkPublish } from '@/features/studio/bulk-publish'
+import { CheckRows } from '@/features/studio/checklist'
 import { useWorkspace } from '@/features/studio/use-workspace'
 
 type Dialogs =
@@ -68,6 +73,7 @@ export default function ContentPage() {
   const router = useRouter()
   const tree = useQuery({ queryKey: ['studio', 'nodes', id], queryFn: () => courseNodes(id) })
   const [dialog, setDialog] = useState<Dialogs>(null)
+  const [selected, setSelected] = useState<Set<string> | null>(null)
   const refresh = () => qc.invalidateQueries({ queryKey: ['studio', 'nodes', id] })
   const onError = (e: unknown) => {
     toast.error(errorMessage(e))
@@ -92,7 +98,23 @@ export default function ContentPage() {
       updateNode(moving.id, { lockVersion: moving.lockVersion, sortKey: keyAt(rest, target) }),
     )
   }
-  const ctx: TreeCtx = { courseId: id, sensors, onDragEnd, run: act.mutate, setDialog }
+  function onTick(n: StudioNode, on: boolean) {
+    const next = new Set(selected)
+    for (const x of flatten([n])) {
+      if (on) next.add(x.id)
+      else next.delete(x.id)
+    }
+    setSelected(next)
+  }
+  const ctx: TreeCtx = {
+    courseId: id,
+    sensors,
+    onDragEnd,
+    run: act.mutate,
+    setDialog,
+    selected,
+    onTick,
+  }
 
   return (
     <QueryView query={tree}>
@@ -116,6 +138,19 @@ export default function ContentPage() {
         ]
         return (
           <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_280px]">
+            {nodes.length > 0 && (
+              <Can perm="studio.content.publish">
+                <div className="lg:col-span-2">
+                  <BulkPublish
+                    courseId={id}
+                    nodes={nodes}
+                    selected={selected}
+                    setSelected={setSelected}
+                    refresh={refresh}
+                  />
+                </div>
+              </Can>
+            )}
             <div className="flex flex-col gap-3.5">
               {nodes.length ? (
                 <div className="rule bg-white">
@@ -126,14 +161,16 @@ export default function ContentPage() {
               ) : (
                 <EmptyState title={t('emptyTitle')} body={t('emptyBody')} />
               )}
-              <Button
-                full
-                icon="plus"
-                className="justify-center"
-                onClick={() => setDialog({ kind: 'add', parent: null, nodeType: 'CHAPTER' })}
-              >
-                {t('add.CHAPTER')}
-              </Button>
+              <Can perm="studio.content.create">
+                <Button
+                  full
+                  icon="plus"
+                  className="justify-center"
+                  onClick={() => setDialog({ kind: 'add', parent: null, nodeType: 'CHAPTER' })}
+                >
+                  {t('add.CHAPTER')}
+                </Button>
+              </Can>
               <p className="text-xs text-muted">{t('dragHint')}</p>
             </div>
             <div className="flex flex-col gap-3.5">
@@ -153,15 +190,7 @@ export default function ContentPage() {
               </Card>
               <Card>
                 <h2 className="text-base">{t('checklist')}</h2>
-                {checklist.map(([ok, label]) => (
-                  <div key={label} className="flex items-start gap-2 text-[13px]">
-                    <span
-                      className={`mt-0.5 size-4 shrink-0 rounded-[5px] border border-glass-edge ${ok ? 'bg-mint' : 'bg-yellow'}`}
-                      aria-hidden
-                    />
-                    <span className={ok ? 'text-muted line-through' : ''}>{label}</span>
-                  </div>
-                ))}
+                <CheckRows items={checklist.map(([ok, label]) => ({ ok, label }))} />
               </Card>
             </div>
             <NodeDialogs
@@ -176,6 +205,7 @@ export default function ContentPage() {
                   title,
                   sortKey: keyAfterLast(parent ? parent.children : nodes),
                 })
+                toast.success(t('createdToast', { title }))
                 await refresh()
                 if (nodeType === 'LESSON')
                   router.push(`/studio/courses/${id}/lessons/${created.id}`)
@@ -183,6 +213,7 @@ export default function ContentPage() {
               }}
               onRename={async (n, title) => {
                 await updateNode(n.id, { lockVersion: n.lockVersion, title })
+                toast.success(t('renamedToast'))
                 await refresh()
               }}
               onMove={async (n, parent) => {
@@ -212,6 +243,9 @@ interface TreeCtx {
   onDragEnd: (siblings: StudioNode[], e: DragEndEvent) => void
   run: (fn: () => Promise<unknown>) => void
   setDialog: (d: Dialogs) => void
+  /** Ticked items while selecting for a bulk publish; null = not selecting. */
+  selected: Set<string> | null
+  onTick: (n: StudioNode, on: boolean) => void
 }
 const TreeContext = createContext<TreeCtx | null>(null)
 
@@ -238,7 +272,10 @@ function Rows({ nodes, parent }: { nodes: StudioNode[]; parent: StudioNode | nul
 
 function Row({ n }: { n: StudioNode }) {
   const t = useTranslations('studio.tree')
-  const { courseId: id, run, setDialog } = use(TreeContext)!
+  const { can, canOpen } = useCan()
+  const canEdit = can('studio.content.update')
+  const { courseId: id, run, setDialog, selected, onTick } = use(TreeContext)!
+  const tick = selected && tickOf(n, selected)
   const { setNodeRef, transform, transition, isDragging, attributes, listeners } = useSortable({
     id: n.id,
   })
@@ -250,6 +287,13 @@ function Row({ n }: { n: StudioNode }) {
       : n.nodeType === 'QUIZ'
         ? `/studio/courses/${id}/quizzes/${n.id}`
         : null
+  const hasMenu =
+    (!!editHref && canOpen(editHref)) ||
+    canEdit ||
+    can('studio.content.create') ||
+    can('studio.content.publish') ||
+    can('studio.content.unpublish') ||
+    can('studio.content.delete')
   return (
     <li
       ref={setNodeRef}
@@ -263,18 +307,33 @@ function Row({ n }: { n: StudioNode }) {
         className={`flex flex-wrap items-center gap-2.5 border-b border-hairline px-3.5 py-2.5 ${n.nodeType === 'CHAPTER' ? 'bg-surface' : 'bg-white'}`}
         style={{ paddingLeft: 14 + (n.depth - 1) * 24 }}
       >
-        <button
-          type="button"
-          {...attributes}
-          {...listeners}
-          aria-label={t('drag', { title: n.title })}
-          className="cursor-grab touch-none text-muted"
-        >
-          <Icon name="grip" size={16} />
-        </button>
+        {selected ? (
+          <input
+            type="checkbox"
+            aria-label={t('bulk.tick', { title: n.title })}
+            checked={tick === true}
+            ref={(el) => {
+              if (el) el.indeterminate = tick === 'mixed'
+            }}
+            onChange={() => onTick(n, tick !== true)}
+            className="size-4 shrink-0 accent-cta"
+          />
+        ) : (
+          <Can perm="studio.content.update">
+            <button
+              type="button"
+              {...attributes}
+              {...listeners}
+              aria-label={t('drag', { title: n.title })}
+              className="cursor-grab touch-none text-muted"
+            >
+              <Icon name="grip" size={16} />
+            </button>
+          </Can>
+        )}
         <Icon name={nodeIcon(n.nodeType, null)} size={16} />
         <span className={`min-w-0 flex-1 text-sm ${container ? 'font-bold' : 'font-medium'}`}>
-          {editHref ? (
+          {editHref && canOpen(editHref) ? (
             <Link href={editHref} className="hover:underline">
               {n.title}
             </Link>
@@ -284,10 +343,11 @@ function Row({ n }: { n: StudioNode }) {
         </span>
         <StatusBadge status={nodeChip(n)} />
         {n.nodeType === 'LESSON' && (
-          <label className="flex items-center gap-1 text-[11px]">
+          <label className="flex items-center gap-1 text-xs">
             <input
               type="checkbox"
               checked={n.isFreePreview}
+              disabled={!canEdit}
               onChange={(e) =>
                 run(() =>
                   updateNode(n.id, { lockVersion: n.lockVersion, isFreePreview: e.target.checked }),
@@ -298,71 +358,84 @@ function Row({ n }: { n: StudioNode }) {
             {t('free')}
           </label>
         )}
-        <Menu
-          label={t('actions', { title: n.title })}
-          trigger={<Icon name="down" size={16} />}
-          width="w-[220px]"
-        >
-          {editHref && (
-            <Link href={editHref} className={menuItemClass}>
-              {t('edit')}
-            </Link>
-          )}
-          {n.nodeType !== 'LESSON' && (
-            <button
-              type="button"
-              className={menuItemClass}
-              onClick={() => setDialog({ kind: 'rename', node: n })}
-            >
-              {t('rename')}
-            </button>
-          )}
-          {container &&
-            childTypes(n.nodeType).map((c) => (
-              <button
-                key={c}
-                type="button"
-                className={menuItemClass}
-                onClick={() => setDialog({ kind: 'add', parent: n, nodeType: c })}
-              >
-                {t(`add.${c}`)}
-              </button>
-            ))}
-          {(container || n.nodeType === 'QUIZ') &&
-            (n.status === 'PUBLISHED' ? (
-              <button
-                type="button"
-                className={menuItemClass}
-                onClick={() => run(() => unpublishNode(n.id))}
-              >
-                {t('unpublish')}
-              </button>
-            ) : (
-              <button
-                type="button"
-                className={menuItemClass}
-                onClick={() => run(() => publishNode(n.id))}
-              >
-                {t('publish')}
-              </button>
-            ))}
-          {n.nodeType !== 'CHAPTER' && (
-            <button
-              type="button"
-              className={menuItemClass}
-              onClick={() => setDialog({ kind: 'move', node: n })}
-            >
-              {t('move')}
-            </button>
-          )}
-          <button
-            type="button"
-            className={`${menuItemClass} text-error`}
-            onClick={() => setDialog({ kind: 'delete', node: n })}
+        {hasMenu && (
+          <Menu
+            label={t('actions', { title: n.title })}
+            trigger={<Icon name="down" size={16} />}
+            width="w-[220px]"
           >
-            {t('delete')}
-          </button>
-        </Menu>
+            {editHref && canOpen(editHref) && (
+              <Link href={editHref} className={menuItemClass}>
+                {t('edit')}
+              </Link>
+            )}
+            {n.nodeType !== 'LESSON' && (
+              <Can perm="studio.content.update">
+                <button
+                  type="button"
+                  className={menuItemClass}
+                  onClick={() => setDialog({ kind: 'rename', node: n })}
+                >
+                  {t('rename')}
+                </button>
+              </Can>
+            )}
+            {container &&
+              can('studio.content.create') &&
+              childTypes(n.nodeType).map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  className={menuItemClass}
+                  onClick={() => setDialog({ kind: 'add', parent: n, nodeType: c })}
+                >
+                  {t(`add.${c}`)}
+                </button>
+              ))}
+            {(container || n.nodeType === 'QUIZ') &&
+              (n.status === 'PUBLISHED' ? (
+                <Can perm="studio.content.unpublish">
+                  <button
+                    type="button"
+                    className={menuItemClass}
+                    onClick={() => run(() => unpublishNode(n.id))}
+                  >
+                    {t('unpublish')}
+                  </button>
+                </Can>
+              ) : (
+                <Can perm="studio.content.publish">
+                  <button
+                    type="button"
+                    className={menuItemClass}
+                    onClick={() => run(() => publishNode(n.id))}
+                  >
+                    {t('publish')}
+                  </button>
+                </Can>
+              ))}
+            {n.nodeType !== 'CHAPTER' && (
+              <Can perm="studio.content.update">
+                <button
+                  type="button"
+                  className={menuItemClass}
+                  onClick={() => setDialog({ kind: 'move', node: n })}
+                >
+                  {t('move')}
+                </button>
+              </Can>
+            )}
+            <Can perm="studio.content.delete">
+              <button
+                type="button"
+                className={`${menuItemClass} text-error`}
+                onClick={() => setDialog({ kind: 'delete', node: n })}
+              >
+                {t('delete')}
+              </button>
+            </Can>
+          </Menu>
+        )}
       </div>
       {n.children.length > 0 && <Rows nodes={n.children} parent={n} />}
     </li>
@@ -401,6 +474,7 @@ function NodeDialogs({
         body={extra ? t('deleteBodyMany', { n: extra }) : t('deleteBody')}
         confirmLabel={t('delete')}
         onConfirm={() => onDelete(dialog.node)}
+        done={false}
       />
     )
   }

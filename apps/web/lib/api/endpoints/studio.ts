@@ -1,6 +1,7 @@
 import { request } from '../client'
 import type {
   ContentKind,
+  CourseExtras,
   CourseStatus,
   Id,
   IsoDate,
@@ -13,12 +14,13 @@ import type {
   Page,
   QuestionType,
   RichText,
+  SubjectRef,
 } from '../types'
 import type { PresignedUpload } from './community'
 
 // ---- Courses (T-02, CA-01…CA-04) ----
 export type StudioRole = 'TEACHER' | 'COURSE_ADMIN' | 'PLATFORM_ADMIN'
-export interface StudioCourse {
+export interface StudioCourse extends CourseExtras {
   id: Id
   slug: string
   title: string
@@ -29,6 +31,10 @@ export interface StudioCourse {
   currency: 'BDT'
   status: CourseStatus
   thumbnailMediaId: Id | null
+  /** Also when the subject is hidden; its name is then only in the admin list. */
+  subjectId: Id | null
+  offlineStudents: number
+  hashtags: string[]
   courseAdminId: Id
   publishedAt: IsoDate | null
   deletedAt: IsoDate | null
@@ -43,10 +49,10 @@ export const myStudioCourses = () => request<StudioCourse[]>('/studio/courses')
 export const studioCourse = (id: Id) => request<StudioCourse>(`/studio/courses/${id}`)
 export const createCourse = (body: {
   title: string
-  language: Locale
   slug?: string
   subtitle?: string
   overview?: RichText
+  hashtags?: string[]
 }) => request<StudioCourse>('/courses', { method: 'POST', body })
 export const updateCourse = (
   id: Id,
@@ -56,11 +62,14 @@ export const updateCourse = (
     subtitle?: string
     overview?: RichText
     thumbnailMediaId?: Id
+    subjectId?: Id | null
     slug?: string
-    language?: Locale
+    hashtags?: string[]
     price?: number
   },
 ) => request<StudioCourse>(`/courses/${id}`, { method: 'PATCH', body })
+/** The subjects a course may get: the shown ones. */
+export const studioSubjects = () => request<SubjectRef[]>('/studio/subjects')
 export const publishCourse = (id: Id) =>
   request<StudioCourse>(`/courses/${id}/publish`, { method: 'POST', body: {} })
 export const unpublishCourse = (id: Id, reason?: string) =>
@@ -211,6 +220,11 @@ export const updateNode = (
 ) => request<StudioNode>(`/nodes/${id}`, { method: 'PATCH', body })
 export const publishNode = (id: Id) =>
   request<StudioNode>(`/nodes/${id}/publish`, { method: 'POST', body: {} })
+export const publishNodes = (courseId: Id, nodeIds: Id[]) =>
+  request<{ published: number; skipped: { id: Id; code: string }[] }>(
+    `/courses/${courseId}/nodes/publish`,
+    { method: 'POST', body: { nodeIds } },
+  )
 export const unpublishNode = (id: Id) =>
   request<StudioNode>(`/nodes/${id}/unpublish`, { method: 'POST', body: {} })
 export const deleteNode = (id: Id) =>

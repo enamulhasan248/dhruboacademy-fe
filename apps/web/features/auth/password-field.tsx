@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import { TextField } from '@/components/ui/form'
 
-const BAR = ['bg-[#fda4af]', 'bg-[#fdba74]', 'bg-[#7dd3fc]', 'bg-cta']
+const BAR = ['bg-coral', 'bg-amber', 'bg-azure', 'bg-leaf']
 
 /** Prototype strength meter. Advisory only: the API decides (≥ 10 chars, not a common password). */
 export function strength(pw: string) {
@@ -55,7 +55,7 @@ export function PasswordField({
           aria-pressed={show}
           aria-label={t('showPassword')}
           onClick={() => setShow((x) => !x)}
-          className="absolute right-2 bottom-[7px] rounded-md px-1.5 py-1 text-xs font-semibold text-muted hover:text-cta"
+          className="absolute right-2 bottom-[5px] rounded-md px-2 py-1.5 text-sm font-semibold text-muted hover:text-cta"
         >
           {show ? t('hide') : t('show')}
         </button>

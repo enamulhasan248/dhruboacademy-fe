@@ -1,9 +1,12 @@
 'use client'
 
+import { toast } from 'sonner'
+
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import { sendContact } from '@/lib/api/endpoints/community'
 import { fieldErrors } from '@/lib/api/errors'
+import { pixelEvent } from '@/lib/meta-pixel'
 import { useErrorMessage } from '@/lib/api/use-error-message'
 import { useSession } from '@/lib/auth/session'
 import { Button } from '@/components/ui/button'
@@ -58,30 +61,27 @@ export function ContactForm({
   const [sent, setSent] = useState(false)
   const [reachError, setReachError] = useState(false)
   const m = useMutation({
-    mutationFn: (v: Record<string, string>) => {
+    mutationFn: async (v: Record<string, string>) => {
       const reach = v.reach.trim()
-      return sendContact({
+      const eventId = crypto.randomUUID()
+      await sendContact({
         name: v.name,
         ...(EMAIL.test(reach) ? { email: reach } : { phone: reach }),
         message: v.message,
         locale: locale === 'bn' ? 'bn' : 'en',
+        eventId,
       })
+      pixelEvent('Lead', {}, eventId)
     },
-    onSuccess: () => setSent(true),
+    onSuccess: () => (setSent(true), toast.success(L(T.sent))),
   })
   const fields = fieldErrors(m.error)
   return (
-    <div className="flex flex-col gap-4 glass bg-white/72! p-5 sm:p-7 dark:border-[rgb(52_211_153/0.35)]! dark:bg-[linear-gradient(180deg,rgb(16_185_129/.06),rgb(14_22_20/.8))]!">
-      <div className="text-[13px] font-semibold tracking-[.08em] text-muted uppercase dark:-mx-1 dark:flex dark:items-center dark:gap-2.5 dark:border-b dark:border-line dark:pb-3.5 dark:text-base dark:tracking-normal dark:text-ink dark:normal-case [:lang(bn)_&]:tracking-normal">
-        <span
-          aria-hidden
-          className="hidden size-2 rounded-full bg-[#34d399] shadow-[0_0_8px_#34d399] dark:inline-block"
-        />
-        {L(T.title)}
-      </div>
+    <div className="flex flex-col gap-5 glass p-6 sm:p-9">
+      <h2 className="text-3xl sm:text-4xl">{L(T.title)}</h2>
       {sent ? (
         <div className="flex animate-fade-in flex-col items-start gap-3.5 py-[18px]" role="status">
-          <span className="flex size-[52px] items-center justify-center rounded-full bg-[#d1fae5] text-[#047857] dark:bg-[rgb(16_185_129/0.15)] dark:text-[#34d399]">
+          <span className="flex size-[52px] items-center justify-center rounded-full bg-cta text-white">
             <Icon name="check" size={26} />
           </span>
           <h3 className="text-xl">{L(T.sent)}</h3>
@@ -148,12 +148,7 @@ export function ContactForm({
           </Button>
         </form>
       )}
-      {!sent && note && (
-        <p className="flex items-center gap-1.5 text-[12.5px] text-muted dark:justify-center dark:text-center">
-          <Icon name="check" size={13} className="hidden text-[#34d399] dark:inline" />
-          {note}
-        </p>
-      )}
+      {!sent && note && <p className="text-base text-muted">{note}</p>}
     </div>
   )
 }

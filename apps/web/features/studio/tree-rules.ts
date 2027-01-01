@@ -47,6 +47,27 @@ export function moveTargets(tree: StudioNode[], node: StudioNode) {
   )
 }
 
+/** Tick box state. A parent follows its children; a lesson, quiz or empty chapter stands for itself. */
+export function tickOf(n: StudioNode, selected: Set<string>): boolean | 'mixed' {
+  if (!n.children.length) return selected.has(n.id)
+  const ticks = new Set(n.children.map((c) => tickOf(c, selected)))
+  return ticks.size === 1 ? [...ticks][0]! : 'mixed'
+}
+
+/**
+ * Bulk publish: `ids` to send (fully ticked) and `items` that would change, including the parents
+ * the API publishes along with them.
+ */
+export function publishPlan(tree: StudioNode[], selected: Set<string>) {
+  const flat = flatten(tree)
+  return {
+    ids: flat.filter((n) => tickOf(n, selected) === true).map((n) => n.id),
+    items: flat.filter(
+      (n) => tickOf(n, selected) !== false && (n.status !== 'PUBLISHED' || n.hasDraft),
+    ),
+  }
+}
+
 /** Studio status chip: Draft / Live / Live with unpublished changes / Unpublished. */
 export const nodeChip = (n: StudioNode) =>
   n.status === 'PUBLISHED' ? (n.hasDraft ? 'HAS_DRAFT' : 'LIVE') : n.status

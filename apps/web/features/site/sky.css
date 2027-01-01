@@ -1,0 +1,746 @@
+/* Public pages: a night sky in long exposure, turning round the logo (docs/superpowers/specs/2026-12-25-home-sky-design.md).
+   The colours are the `site` theme in globals.css. */
+
+/* Clear at the very top of the page, so the innermost trails show round the star. */
+.bar::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 -26px;
+  z-index: -1;
+  background: linear-gradient(var(--night) 78%, transparent);
+  pointer-events: none;
+  animation: fade linear both;
+  animation-timeline: scroll();
+  animation-range: 0 90px;
+}
+.sky {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  isolation: isolate;
+  overflow-x: clip;
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.03em;
+  }
+}
+.trails {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100lvh;
+  pointer-events: none;
+}
+/* Pages other than the home page are for reading and doing: the sky is only over their opening, and is gone once
+   you scroll into the page. Pages without a large title keep it fainter still. */
+html:not(:has(.hero)) .trails {
+  opacity: 0.35;
+  mask: linear-gradient(#000 20%, transparent 62svh);
+  animation: set linear both;
+  animation-timeline: scroll();
+  animation-range: 0 460px;
+}
+html:has(.page-head) .trails {
+  opacity: 0.8;
+}
+@keyframes set {
+  to {
+    opacity: 0;
+  }
+}
+@media print {
+  .trails {
+    display: none;
+  }
+}
+.page-title {
+  max-width: 18ch;
+  font-size: clamp(var(--text-5xl), 6vw, var(--text-8xl));
+  line-height: 0.98;
+  text-wrap: balance;
+}
+.sky .title {
+  font-size: clamp(var(--text-5xl), 6.2cqw, var(--text-8xl));
+  line-height: 0.98;
+  max-width: 16ch;
+  text-wrap: balance;
+}
+
+/* Clear sky behind small text. */
+.clear {
+  position: relative;
+  isolation: isolate;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -34px -80px;
+    z-index: -1;
+    background: radial-gradient(closest-side, var(--night) 45%, transparent);
+  }
+}
+
+/* ---- the Earth on the About page ---- */
+.earth {
+  position: relative;
+  width: min(100%, 620px);
+  aspect-ratio: 1;
+  /* The frame: wider than the globe, for its glow, the stars round it and the pointer that carries the sun. */
+  > div {
+    position: absolute;
+    inset: -24%;
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+    mask: radial-gradient(closest-side, #000 78%, transparent);
+    &:active {
+      cursor: grabbing;
+    }
+  }
+  img,
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  canvas {
+    opacity: 0;
+    transition: opacity 700ms ease;
+  }
+  [data-live] canvas {
+    opacity: 1;
+  }
+  [data-live] img {
+    opacity: 0;
+    transition: opacity 0s 700ms;
+  }
+  @media print {
+    canvas {
+      display: none;
+    }
+    [data-live] img {
+      opacity: 1;
+    }
+  }
+}
+.earth + button {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---- sections ---- */
+.veil {
+  --edge: 140px;
+  background: linear-gradient(
+    transparent,
+    color-mix(in srgb, var(--veil, var(--night)) 86%, transparent) var(--edge),
+    color-mix(in srgb, var(--veil, var(--night)) 86%, transparent) calc(100% - var(--edge)),
+    transparent
+  );
+}
+.veil + .veil,
+.veil:has(+ .veil) {
+  background: color-mix(in srgb, var(--veil, var(--night)) 86%, transparent);
+}
+.veil:has(+ .veil):not(.veil + .veil) {
+  background: linear-gradient(
+    transparent,
+    color-mix(in srgb, var(--veil, var(--night)) 86%, transparent) 140px
+  );
+}
+.veil + .veil:not(:has(+ .veil)) {
+  background: linear-gradient(
+    color-mix(in srgb, var(--veil, var(--night)) 86%, transparent) calc(100% - 140px),
+    transparent
+  );
+}
+.close {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  min-height: 100svh;
+  padding: 120px 20px;
+  text-align: center;
+  .title {
+    max-width: 12ch;
+  }
+}
+
+/* ---- hero ---- */
+.hero {
+  /* The front card's width: what the bar, the words, the card's foot and the buttons leave free, its picture at 16:9;
+     on low screens it runs past the bottom instead. */
+  --slide: clamp(min(78vw, 480px), calc((100svh - 580px) * 16 / 9), min(78vw, 640px));
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  padding: 22px 0 40px;
+  text-align: center;
+  h1 {
+    font-size: clamp(var(--text-5xl), min(6vw, 10svh), var(--text-8xl));
+    line-height: 0.96;
+    > span {
+      display: block;
+      overflow: clip;
+      /* Room for the tails of y and g. */
+      padding-bottom: 0.14em;
+      margin-bottom: -0.14em;
+      > span {
+        display: inline-block;
+        text-wrap: balance;
+        animation: line-up 900ms var(--ease-out-strong) both;
+      }
+      + span > span {
+        animation-delay: 110ms;
+      }
+    }
+  }
+}
+.hero:not(:has(.hero-slides)) {
+  justify-content: center;
+  min-height: calc(100svh - var(--bar));
+  padding-bottom: 120px;
+  h1 {
+    font-size: clamp(var(--text-6xl), 9vw, 150px);
+  }
+}
+.hero-offer {
+  /* Over the carousel, for the liquid button's strands. */
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px 32px;
+  padding: 0 20px;
+  animation: fade 700ms ease 260ms both;
+  p {
+    max-width: 44ch;
+    font-size: var(--text-lg);
+    line-height: 1.35;
+    color: var(--color-body);
+    text-align: left;
+    text-wrap: balance;
+  }
+}
+/* ---- the liquid button (goo.tsx): it draws the button itself, and has 210px round it to reach into ---- */
+.goo {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  isolation: isolate;
+  canvas {
+    position: absolute;
+    inset: -210px;
+    z-index: -1;
+    width: calc(100% + 420px);
+    max-width: none;
+    height: calc(100% + 420px);
+    pointer-events: none;
+    @media print {
+      display: none;
+    }
+  }
+  @media screen {
+    &[data-live] > a {
+      background: none;
+      scale: none;
+      transition: none;
+    }
+  }
+}
+.hero-slides[aria-roledescription] {
+  animation: swing-in 1100ms var(--ease-out-strong) 160ms both;
+}
+@keyframes line-up {
+  from {
+    transform: translateY(110%);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes swing-in {
+  from {
+    opacity: 0;
+    transform: translateY(90px) rotate(-5deg);
+  }
+}
+/* The front card and two smaller ones on either side, turned towards it and lost at the edges. */
+.slides {
+  container-type: inline-size;
+  display: grid;
+  justify-items: center;
+  isolation: isolate;
+  width: min(100%, var(--slide, 100%) * 2.5);
+  margin-inline: auto;
+  /* Room for the shadows, which the mask would cut. */
+  padding-block: 8px 44px;
+  mask: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent);
+  touch-action: pan-y;
+  user-select: none;
+}
+.slide-card {
+  container-type: inline-size;
+  position: relative;
+  grid-area: 1 / 1;
+  /* The admin preview has no --slide: it goes by its own width. */
+  width: var(--slide, max(40cqw, min(78cqw, 234px)));
+  overflow: hidden;
+  border-radius: var(--radius-2xl);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+.slide-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 76px;
+  padding-inline: 16px;
+  text-align: left;
+}
+/* The mark of the slide on show fills until the next one comes; its end is what moves the carousel on. */
+.slide-time {
+  animation: slide-time linear both;
+  transform-origin: left;
+}
+@keyframes slide-time {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* ---- popular courses ---- */
+.subjects {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 0.5em;
+  font-size: clamp(var(--text-3xl), 3.4vw, var(--text-7xl));
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  button {
+    color: color-mix(in srgb, var(--color-muted) 80%, var(--night));
+    transition: color 200ms ease;
+  }
+  button[aria-pressed='true'] {
+    color: var(--tint, var(--color-ink));
+  }
+  @media (hover: hover) and (pointer: fine) {
+    button[aria-pressed='false']:hover {
+      color: var(--color-body);
+    }
+  }
+  &.small {
+    font-size: clamp(var(--text-xl), 2.2cqw, var(--text-3xl));
+    letter-spacing: -0.015em;
+  }
+}
+.bleed {
+  margin-inline: calc(50% - 50cqw);
+}
+.course-track {
+  --side: max(20px, calc((100cqw - var(--container-page)) / 2));
+  display: flex;
+  justify-content: safe center;
+  gap: 28px;
+  padding: 4px var(--side);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--side);
+  scrollbar-width: none;
+  user-select: none;
+}
+.course-item {
+  display: flex;
+  flex: none;
+  width: min(78cqw, 400px);
+  scroll-snap-align: start;
+  /* On choosing another subject; closer together as the row goes on. */
+  animation: from-right 600ms var(--ease-out-strong)
+    calc(min(var(--i), 4) * 60ms - min(var(--i), 4) * var(--i) * 5ms) both;
+}
+@keyframes from-right {
+  from {
+    opacity: 0;
+    transform: translateX(70px);
+  }
+}
+
+/* ---- constellation ---- */
+.backdrop {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(100%, 760px);
+  max-height: 118%;
+  object-fit: contain;
+  opacity: 0.3;
+  transform: translate(-50%, -50%);
+  mask: radial-gradient(closest-side, #000 60%, transparent);
+}
+.constellation {
+  position: relative;
+  > svg path {
+    fill: none;
+    stroke: color-mix(in srgb, var(--soft) 22%, transparent);
+    stroke-width: 2;
+  }
+  > svg .drawn {
+    stroke: var(--color-amber);
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+  li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    align-items: center;
+    min-height: 130px;
+  }
+  .channel {
+    position: relative;
+    align-self: stretch;
+    margin: 0 24px 0 0;
+  }
+  i {
+    position: absolute;
+    top: 50%;
+    left: var(--x);
+    width: 18px;
+    height: 18px;
+    margin: -9px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--quiet) 68%, var(--night));
+    transition:
+      background-color 250ms ease,
+      scale 400ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    &[data-lit] {
+      background: var(--color-ink);
+      scale: 1.5;
+    }
+  }
+}
+@container (width >= 48rem) {
+  .constellation li {
+    grid-template-columns: 1fr 260px 1fr;
+    min-height: 190px;
+    .channel {
+      grid-column: 2;
+      grid-row: 1;
+      margin: 0 40px;
+    }
+    > div {
+      grid-row: 1;
+      grid-column: 3;
+    }
+    &:nth-of-type(odd) > div {
+      grid-column: 1;
+      text-align: right;
+    }
+  }
+}
+
+/* ---- mentors: a fan of cards ---- */
+.coverflow {
+  display: grid;
+  justify-items: center;
+  isolation: isolate;
+  /* Out to the edges of the screen on phones; the cards' shadows still show below. */
+  margin-inline: -20px;
+  overflow-x: clip;
+  touch-action: pan-y;
+  user-select: none;
+  cursor: grab;
+  &:active {
+    cursor: grabbing;
+  }
+  li {
+    position: relative;
+    grid-area: 1 / 1;
+    width: min(60cqw, 340px);
+    aspect-ratio: 308 / 390;
+    border-radius: var(--radius-glass);
+    box-shadow: var(--shadow-card);
+  }
+  .shade,
+  .ring {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+  .shade {
+    background: rgb(0 0 0 / 0.55);
+  }
+  .ring {
+    box-shadow: inset 0 0 0 2px var(--color-ink);
+  }
+}
+.initial {
+  width: 100%;
+  margin-bottom: -0.02em;
+  text-align: center;
+  font-size: 80cqw;
+  font-weight: 700;
+  line-height: 0.9;
+  color: var(--night);
+}
+.swap {
+  animation: fade 220ms ease both;
+}
+
+/* ---- reviews: rows drifting from right to left ---- */
+.reviews {
+  position: relative;
+  width: 100cqw;
+  overflow-x: clip;
+}
+.review-rows {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  row-gap: 22px;
+  ul {
+    display: contents;
+  }
+  li {
+    /* About three lines each, so a longer review is a wider one. */
+    width: clamp(14rem, var(--chars) * 0.19rem + 3rem, min(84cqw, 25.5rem));
+    padding-inline: 1.5rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .review-rows li[aria-hidden],
+  .haze {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .reviews[data-moving] {
+    --edge: clamp(64px, 18cqw, 320px);
+    .review-rows {
+      flex-flow: column;
+      align-items: start;
+      mask: linear-gradient(
+        to right,
+        transparent,
+        #000 calc(var(--edge) * 0.6),
+        #000 calc(100% - var(--edge) * 0.6),
+        transparent
+      );
+    }
+    ul {
+      display: flex;
+      align-items: center;
+      width: max-content;
+      animation: drift var(--time) linear infinite;
+    }
+    li {
+      flex: none;
+    }
+  }
+}
+/* Blur at either end, stronger towards the edge: each layer blurs what the one below left. It lies beside the masked
+   rows, not in them, as a blur inside a mask lets the sharp letters show through. */
+.haze {
+  position: absolute;
+  /* Past the rows above and below, where it fades out: no hard line across the star trails. */
+  inset: -56px auto -56px 0;
+  width: var(--edge);
+  pointer-events: none;
+  &:last-child {
+    inset: -56px 0 -56px auto;
+    scale: -1 1;
+  }
+  i {
+    position: absolute;
+    inset: 0;
+    backdrop-filter: blur(1.5px);
+    --side: linear-gradient(to right, #000 75%, transparent);
+    mask: var(--side), linear-gradient(transparent, #000 56px calc(100% - 56px), transparent);
+    mask-composite: intersect;
+    &:nth-child(2) {
+      backdrop-filter: blur(3px);
+      --side: linear-gradient(to right, #000 50%, transparent 75%);
+    }
+    &:nth-child(3) {
+      backdrop-filter: blur(7px);
+      --side: linear-gradient(to right, #000 25%, transparent 50%);
+    }
+  }
+}
+@keyframes drift {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ---- the footer: a lit horizon that rises over the page, narrow at first, as it is scrolled to ---- */
+@property --sweep {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 360deg;
+}
+.footer {
+  --ground: color-mix(in srgb, var(--night) 42%, var(--color-black));
+  position: relative;
+  isolation: isolate;
+  margin-top: auto;
+  padding: 270px 20px 32px;
+  overflow: clip;
+}
+.footer-ground {
+  position: absolute;
+  /* Past the bottom, so only its top edge is lit. */
+  inset: 90px -12% -90px;
+  z-index: -1;
+  border-radius: 50% 50% 0 0 / 150px 150px 0 0;
+  background: var(--ground);
+  box-shadow:
+    0 -1px 6px color-mix(in srgb, var(--signal) 70%, transparent),
+    0 -18px 70px color-mix(in srgb, var(--signal) 38%, transparent),
+    inset 0 14px 60px color-mix(in srgb, var(--signal) 30%, transparent);
+  transform-origin: bottom;
+  pointer-events: none;
+}
+.footer-top {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 48px 32px;
+  align-items: center;
+}
+.footer-title {
+  grid-column: 1 / -1;
+  max-width: 14ch;
+  text-wrap: balance;
+  font-size: clamp(var(--text-5xl), 4.9vw, var(--text-8xl));
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+.footer .rise {
+  display: inline-block;
+}
+.footer-mark {
+  position: relative;
+  justify-self: center;
+  width: min(100%, 400px);
+  filter: drop-shadow(0 0 28px color-mix(in srgb, var(--signal) 45%, transparent));
+  /* The light behind it. */
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -45% -60% -75%;
+    background: radial-gradient(
+      closest-side,
+      color-mix(in srgb, var(--signal) 46%, transparent),
+      color-mix(in srgb, var(--signal) 20%, transparent) 45%,
+      transparent
+    );
+    pointer-events: none;
+  }
+  i {
+    position: relative;
+    display: block;
+    aspect-ratio: 1;
+    background: linear-gradient(var(--ink), color-mix(in srgb, var(--ink) 70%, var(--signal)));
+    mask:
+      conic-gradient(from 215deg, #000 var(--sweep), transparent calc(var(--sweep) + 40deg)),
+      url('/brand/logo-mark-large.webp') center / contain no-repeat;
+    mask-composite: intersect;
+  }
+}
+.footer .footer-end {
+  display: grid;
+  gap: 28px;
+  margin-top: 64px;
+  padding-top: 26px;
+  border-top: 1px solid var(--color-line);
+}
+@media (width >= 62.5rem) {
+  .footer-top {
+    grid-template-columns: 1.5fr 0.8fr 1.1fr;
+  }
+  .footer-title {
+    grid-column: auto;
+  }
+  .footer .footer-end {
+    grid-template-columns: 1fr auto 1fr;
+    align-items: end;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .footer-ground {
+    animation: horizon linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 90%;
+  }
+  /* Without scripts nothing would start them. */
+  @media (scripting: enabled) {
+    .footer .rise {
+      animation: come-in 800ms var(--ease-out-strong) calc(250ms + var(--i) * 70ms) both paused;
+    }
+    .footer-mark::before {
+      animation: fade 1400ms ease both paused;
+    }
+    .footer-mark i {
+      animation: sweep 1700ms cubic-bezier(0.5, 0, 0.15, 1) 150ms both paused;
+    }
+    .footer[data-seen] :is(.rise, .footer-mark i),
+    .footer[data-seen] .footer-mark::before {
+      animation-play-state: running;
+    }
+  }
+}
+@keyframes horizon {
+  from {
+    transform: translateY(70px) scaleX(0.5);
+  }
+}
+@keyframes come-in {
+  from {
+    opacity: 0;
+    filter: blur(10px);
+    transform: translateY(18px);
+  }
+}
+@keyframes sweep {
+  from {
+    --sweep: -40deg;
+  }
+}
+
+/* ---- phones ---- */
+@media (width < 48rem) {
+  .hero {
+    gap: 22px;
+    padding-top: 30px;
+    h1 {
+      padding: 0 16px;
+      font-size: clamp(var(--text-5xl), 12.4vw, var(--text-7xl));
+    }
+  }
+  .hero-offer {
+    flex-direction: column;
+    p {
+      text-align: center;
+    }
+  }
+  .backdrop {
+    opacity: 0.16;
+  }
+}

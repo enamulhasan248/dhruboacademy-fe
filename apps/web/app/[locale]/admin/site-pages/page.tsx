@@ -36,8 +36,10 @@ export default function SitePagesPage() {
                 header: t('page'),
                 cell: (r) => (
                   <span className="flex flex-col">
-                    <b className="font-semibold">{t(`pages.${r.page}`)}</b>
-                    <span className="text-xs text-muted">{t(`slotsSummary.${r.page}`)}</span>
+                    <b className="font-semibold">{t(`pages.${r.page as 'about'}`)}</b>
+                    <span className="text-xs text-muted">
+                      {t(`slotsSummary.${r.page as 'about'}`)}
+                    </span>
                   </span>
                 ),
               },
@@ -45,7 +47,11 @@ export default function SitePagesPage() {
                 key: 'a',
                 header: t('address'),
                 cell: (r) => (
-                  <code className="text-xs text-body">{`/en/${r.page} · /bn/${r.page}`}</code>
+                  <code className="text-xs text-body">
+                    {r.page === 'home' || r.page === 'homepage'
+                      ? t('homeAddress')
+                      : `/en/${r.page}`}
+                  </code>
                 ),
               },
               {
@@ -85,11 +91,11 @@ export default function SitePagesPage() {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         {RULES.map(([icon, key]) => (
           <Card key={key}>
-            <span className="flex size-9 items-center justify-center rounded-[10px] border border-glass-edge bg-surface text-accent">
+            <span className="flex size-9 items-center justify-center rounded-lg border border-glass-edge bg-surface text-accent">
               <Icon name={icon} size={18} />
             </span>
             <h3 className="text-base">{t(`rules.${key}`)}</h3>
-            <p className="text-[13px] text-muted">{t(`rules.${key}Body`)}</p>
+            <p className="text-sm text-muted">{t(`rules.${key}Body`)}</p>
           </Card>
         ))}
       </div>

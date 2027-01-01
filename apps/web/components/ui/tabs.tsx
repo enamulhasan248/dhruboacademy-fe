@@ -1,10 +1,10 @@
 'use client'
 
-import { useId, useState, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { Link, usePathname } from '@/i18n/navigation'
 
 const tabClass = (active: boolean) =>
-  `rounded-full px-[18px] py-2 text-sm font-semibold whitespace-nowrap transition-colors duration-200 ${active ? 'bg-cta text-white' : 'text-body hover:bg-white/80'}`
+  `rounded-(--btn) px-[18px] py-2 text-sm font-semibold whitespace-nowrap transition-colors duration-200 ${active ? 'bg-cta text-white' : 'text-body hover:bg-hover'}`
 
 /** Route tabs (each tab is a page): prototype `tabs` look, real links. */
 export function LinkTabs({
@@ -25,10 +25,18 @@ export function LinkTabs({
         .flatMap((t) => [t.href, ...(t.match ?? [])].map((p) => ({ p, href: t.href })))
         .filter(({ p }) => pathname === p || pathname.startsWith(`${p}/`))
         .sort((a, b) => b.p.length - a.p.length)[0]?.href
+  // On a phone the row scrolls sideways: bring the current tab into view.
+  const nav = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const row = nav.current
+    const tab = row?.querySelector<HTMLElement>('[aria-current]')
+    if (row && tab) row.scrollLeft = tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2
+  }, [active])
   return (
     <nav
+      ref={nav}
       aria-label={label}
-      className="inline-flex max-w-full gap-1 self-start overflow-x-auto rounded-full border border-glass-edge bg-white/65 p-1 backdrop-blur-xl"
+      className="relative inline-flex max-w-full gap-1 self-start overflow-x-auto rounded-[calc(var(--btn)+4px)] bg-chip p-1"
     >
       {tabs.map((t) => (
         <Link
@@ -66,7 +74,7 @@ export function Tabs({
       <div
         role="tablist"
         aria-label={label}
-        className="inline-flex max-w-full gap-1 self-start overflow-x-auto rounded-full border border-glass-edge bg-white/65 p-1 backdrop-blur-xl"
+        className="inline-flex max-w-full gap-1 self-start overflow-x-auto rounded-[calc(var(--btn)+4px)] bg-chip p-1"
         onKeyDown={(e) => {
           if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return
           const i = tabs.findIndex((t) => t.id === active.id)

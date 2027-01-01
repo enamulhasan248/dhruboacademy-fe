@@ -1,5 +1,7 @@
 'use client'
 
+import { canOpen } from '@/lib/auth/permissions'
+
 import { useQueries, useQuery } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import { courseHistory, myStudioCourses } from '@/lib/api/endpoints/studio'
@@ -38,7 +40,12 @@ export default function StudioDashboard() {
         title={t('hello', { name: user?.fullName.split(' ')[0] ?? '' })}
         sub={t('helloSub')}
         actions={
-          <ButtonLink variant="primary" icon="plus" href="/studio/courses/new">
+          <ButtonLink
+            variant="primary"
+            icon="plus"
+            hidden={!canOpen(user, '/studio/courses/new')}
+            href="/studio/courses/new"
+          >
             {t('createCourse')}
           </ButtonLink>
         }
@@ -50,14 +57,18 @@ export default function StudioDashboard() {
               title={t('firstTitle')}
               body={t('firstBody')}
               action={
-                <ButtonLink variant="primary" href="/studio/courses/new">
+                <ButtonLink
+                  variant="primary"
+                  hidden={!canOpen(user, '/studio/courses/new')}
+                  href="/studio/courses/new"
+                >
                   {t('firstAction')}
                 </ButtonLink>
               }
             />
           ) : (
             <>
-              <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
                 <Kpi label={t('kpiCourses')} value={list.length} />
                 <Kpi
                   label={t('kpiStudents')}
@@ -68,7 +79,7 @@ export default function StudioDashboard() {
                   value={list.filter((c) => c.status === 'PUBLISHED').length}
                 />
               </div>
-              <h2 className="text-lg sm:text-[22px]">{t('myCourses')}</h2>
+              <h2 className="pt-3 text-2xl">{t('myCourses')}</h2>
               <CardGrid>
                 {list.map((c) => (
                   <StudioCourseCard key={c.id} course={c} />
@@ -76,7 +87,7 @@ export default function StudioDashboard() {
               </CardGrid>
               <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
                 <Card>
-                  <h2 className="text-base">{t('attention')}</h2>
+                  <h2 className="text-xl">{t('attention')}</h2>
                   {list.filter((c) => c.status !== 'PUBLISHED').length ? (
                     list
                       .filter((c) => c.status !== 'PUBLISHED')
@@ -101,7 +112,7 @@ export default function StudioDashboard() {
                   )}
                 </Card>
                 <Card>
-                  <h2 className="text-base">{t('activity')}</h2>
+                  <h2 className="text-xl">{t('activity')}</h2>
                   {activity.length ? (
                     activity.map((r) => (
                       <div

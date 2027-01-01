@@ -2,6 +2,7 @@
 
 import { useMutation } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
+import { toast } from 'sonner'
 import { useState } from 'react'
 import type { Coupon, CouponInput } from '@/lib/api/endpoints/studio'
 import { fieldErrors } from '@/lib/api/errors'
@@ -21,7 +22,10 @@ export function CouponForm({ onCreate }: { onCreate: (c: CouponInput) => Promise
   const t = useTranslations('coupons')
   const errorMessage = useErrorMessage()
   const [key, setKey] = useState(0)
-  const m = useMutation({ mutationFn: onCreate, onSuccess: () => setKey((k) => k + 1) })
+  const m = useMutation({
+    mutationFn: onCreate,
+    onSuccess: () => (setKey((k) => k + 1), toast.success(t('createdToast'))),
+  })
   const f = fieldErrors(m.error)
   const err = (k: string) => (f[k] ? t('invalid') : null)
   return (
@@ -114,7 +118,8 @@ export function CouponTable({
   extraColumn,
 }: {
   coupons: Coupon[]
-  onToggle: (c: Coupon) => void
+  /** Left out when the person may not change coupons: the actions column disappears. */
+  onToggle?: (c: Coupon) => void
   onRaise?: (c: Coupon) => void
   extraColumn?: { header: string; cell: (c: Coupon) => React.ReactNode }
 }) {
@@ -154,22 +159,28 @@ export function CouponTable({
           header: t('status'),
           cell: (x) => <StatusBadge status={x.isActive ? 'ACTIVE' : 'PAUSED'} />,
         },
-        {
-          key: 'act',
-          header: '',
-          cell: (x) => (
-            <span className="flex gap-1.5">
-              <Button size="sm" onClick={() => onToggle(x)}>
-                {x.isActive ? t('pause') : t('resume')}
-              </Button>
-              {onRaise && x.maxRedemptions != null && (
-                <Button size="sm" variant="ghost" onClick={() => onRaise(x)}>
-                  {t('raise')}
-                </Button>
-              )}
-            </span>
-          ),
-        },
+        ...(!onToggle && !onRaise
+          ? []
+          : [
+              {
+                key: 'act',
+                header: '',
+                cell: (x: Coupon) => (
+                  <span className="flex gap-1.5">
+                    {onToggle && (
+                      <Button size="sm" onClick={() => onToggle(x)}>
+                        {x.isActive ? t('pause') : t('resume')}
+                      </Button>
+                    )}
+                    {onRaise && x.maxRedemptions != null && (
+                      <Button size="sm" variant="ghost" onClick={() => onRaise(x)}>
+                        {t('raise')}
+                      </Button>
+                    )}
+                  </span>
+                ),
+              },
+            ]),
       ]}
     />
   )

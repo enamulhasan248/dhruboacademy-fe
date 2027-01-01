@@ -6,11 +6,11 @@ import { useSession } from '@/lib/auth/session'
 
 /** Signed-in user's enrollments by course id (cards show "Continue" instead of the price). */
 export function useOwned(): Map<string, MyCourse> {
-  const { status } = useSession()
+  const { user } = useSession()
   const q = useQuery({
     queryKey: ['learning', 'myCourses'],
     queryFn: myCourses,
-    enabled: status === 'authenticated',
+    enabled: user?.role === 'STUDENT',
   })
   return new Map((q.data ?? []).map((e) => [e.courseId, e]))
 }

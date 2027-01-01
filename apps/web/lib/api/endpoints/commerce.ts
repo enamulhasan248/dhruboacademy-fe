@@ -1,6 +1,16 @@
 import { request } from '../client'
 import type { Id, IsoDate, Money, OrderStatus, Page, PaymentStatus, RefundStatus } from '../types'
 
+export type PaymentMethod = 'SSLCOMMERZ' | 'BKASH'
+
+/** Where students send the money (D-059). */
+export interface BkashAccount {
+  number: string
+  accountType: 'PERSONAL' | 'MERCHANT'
+  qrUrl: string | null
+  instructions: string | null
+}
+
 export interface Quote {
   courseId: Id
   listPrice: Money
@@ -31,6 +41,10 @@ export interface Order {
     tranId: string
     amount: Money
     status: PaymentStatus
+    method: PaymentMethod
+    /** Manual bKash: the number the student paid from, and the transaction id they gave. */
+    payerAccount: string | null
+    transactionId: string | null
     cardType: string | null
     failureReason: string | null
     requiresReview: boolean
@@ -76,6 +90,16 @@ export const payOrder = (id: Id, idempotencyKey: string) =>
     body: {},
     idempotencyKey,
   })
+
+/** Only the methods the Super Admin switched on. */
+export const paymentMethods = () =>
+  request<{ bkash: BkashAccount | null; sslcommerz: boolean }>('/payment-methods')
+
+export const payBkash = (
+  id: Id,
+  body: { payerNumber: string; transactionId: string },
+  idempotencyKey: string,
+) => request<Order>(`/orders/${id}/bkash`, { method: 'POST', body, idempotencyKey })
 
 export const getOrder = (id: Id) => request<Order>(`/orders/${id}`)
 

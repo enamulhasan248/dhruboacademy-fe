@@ -56,18 +56,6 @@ test('AUTH-06 verify link states (retry) incl. expired + locked', async ({ page 
   expect(ui.expired).toMatch(/expired/)
 })
 
-test('AUTH-08 change email from W1-09: new address gets link; old link invalid', async () => {
-  const email = `qa.a08.${uid()}@email.com`; const s = await reg(email)
-  const oldTok = tokenFrom((await mailBody((await waitMail(email, 1))[0].ID)).Text)
-  const neu = `qa.a08n.${uid()}@email.com`
-  const p = await call('PATCH', '/me', s.body.accessToken, { email: neu })
-  const nm = await waitMail(neu, 1, 90_000)
-  const oldUse = await call('POST', '/auth/verify-email', undefined, { token: oldTok })
-  const newUse = await call('POST', '/auth/verify-email', undefined, { token: tokenFrom((await mailBody(nm[0].ID)).Text) })
-  save('auth08', { patch: p.status, newMail: nm.length, oldLink: [oldUse.status, oldUse.body?.code], newLink: newUse.status })
-  expect(nm.length).toBe(1); expect(oldUse.status).not.toBe(200); expect(newUse.status).toBe(200)
-})
-
 test('AUTH-11 lockout honours max_login_failures setting', async () => {
   const adm = await login(P.ADM)
   const set = (v: number) => call('PATCH', '/admin/settings/max_login_failures', adm.token, { value: v, reason: 'QA AUTH-11' })

@@ -30,7 +30,7 @@ function marked(text: ReactNode, marks: Mark[] = []): ReactNode {
       case 'strike':
         return <s>{acc}</s>
       case 'code':
-        return <code className="bg-surface px-1 font-mono text-[0.9em]">{acc}</code>
+        return <code className="rounded bg-surface px-1 font-mono text-[0.9em]">{acc}</code>
       case 'link': {
         const href = safeHref(m.attrs?.href)
         return href ? (
@@ -77,7 +77,7 @@ function RenderNode({ node: n }: { node: Node }): ReactNode {
       return <blockquote className="border-l-[3px] border-glow pl-4 italic">{kids}</blockquote>
     case 'codeBlock':
       return (
-        <pre className="overflow-x-auto rounded-xl bg-[#0b1530] p-4 text-sm text-[#e2e8f0]">
+        <pre className="overflow-x-auto rounded-xl bg-surface p-4 text-sm text-ink">
           <code>{kids}</code>
         </pre>
       )

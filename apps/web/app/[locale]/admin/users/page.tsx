@@ -1,5 +1,8 @@
 'use client'
 
+import { canOpen } from '@/lib/auth/permissions'
+import { useSession } from '@/lib/auth/session'
+
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import { useSearchParams } from 'next/navigation'
@@ -16,6 +19,7 @@ import { QueryView } from '@/components/ui/query-view'
 
 /** W3-02: students / teachers / admins; search by email or name; status filter. */
 export default function UsersPage() {
+  const { user } = useSession()
   const t = useTranslations('admin.users')
   const s = useTranslations('status')
   const c = useTranslations('common')
@@ -44,7 +48,12 @@ export default function UsersPage() {
       <PageHeader
         title={t('title')}
         actions={
-          <ButtonLink variant="primary" icon="plus" href="/admin/teachers/new">
+          <ButtonLink
+            variant="primary"
+            icon="plus"
+            hidden={!canOpen(user, '/admin/teachers/new')}
+            href="/admin/teachers/new"
+          >
             {t('createTeacher')}
           </ButtonLink>
         }

@@ -1,33 +1,158 @@
 'use client'
 
+import { motion, useScroll, useTransform } from 'motion/react'
 import { useTranslations } from 'next-intl'
-import { useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import type { CourseSummary } from '@/lib/api/types'
-import { subjectOf } from '@/lib/subjects'
-import { CardGrid, PopularCard } from '@/components/kit/course-bits'
-import { SubjectChips, type SubjectFilter } from './subject-chips'
+import { subjectsIn } from '@/lib/subjects'
+import { CourseCard } from '@/components/kit/course-bits'
+import { Arrows } from '@/components/kit/arrows'
+import { useStill } from '@/features/site/sky'
+import { Subjects, type SubjectFilter } from './subjects'
 
-/** Prototype `PopC`: subject chips over three popular cards; an empty subject falls back to all. */
-export function PopularCourses({ courses }: { courses: CourseSummary[] }) {
+/**
+ * Home “Popular courses” (W1-01, chosen on W3-36): the subjects as large words over a row of courses that runs to the
+ * edges of the screen. Visitors swipe, drag with the mouse, scroll or use the arrows; arrow keys work when the row has
+ * focus.
+ */
+export function PopularCourses({
+  courses,
+  chips = true,
+  label,
+}: {
+  courses: CourseSummary[]
+  chips?: boolean
+  label: string
+}) {
   const t = useTranslations('home')
   const [f, setF] = useState<SubjectFilter>('all')
-  const match = courses.filter((c) => f === 'all' || subjectOf(c.title) === f)
-  const list = (match.length ? match : courses).slice(0, 3)
+  const track = useRef<HTMLDivElement>(null)
+  const row = useRef<HTMLDivElement>(null)
+  const still = useStill()
+  const { scrollYProgress } = useScroll({ target: row, offset: ['start end', 'start 35%'] })
+  const x = useTransform(scrollYProgress, (p) => `${(1 - p) ** 2 * 38}%`)
+  const [edge, setEdge] = useState({ start: true, end: true })
+  const list = courses.filter((c) => f === 'all' || c.subject?.slug === f)
+
+  const sync = () => {
+    const el = track.current
+    if (el)
+      setEdge({
+        start: el.scrollLeft <= 4,
+        end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 4,
+      })
+  }
+  useEffect(() => {
+    const el = track.current
+    if (!el) return
+    el.scrollLeft = 0
+    sync()
+    const ro = new ResizeObserver(sync)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [f, list.length])
+
+  /** Most of a screen at a time, so the last card seen stays in view; instant when the visitor asked for reduced motion. */
+  const step = (dir: 1 | -1) => {
+    const el = track.current
+    if (!el) return
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    el.scrollBy({ left: dir * el.clientWidth * 0.7, behavior: reduce ? 'auto' : 'smooth' })
+  }
+  // Mouse drag (touch and trackpads scroll natively). Snapping is paused while dragging, then the
+  // track settles on the nearest card; a drag never counts as a click on the card under it.
+  const drag = useRef<{ x: number; left: number; moved: boolean } | null>(null)
+  const dragged = useRef(false)
+  const fits = edge.start && edge.end
+  const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    const el = track.current
+    if (e.pointerType !== 'mouse' || e.button !== 0 || !el || fits) return
+    drag.current = { x: e.clientX, left: el.scrollLeft, moved: false }
+    dragged.current = false
+  }
+  const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const g = drag.current
+    const el = track.current
+    if (!g || !el) return
+    const dx = e.clientX - g.x
+    if (!g.moved && Math.abs(dx) > 5) {
+      g.moved = true
+      el.setPointerCapture(e.pointerId)
+      el.style.scrollSnapType = 'none'
+    }
+    if (g.moved) el.scrollLeft = g.left - dx
+  }
+  const onPointerUp = () => {
+    const g = drag.current
+    const el = track.current
+    drag.current = null
+    if (!g?.moved || !el) return
+    dragged.current = true
+    const card = ((el.firstElementChild as HTMLElement | null)?.offsetWidth ?? el.clientWidth) + 28
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    el.scrollTo({
+      left: Math.round(el.scrollLeft / card) * card,
+      behavior: reduce ? 'auto' : 'smooth',
+    })
+    // Snapping back on only after the settle, or it cuts the smooth scroll short.
+    setTimeout(() => el.style.removeProperty('scroll-snap-type'), reduce ? 0 : 400)
+  }
+
   return (
-    <>
-      <SubjectChips value={f} onChange={setF} allLabel={t('allScience')} />
-      <CardGrid>
-        {list.map((c, i) => (
-          <div
-            key={`${f}-${c.id}`}
-            className="flex animate-fade-in"
-            style={{ animationDelay: `${i * 60}ms` }}
-          >
-            <PopularCard course={c} />
-          </div>
-        ))}
-      </CardGrid>
-      {!match.length && <p className="text-center text-sm text-muted">{t('noSubject')}</p>}
-    </>
+    <div className="flex flex-col gap-8 @3xl:gap-12">
+      {chips && courses.length > 1 && (
+        <Subjects
+          subjects={subjectsIn(courses.map((c) => c.subject))}
+          label={t('allScience')}
+          value={f}
+          onChange={setF}
+        />
+      )}
+      {/* The row comes in from the right as the page scrolls to it, and runs to both edges of the screen. */}
+      <motion.div ref={row} style={{ x: still ? 0 : x }} className="bleed">
+        <div
+          ref={track}
+          role="region"
+          aria-roledescription="carousel"
+          aria-label={t('sliderLabel', { title: label, n: list.length })}
+          tabIndex={0}
+          onScroll={sync}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerCancel={onPointerUp}
+          onClickCapture={(e) => {
+            if (dragged.current) {
+              e.preventDefault()
+              e.stopPropagation()
+              dragged.current = false
+            }
+          }}
+          onDragStart={(e) => e.preventDefault()}
+          onKeyDown={(e) => {
+            if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+              e.preventDefault()
+              step(e.key === 'ArrowRight' ? 1 : -1)
+            }
+          }}
+          className={`course-track ${fits ? '' : 'cursor-grab active:cursor-grabbing'}`}
+        >
+          {list.map((c, i) => (
+            <div key={`${f}-${c.id}`} className="course-item" style={{ '--i': i } as CSSProperties}>
+              <CourseCard brief course={c} />
+            </div>
+          ))}
+        </div>
+      </motion.div>
+      {!fits && (
+        <Arrows
+          previous={t('prevCourses')}
+          next={t('nextCourses')}
+          onStep={step}
+          atStart={edge.start}
+          atEnd={edge.end}
+        />
+      )}
+    </div>
   )
 }

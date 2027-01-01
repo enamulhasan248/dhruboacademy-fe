@@ -5,7 +5,6 @@ export const register = (body: {
   email: string
   password: string
   fullName: string
-  preferredLocale: Locale
   anonId?: string
 }) => request<AuthTokens>('/auth/register', { method: 'POST', body })
 

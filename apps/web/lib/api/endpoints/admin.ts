@@ -6,10 +6,12 @@ import type {
   Money,
   Page,
   PaymentStatus,
+  PublicDetailsBody,
+  SubjectRow,
   UserRole,
   UserStatus,
 } from '../types'
-import type { Order } from './commerce'
+import type { BkashAccount, Order, PaymentMethod } from './commerce'
 import type {
   AuditQuery,
   AuditRow,
@@ -39,6 +41,7 @@ export interface UserRow {
   createdAt: IsoDate
 }
 export interface UserDetail extends UserRow {
+  isSuperAdmin: boolean
   bio: string | null
   headline: string | null
   avatarUrl: string | null
@@ -69,7 +72,6 @@ export const resetUserPassword = (id: Id, mode: 'email' | 'temp') =>
 export const createTeacher = (body: {
   email: string
   fullName: string
-  preferredLocale: Locale
   bio?: string
   headline?: string
   sendWelcome: boolean
@@ -85,6 +87,19 @@ export const adminCourses = (q: Q) => get<Page<AdminCourse>>('/admin/courses', q
 export const adminCourse = (id: Id) => get<AdminCourse>(`/admin/courses/${id}`)
 export const reassignAdmin = (id: Id, userId: Id, reason: string) =>
   request<AdminCourse>(`/admin/courses/${id}/admin`, { method: 'PUT', body: { userId, reason } })
+export const savePublicDetails = (courseId: Id, body: PublicDetailsBody) =>
+  request<AdminCourse>(`/admin/courses/${courseId}/public-details`, { method: 'PUT', body })
+
+/** Subjects, the hidden ones too. Every write answers with the whole list. */
+export const adminSubjects = () => get<SubjectRow[]>('/admin/subjects')
+export type SubjectInput = Pick<SubjectRow, 'name' | 'colour' | 'art'>
+export const createSubject = (body: SubjectInput) => post<SubjectRow[]>('/admin/subjects', body)
+export const updateSubject = (id: Id, body: Partial<SubjectInput> & { isActive?: boolean }) =>
+  request<SubjectRow[]>(`/admin/subjects/${id}`, { method: 'PATCH', body })
+/** `ids`: every subject once, in the new order. */
+export const orderSubjects = (ids: Id[]) =>
+  request<SubjectRow[]>('/admin/subjects/order', { method: 'PUT', body: { ids } })
+
 export const adminDeleted = (courseId?: Id) =>
   get<(DeletedBatch & { courseId: Id })[]>('/admin/deleted', { courseId })
 export const restoreNode = (id: Id, reason: string) =>
@@ -107,6 +122,12 @@ export interface EnrollmentRow {
   lastAccessedAt: IsoDate | null
 }
 export const enrollments = (q: Q) => get<Page<EnrollmentRow>>('/admin/enrollments', q)
+export const grantStudents = (q: string) =>
+  get<{ id: Id; fullName: string; email: string }[]>('/admin/enrollments/students', { q })
+export const grantCourses = (q: string) =>
+  get<{ id: Id; title: string; status: AdminCourse['status'] }[]>('/admin/enrollments/courses', {
+    q,
+  })
 export const grantAccess = (userId: Id, courseId: Id, reason: string) =>
   post<EnrollmentRow>('/admin/enrollments', { userId, courseId, reason })
 export const revokeAccess = (id: Id, reason: string) =>
@@ -171,7 +192,11 @@ export interface PaymentRow {
   orderStatus: string
   courseTitle: string
   userId: Id
+  student: { id: Id; fullName: string; email: string }
   tranId: string
+  method: PaymentMethod
+  payerAccount: string | null
+  transactionId: string | null
   amount: Money
   refunded: Money
   status: PaymentStatus
@@ -188,6 +213,33 @@ export const payments = (tab: PaymentTab, page = 1) =>
   get<Page<PaymentRow>>('/admin/payments', { tab, page, pageSize: 20 })
 export const reviewPayment = (id: Id, decision: 'release' | 'refuse', note: string) =>
   post<unknown>(`/admin/payments/${id}/${decision}`, { note })
+
+// ---- Payment methods (Super Admin only, D-059) ----
+export type BkashSettings = BkashAccount & { enabled: boolean }
+export interface PaymentMethodSettings {
+  bkash: BkashSettings
+  sslcommerz: { enabled: boolean; connected: boolean }
+}
+export const paymentMethodSettings = () => get<PaymentMethodSettings>('/admin/payment-methods')
+export const saveBkash = (body: BkashSettings) =>
+  request<PaymentMethodSettings>('/admin/payment-methods/bkash', { method: 'PUT', body })
+
+/** Meta & Google page (D-060, Super Admin only). The access token is write-only. */
+export interface MarketingSettings {
+  enabled: boolean
+  pixelId: string
+  hasToken: boolean
+  testEventCode: string
+  domainCode: string
+  googleCode: string
+}
+export const marketingSettings = () => get<MarketingSettings>('/admin/marketing')
+/** An empty `accessToken` keeps the saved one. */
+export const saveMarketing = (
+  body: Omit<MarketingSettings, 'hasToken'> & { accessToken: string },
+) => request<MarketingSettings>('/admin/marketing', { method: 'PUT', body })
+export const testMarketing = () =>
+  request<{ sent: boolean; error: string | null }>('/admin/marketing/test', { method: 'POST' })
 
 export interface RefundRow {
   id: Id

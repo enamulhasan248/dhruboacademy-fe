@@ -1,7 +1,9 @@
 'use client'
 
+import { Can } from '@/components/auth/can'
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
+import { toast } from 'sonner'
 import { useState } from 'react'
 import { contactMessages, emails, handleContact, sharing, signIns } from '@/lib/api/endpoints/admin'
 import { useFormat } from '@/lib/format/use-format'
@@ -79,16 +81,19 @@ function Contact() {
                     <span className="flex items-center gap-2">
                       <StatusBadge status={m.status} />
                       {m.status === 'NEW' && (
-                        <Button
-                          size="sm"
-                          onClick={() =>
-                            handleContact(m.id).then(() =>
-                              qc.invalidateQueries({ queryKey: ['admin', 'contact'] }),
-                            )
-                          }
-                        >
-                          {t('markHandled')}
-                        </Button>
+                        <Can perm="admin.contact.handle">
+                          <Button
+                            size="sm"
+                            onClick={() =>
+                              handleContact(m.id).then(() => {
+                                toast.success(t('handledToast'))
+                                return qc.invalidateQueries({ queryKey: ['admin', 'contact'] })
+                              })
+                            }
+                          >
+                            {t('markHandled')}
+                          </Button>
+                        </Can>
                       )}
                     </span>
                   </div>
@@ -112,7 +117,7 @@ function Sharing() {
   const q = useQuery({ queryKey: ['admin', 'sharing'], queryFn: sharing })
   return (
     <>
-      <p className="text-[13px] text-muted">{t('sharingHint')}</p>
+      <p className="text-sm text-muted">{t('sharingHint')}</p>
       <QueryView query={q}>
         {(rows) => (
           <DataTable

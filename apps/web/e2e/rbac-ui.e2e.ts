@@ -1,6 +1,6 @@
 import fs from 'node:fs'
 import { test, expect, type Page } from '@playwright/test'
-import { C, P, call, flushRateLimits, login, settle, shows404, signIn } from './lib'
+import { C, P, call, flushRateLimits, login, settle, shows404, signIn, siteOf } from './lib'
 import { EVID } from './lib'
 
 const OUT = `${EVID}/rbac-ui`
@@ -25,11 +25,10 @@ test('RBAC-02 avatar menu variants', async ({ browser }) => {
     out[k] = await menuItems(page); await ctx.close()
   }
   save('rbac02', out)
-  const has = (k: string, s: string) => out[k].some((x) => x === s)
-  for (const s of ['My learning', 'Orders', 'Profile', 'Log out']) for (const k of ['student', 'teacher', 'admin']) expect(has(k, s), `${k} ${s}`).toBe(true)
-  expect(has('student', 'Studio') || has('student', 'Admin console') || has('student', 'Student view')).toBe(false)
-  expect(has('teacher', 'Studio') && has('teacher', 'Student view') && !has('teacher', 'Admin console')).toBe(true)
-  expect(has('admin', 'Admin console') && has('admin', 'Studio') && has('admin', 'Student view')).toBe(true)
+  expect(out.student.slice(-4)).toEqual(['My Learning', 'Orders', 'Profile', 'Log out'])
+  expect(out.teacher.slice(-3)).toEqual(['My Studio', 'Profile', 'Log out'])
+  expect(out.admin.slice(-3)).toEqual(['Admin Console', 'Profile', 'Log out'])
+  for (const k of ['teacher', 'admin']) expect(out[k]).not.toContain('Orders')
 })
 
 const PUBLIC = ['/', '/courses', `/courses/${C.english.slug}`, '/teachers', '/teachers/01a2381c-719c-7261-8231-d6cc5e716794', '/about', '/contact', '/terms', '/privacy', '/refund-policy', '/search?q=english', `/courses/${C.english.slug}/preview/01a2381c-7c9f-769f-892f-4f77edd05ce5`, '/login', '/register', '/forgot']
@@ -98,7 +97,7 @@ test('RBAC-06 return banner for teacher/admin in student view / preview', async 
       const ctx = await browser.newContext(); await signIn(ctx, email)
       const page = await ctx.newPage(); await page.goto(path); await settle(page); await page.waitForTimeout(500)
       const main = await page.locator('body').innerText()
-      r[path] = (main.match(/Back to Studio|Back to Admin console|Preview mode[^\n]*/g) ?? []).join(' | ') || '(none)'
+      r[path] = (main.match(/Back to Studio|Back to Admin Console|Preview mode[^\n]*/g) ?? []).join(' | ') || '(none)'
       await ctx.close()
     }
     out[k] = r
@@ -129,7 +128,7 @@ test('RBAC-08 login redirect by role', async ({ browser }) => {
   for (const [k, email] of [['student', P.S1], ['teacher', P.T1], ['admin', P.ADM]] as const) {
     await flushRateLimits()
     const ctx = await browser.newContext(); const page = await ctx.newPage()
-    await page.goto('/en/login'); await settle(page)
+    await page.goto(`${siteOf(email)}/en/login`); await settle(page)
     await page.getByLabel(/^Email/i).fill(email)
     await page.getByLabel(/^Password/i).fill('shikhi-demo-2026')
     await page.locator('main').getByRole('button', { name: /^Log in$/ }).click()
@@ -142,14 +141,14 @@ test('RBAC-08 login redirect by role', async ({ browser }) => {
   expect(out).toEqual({ student: '/en/account', teacher: '/en/studio', admin: '/en/admin' })
 })
 
-test('RBAC-13 admin acts as self in studio view (audit actor = admin)', async () => {
+test('RBAC-13 admin cannot open or change a course in the studio, but reads its history', async () => {
   const a = await login(P.ADM)
   const c = await call('GET', `/studio/courses/${C.english.id}`, a.token)
-  const sub = c.body.subtitle
-  const r = await call('PATCH', `/courses/${C.english.id}`, a.token, { lockVersion: c.body.lockVersion, subtitle: sub })
+  const r = await call('PATCH', `/courses/${C.english.id}`, a.token, { lockVersion: 0, subtitle: 'x' })
   const h = await call('GET', `/courses/${C.english.id}/history?page=1`, a.token)
   const me = await call('GET', '/me', a.token)
-  save('rbac13', { patch: r.status, me: { id: me.body.id, role: me.body.role }, latestHistory: h.body?.items?.slice(0, 2) })
+  save('rbac13', { studio: c.status, patch: r.status, history: h.status, me: { id: me.body.id, role: me.body.role }, latestHistory: h.body?.items?.slice(0, 2) })
+  expect([c.status, r.status, h.status]).toEqual([404, 403, 200])
   expect(me.body.role).toBe('PLATFORM_ADMIN')
 })
 

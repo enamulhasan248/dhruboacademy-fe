@@ -3,40 +3,32 @@ import type { CourseSummary } from '@/lib/api/types'
 import { useFormat } from '@/lib/format/use-format'
 import { Link } from '@/i18n/navigation'
 import { Avatar, ProgressBar, StatusBadge } from '@/components/ui/display'
-import { Icon } from '@/components/ui/icon'
-import { artFor, subjectOf } from '@/lib/subjects'
+import type { Drawn } from '@/lib/subjects'
+import { groundOf, SubjectArt } from './subject-art'
 
 // Course kit (prototype `thumb`, `courseCard`, price). No hooks besides i18n/format: usable on server and client.
 
-/** Brand mark (client logo, Content/Logo.png). Glows softly in dark mode. */
+/** Brand mark (client logo, Content/Logo.png). */
 export function LogoMark({ size = 30 }: { size?: number }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element -- tiny static brand asset
-    <img
-      src="/brand/logo-mark.png"
-      alt=""
-      width={size}
-      height={size}
-      className="shrink-0 dark:drop-shadow-[0_0_10px_rgb(46_230_182/0.35)]"
-    />
+    <img src="/brand/logo-mark.png" alt="" width={size} height={size} className="shrink-0" />
   )
 }
 
-/** Prototype `wordmark`: “Dhrubo” over a spaced, brand-green “ACADEMY”. */
-export function Logo({ small }: { small?: boolean }) {
+/** “Dhrubo” over a spaced, brand-green “ACADEMY”, beside the mark; `stacked` = under it, as in the client's lockup. */
+export function Logo({ stacked }: { stacked?: boolean }) {
   const t = useTranslations('common')
   return (
-    <Link href="/" className="flex shrink-0 items-center gap-2" aria-label={t('home')}>
-      <LogoMark size={small ? 28 : 32} />
-      <span className="flex flex-col leading-none" aria-hidden>
-        <span
-          className={`font-[family-name:var(--font-heading)] font-bold tracking-[-.02em] text-ink ${small ? 'text-[15px]' : 'text-[19px]'}`}
-        >
-          {t('brandWord')}
-        </span>
-        <span
-          className={`mt-[3px] font-semibold text-brand uppercase tracking-[.34em] [:lang(bn)_&]:tracking-[.05em] ${small ? 'text-[7.5px]' : 'text-[9px]'}`}
-        >
+    <Link
+      href="/"
+      className={`flex shrink-0 items-center ${stacked ? 'flex-col gap-[5px]' : 'gap-2'}`}
+      aria-label={t('home')}
+    >
+      <LogoMark size={stacked ? 34 : 32} />
+      <span className={`flex flex-col leading-none ${stacked ? 'items-center' : ''}`} aria-hidden>
+        <span className="text-lg font-bold tracking-[-.02em] text-ink">{t('brandWord')}</span>{' '}
+        <span className="mt-[3px] text-[9px] font-semibold tracking-[.34em] text-brand uppercase [:lang(bn)_&]:tracking-[.05em]">
           {t('brandSub')}
         </span>
       </span>
@@ -44,65 +36,60 @@ export function Logo({ small }: { small?: boolean }) {
   )
 }
 
-/** Course image, or the subject art from the client boards (light and dark versions, swapped by CSS). */
+/** Course picture, always 16:9 (client update 2026-12-18): its photo, or a drawing on its subject's colour. */
 export function Thumb({
   course,
-  height = 128,
-  showLanguage = true,
-  overlay,
   className,
 }: {
-  course: Pick<CourseSummary, 'id' | 'title' | 'language' | 'thumbnailUrl'>
-  height?: number | string
-  showLanguage?: boolean
-  overlay?: React.ReactNode
+  course: Drawn & Pick<CourseSummary, 'thumbnailUrl'>
   className?: string
 }) {
-  const t = useTranslations('common')
-  const art = artFor(course.title)
   return (
     <div
-      className={`relative shrink-0 overflow-hidden rounded-[14px] border border-glass-edge bg-surface ${className ?? ''}`}
-      style={{ height }}
+      className={`poster aspect-video w-full shrink-0 rounded-glass ${className ?? ''}`}
+      style={{ background: groundOf(course) }}
     >
-      {/* eslint-disable @next/next/no-img-element -- API image redirect (D-043) and static art */}
       {course.thumbnailUrl ? (
-        <img src={course.thumbnailUrl} alt="" className="size-full object-cover" />
+        // eslint-disable-next-line @next/next/no-img-element -- API image redirect (D-043)
+        <img src={course.thumbnailUrl} alt="" loading="lazy" className="size-full object-cover" />
       ) : (
-        <>
-          <img
-            src={art.light}
-            alt=""
-            loading="lazy"
-            className="size-full object-cover dark:hidden"
-          />
-          <img
-            src={art.dark}
-            alt=""
-            loading="lazy"
-            className="hidden size-full object-cover dark:block"
-          />
-        </>
+        <SubjectArt
+          id={course.id}
+          subject={course.subject}
+          className="absolute top-1/2 left-1/2 h-[104%] -translate-1/2"
+        />
       )}
-      {/* eslint-enable @next/next/no-img-element */}
-      {showLanguage && (
-        <span className="absolute top-2.5 right-2.5 rounded-full border border-glass-edge bg-glass-hover px-2.5 py-0.5 text-[11px] font-semibold text-ink backdrop-blur-md">
-          {t(`languageShort.${course.language}`)}
-        </span>
-      )}
-      {overlay}
     </div>
   )
 }
 
-/** Small frosted label laid over a thumbnail corner. */
-function ThumbTag({ children, right }: { children: React.ReactNode; right?: boolean }) {
+/**
+ * Course hashtags; each opens the catalog filtered by it (W1-02). Sits above the card's
+ * full-card link (relative z-10) so it stays clickable.
+ */
+export function Hashtags({
+  tags,
+  max,
+  className,
+}: {
+  tags?: string[]
+  max?: number
+  className?: string
+}) {
+  if (!tags?.length) return null
   return (
-    <span
-      className={`absolute top-2.5 rounded-full border border-glass-edge bg-glass-hover px-2.5 py-0.5 text-[11px] font-semibold text-ink backdrop-blur-md ${right ? 'right-2.5' : 'left-2.5'}`}
-    >
-      {children}
-    </span>
+    <ul className={`relative z-10 flex flex-wrap gap-1.5 ${className ?? ''}`}>
+      {tags.slice(0, max).map((tag) => (
+        <li key={tag}>
+          <Link
+            href={{ pathname: '/courses', query: { tag } }}
+            className="rounded-full bg-chip px-2.5 py-1 text-sm font-medium text-body hover:bg-glow hover:text-ink"
+          >
+            #{tag}
+          </Link>
+        </li>
+      ))}
+    </ul>
   )
 }
 
@@ -117,185 +104,95 @@ export function TeacherLine({ teachers }: { teachers: CourseSummary['teachers'] 
   if (!first) return null
   return (
     <div className="flex items-center gap-2">
-      <Avatar name={first.fullName} url={first.avatarUrl} size={24} />
-      <span className="truncate text-[13px] text-muted">
+      <Avatar name={first.fullName} url={first.avatarUrl} size={26} />
+      <span className="truncate text-base text-body">
         {teachers.map((x) => x.fullName).join(', ')}
       </span>
     </div>
   )
 }
 
-/** Prototype `courseCard` (public, owned and studio variants). The title is the link (whole card clickable). */
+/** A course: its picture, title and what is inside, on no card. The title is the link (whole card clickable). */
 export function CourseCard({
   course,
   href,
   owned,
-  studio,
+  brief,
 }: {
   course: CourseSummary
   href?: string
   owned?: { percent: number; done: number; total: number; ended?: boolean }
-  studio?: { status: string; students: number; edited: string }
+  /** Without teachers and hashtags (home page row). */
+  brief?: boolean
 }) {
-  const t = useTranslations('common')
-  const s = useTranslations('subjects')
-  const target = href ?? `/courses/${course.slug}`
-  const subject = subjectOf(course.title)
-  const free = !Number(course.price)
-  const mentor = course.teachers[0]
-  return (
-    <article className="relative flex w-full min-w-0 flex-col glass p-3 lift hover:bg-glass-hover">
-      <Thumb
-        course={course}
-        showLanguage={false}
-        overlay={
-          <>
-            <ThumbTag>{t(`languageName.${course.language}`)}</ThumbTag>
-            {(free || subject) && <ThumbTag right>{free ? t('free') : s(subject!)}</ThumbTag>}
-          </>
-        }
-      />
-      <div className="flex flex-1 flex-col gap-2 px-1.5 pt-3.5 pb-1.5">
-        {(studio || owned?.ended) && (
-          <div className="flex flex-wrap gap-1.5">
-            {studio && <StatusBadge status={studio.status} />}
-            {owned?.ended && <StatusBadge status="REVOKED" />}
-          </div>
-        )}
-        <h3 className="text-lg leading-snug">
-          <Link href={target} className="after:absolute after:inset-0 after:rounded-[18px]">
-            {course.title}
-          </Link>
-        </h3>
-        {mentor && (
-          <div className="flex min-w-0 items-center gap-2.5">
-            <Avatar name={mentor.fullName} url={mentor.avatarUrl} size={32} />
-            <div className="flex min-w-0 flex-col">
-              <span className="truncate text-[13px] font-medium text-ink">
-                {t('mentor', { name: course.teachers.map((x) => x.fullName).join(', ') })}
-              </span>
-              <span className="text-xs text-muted">
-                {t('lessonsCount', { n: course.counts.lessons })}
-                {course.counts.pdfs > 0 && ` · ${t('pdfCount', { n: course.counts.pdfs })}`}
-              </span>
-            </div>
-          </div>
-        )}
-        <div className="flex-1" />
-        {owned ? (
-          <div className="flex flex-col gap-2">
-            <ProgressBar percent={owned.percent} label={`${owned.done}/${owned.total}`} />
-            <div className="text-[13px] font-semibold text-accent">
-              {owned.ended
-                ? t('accessEnded')
-                : owned.percent >= 100
-                  ? t('completed')
-                  : `${t('continue')} →`}
-            </div>
-          </div>
-        ) : studio ? (
-          <div className="flex justify-between text-[13px] text-muted">
-            <span>{t('studentsCount', { n: studio.students })}</span>
-            <span>{studio.edited}</span>
-          </div>
-        ) : (
-          <div className="mt-1 flex items-center justify-between gap-2 border-t border-line pt-3 dark:border-transparent dark:pt-1">
-            <Price
-              amount={course.price}
-              className="font-[family-name:var(--font-heading)] text-lg font-bold"
-            />
-            {/* The whole card is the link; this is its visible call to action. */}
-            <span
-              aria-hidden
-              className="flex items-center gap-1.5 rounded-full bg-cta px-4 py-2 text-[13px] font-semibold text-white dark:shadow-[0_0_22px_rgb(25_201_143/0.28)]"
-            >
-              {t('enroll')}
-              <Icon name="arrow" size={15} />
-            </span>
-          </div>
-        )}
-      </div>
-    </article>
-  )
-}
-
-/** Prototype `popCard` (home): light = text beside the art; dark = art on top. Facts come from the course counts. */
-export function PopularCard({ course }: { course: CourseSummary }) {
   const t = useTranslations('common')
   const facts = [
     t('classesCount', { n: course.counts.lessons }),
     course.counts.pdfs > 0 && t('pdfCount', { n: course.counts.pdfs }),
     course.counts.quizzes > 0 && t('quizCount', { n: course.counts.quizzes }),
-  ].filter(Boolean) as string[]
-  const title = (
-    <h3 className="text-[16.5px] leading-snug">
-      <Link
-        href={`/courses/${course.slug}`}
-        className="after:absolute after:inset-0 after:rounded-[18px]"
-      >
-        {course.title}
-      </Link>
-    </h3>
-  )
+  ].filter(Boolean)
   return (
-    <article className="relative flex h-full w-full min-w-0 flex-col gap-3 glass p-[18px] lift hover:bg-glass-hover dark:p-3">
-      <Thumb course={course} height={120} showLanguage={false} className="hidden dark:block" />
-      <div className="flex items-start gap-3 dark:px-1">
-        <div className="flex min-w-0 flex-1 flex-col gap-[7px]">
-          {title}
-          {course.subtitle && (
-            <p className="hidden text-xs text-muted dark:block">{course.subtitle}</p>
-          )}
-          <div className="flex items-center gap-2 text-sm font-semibold dark:hidden">
-            <span className="size-[7px] rounded-full bg-ink" aria-hidden />
-            <Price amount={course.price} />
+    <article className="course group relative flex h-full w-full min-w-0 flex-col gap-4">
+      <Thumb course={course} />
+      <div className="flex flex-1 flex-col gap-2">
+        {owned?.ended && (
+          <div>
+            <StatusBadge status="REVOKED" />
           </div>
-          <ul className="flex flex-col gap-1 text-[12.5px] text-body dark:hidden">
-            {facts.map((x) => (
-              <li key={x} className="flex items-center gap-1.5">
-                <Icon name="check" size={13} className="text-[#059669]" />
-                {x}
-              </li>
-            ))}
-          </ul>
+        )}
+        <h3 className="text-2xl leading-[1.15] text-balance">
+          <Link
+            href={href ?? `/courses/${course.slug}`}
+            draggable={false}
+            className="after:absolute after:inset-0"
+          >
+            {course.title}
+          </Link>
+        </h3>
+        <p className="text-base text-body">{facts.join(', ')}</p>
+        {!brief && <TeacherLine teachers={course.teachers} />}
+        {!brief && <Hashtags tags={course.hashtags} max={3} />}
+        <div className="mt-auto pt-2">
+          {owned ? (
+            <div className="flex flex-col gap-2">
+              <ProgressBar percent={owned.percent} label={`${owned.done}/${owned.total}`} />
+              <span className="text-base font-semibold text-link">
+                {owned.ended
+                  ? t('accessEnded')
+                  : owned.percent >= 100
+                    ? t('completed')
+                    : t('continue')}
+              </span>
+            </div>
+          ) : (
+            <div className="flex items-baseline justify-between gap-3">
+              <Price amount={course.price} className="text-xl font-bold" />
+              {/* The whole card is the link; this is its visible call to action. */}
+              <span aria-hidden className="text-base font-semibold text-link">
+                {t('enrollNow')}
+              </span>
+            </div>
+          )}
         </div>
-        <Thumb
-          course={course}
-          height={96}
-          showLanguage={false}
-          className="w-24 rounded-xl! dark:hidden"
-        />
-      </div>
-      <div className="flex-1" />
-      <span
-        aria-hidden
-        className="flex items-center justify-center gap-2 rounded-[10px] bg-cta px-5 py-3 text-sm font-semibold text-white dark:hidden"
-      >
-        {t('enrollNow')}
-        <Icon name="arrow" size={16} />
-      </span>
-      <div className="hidden items-center justify-between gap-2 px-1 pb-1 dark:flex">
-        <Price
-          amount={course.price}
-          className="rounded-lg border border-glass-edge bg-chip px-2.5 py-1 text-xs font-semibold"
-        />
-        <span
-          aria-hidden
-          className="flex items-center gap-1.5 rounded-full bg-cta px-3.5 py-2 text-[13px] font-semibold text-white shadow-[0_0_22px_rgb(25_201_143/0.28)]"
-        >
-          {t('enrollNow')}
-          <Icon name="arrow" size={15} />
-        </span>
       </div>
     </article>
   )
 }
 
 /** Responsive grid: 1 / 2 / n columns (prototype `grid`). */
-export function CardGrid({ children, cols = 3 }: { children: React.ReactNode; cols?: 3 | 4 }) {
+export function CardGrid({
+  children,
+  cols = 3,
+  panel,
+}: {
+  children: React.ReactNode
+  cols?: 3 | 4
+  /** Beside a side panel: the third column waits for a wider screen. */
+  panel?: boolean
+}) {
   return (
     <div
-      className={`grid grid-cols-1 gap-5 sm:grid-cols-2 ${cols === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3'}`}
+      className={`grid grid-cols-1 gap-x-7 gap-y-12 sm:grid-cols-2 ${cols === 4 ? 'lg:grid-cols-4' : panel ? 'xl:grid-cols-3' : 'lg:grid-cols-3'}`}
     >
       {children}
     </div>

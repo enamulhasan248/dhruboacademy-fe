@@ -1,24 +1,31 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
+import { useFormatter, useTranslations } from 'next-intl'
 import type { CourseDetail, OutlineNode } from '@/lib/api/types'
-import { courseRole } from '@/lib/auth/permissions'
+import { canAccess, canPreview, courseRole, isStaff } from '@/lib/auth/permissions'
 import { useSession } from '@/lib/auth/session'
+import { METHOD_NAMES, useFacts } from '@/lib/facts'
 import { ButtonLink, TextLink } from '@/components/ui/button'
 import { Banner, Label, ProgressBar } from '@/components/ui/display'
-import { Icon, type IconName } from '@/components/ui/icon'
+import { Icon } from '@/components/ui/icon'
 import { Price } from '@/components/kit/course-bits'
 import { flatItems } from '@/components/kit/outline-tree'
+import { useInReview } from '@/features/checkout/in-review'
 import { useOwned } from './use-owned'
 
 function useVariant(course: CourseDetail) {
   const { user, status } = useSession()
   const enrollment = useOwned().get(course.id)
-  const role = courseRole(user, course.id)
+  const waiting = useInReview().find((o) => o.courseId === course.id)
+  if (isStaff(user))
+    return {
+      kind: 'staff' as const,
+      opens: canPreview(user, course.id),
+      teaches: !!courseRole(user, course.id) && canAccess(user, 'studio'),
+    }
   if (enrollment?.status === 'ACTIVE') return { kind: 'enrolled' as const, enrollment }
-  if (role) return { kind: 'teacher' as const }
-  if (course.status !== 'PUBLISHED') return { kind: 'unavailable' as const }
-  return { kind: 'buy' as const, anonymous: status !== 'authenticated' }
+  if (!waiting && course.status !== 'PUBLISHED') return { kind: 'unavailable' as const }
+  return { kind: 'buy' as const, anonymous: status !== 'authenticated', waiting }
 }
 
 const checkoutHref = (slug: string, anonymous: boolean, coupon?: boolean) => {
@@ -26,12 +33,15 @@ const checkoutHref = (slug: string, anonymous: boolean, coupon?: boolean) => {
   return anonymous ? { pathname: '/login', query: { returnTo: target } } : target
 }
 
-/** W1-04 price block: visitor / student / enrolled / own-course / not-on-sale variants. */
+/** W1-04 price block: visitor / student / enrolled / staff / not-on-sale variants. */
 export function BuyBox({ course, outline }: { course: CourseDetail; outline: OutlineNode[] }) {
   const t = useTranslations('course')
   const c = useTranslations('common')
-  const h = useTranslations('home')
+  const k = useTranslations('checkout')
+  const format = useFormatter()
+  const facts = useFacts()
   const v = useVariant(course)
+  const firstFree = flatItems(outline).find((n) => n.isFreePreview)?.id
   if (v.kind === 'enrolled') {
     const e = v.enrollment
     const first = flatItems(outline)[0]?.id
@@ -56,59 +66,97 @@ export function BuyBox({ course, outline }: { course: CourseDetail; outline: Out
       </div>
     )
   }
-  if (v.kind === 'teacher')
+  // Teachers and admins look at the course; they never buy it (D-055).
+  if (v.kind === 'staff')
     return (
       <div className="flex flex-col gap-2.5">
         <Price amount={course.price} className="text-3xl font-bold" />
-        <p className="text-[13px] text-muted">{t('ownCourse')}</p>
-        <ButtonLink full href={`/studio/courses/${course.id}`}>
-          {t('openStudio')}
-        </ButtonLink>
+        <p className="text-base">{t('staffNote')}</p>
+        {v.opens ? (
+          <ButtonLink variant="primary" full trailing="arrow" href={`/learn/${course.slug}`}>
+            {t('viewCourse')}
+          </ButtonLink>
+        ) : (
+          firstFree && (
+            <ButtonLink full href={`/courses/${course.slug}/preview/${firstFree}`}>
+              {t('tryPreview')}
+            </ButtonLink>
+          )
+        )}
+        {v.teaches && (
+          <ButtonLink full href={`/studio/courses/${course.id}`}>
+            {t('openStudio')}
+          </ButtonLink>
+        )}
       </div>
     )
-  if (v.kind === 'unavailable') return <Banner tone="warning">{t('notOnSale')}</Banner>
+  if (v.kind === 'unavailable') return <p className="text-xl font-semibold">{t('notOnSale')}</p>
   const free = !Number(course.price)
-  const firstFree = flatItems(outline).find((n) => n.isFreePreview)?.id
-  const features: [IconName, string][] = [
-    ['check', t('lifetime')],
-    ['book', c('lessonsCount', { n: course.counts.lessons })],
-    ['lock', h('trust1Body')],
-    ['back', t('refundBody')],
-  ]
+  const { lessons, pdfs, quizzes } = course.counts
+  const includes = [
+    lessons > 0 && c('lessonsCount', { n: lessons }),
+    pdfs > 0 && c('pdfCount', { n: pdfs }),
+    quizzes > 0 && c('quizCount', { n: quizzes }),
+    ...course.includes,
+    !free && !!facts?.refundDays && t('refund', { days: facts.refundDays }),
+    !free &&
+      !v.waiting &&
+      !!facts?.methods.length &&
+      t('payIn', { methods: format.list(facts.methods.map((m) => METHOD_NAMES[m])) }),
+  ].filter((x) => x !== false)
   return (
-    <div className="flex flex-col gap-3.5">
-      <div className="flex flex-col items-stretch gap-3 text-center">
-        <span className="text-sm text-body">{t('pricing')}</span>
-        <Price amount={course.price} className="text-[32px] font-bold tracking-tight" />
-        <ButtonLink
-          variant="primary"
-          full
-          trailing="arrow"
-          href={checkoutHref(course.slug, v.anonymous)}
-          className="py-[13px]"
-        >
-          {free ? t('enrollFree') : t('buyNow')}
-        </ButtonLink>
+    <div className="flex flex-col gap-4">
+      {/* Phones: the sticky bar already carries the price and the buy button. */}
+      <Price
+        amount={course.price}
+        className="text-6xl leading-none font-bold tracking-[-.03em] max-lg:hidden"
+      />
+      <div className="flex flex-col gap-2.5">
+        {v.waiting ? (
+          <>
+            <p role="status" className="text-lg font-semibold">
+              {k('underReview', { no: v.waiting.orderNo })}
+            </p>
+            <ButtonLink variant="primary" full href={`/account/orders/${v.waiting.id}`}>
+              {k('seeStatus')}
+            </ButtonLink>
+          </>
+        ) : (
+          <ButtonLink
+            variant="primary"
+            full
+            trailing="arrow"
+            href={checkoutHref(course.slug, v.anonymous)}
+            className="py-4 text-lg max-lg:hidden"
+          >
+            {free ? t('enrollFree') : t('buyNow')}
+          </ButtonLink>
+        )}
         {firstFree && (
           <ButtonLink full href={`/courses/${course.slug}/preview/${firstFree}`}>
             {t('tryPreview')}
           </ButtonLink>
         )}
-        {!free && (
-          <TextLink href={checkoutHref(course.slug, v.anonymous, true)} className="text-[13px]">
+        {!free && !v.waiting && (
+          <TextLink
+            href={checkoutHref(course.slug, v.anonymous, true)}
+            className="self-center py-1 text-base underline underline-offset-4"
+          >
             {t('haveCoupon')}
           </TextLink>
         )}
       </div>
-      <div className="h-px bg-line" />
-      <ul className="flex flex-col gap-2.5">
-        {features.map(([icon, text]) => (
-          <li key={icon} className="flex items-center gap-2.5 text-[13px] text-body">
-            <Icon name={icon} size={16} className="text-ink" />
-            {text}
-          </li>
-        ))}
-      </ul>
+      <div className="flex flex-col gap-3 border-t border-line pt-4">
+        <h2 className="text-xl">{t('includes')}</h2>
+        <ul className="grid gap-2.5 sm:max-lg:grid-cols-2">
+          {includes.map((text, i) => (
+            <li key={i} className="flex items-start gap-2.5 text-base">
+              <Icon name="check" size={18} className="mt-0.5" />
+              {text}
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   )
 }
@@ -116,10 +164,11 @@ export function BuyBox({ course, outline }: { course: CourseDetail; outline: Out
 /** Sticky bottom bar on phone and tablet. */
 export function MobileBuyBar({ course }: { course: CourseDetail }) {
   const t = useTranslations('course')
+  const k = useTranslations('checkout')
   const v = useVariant(course)
-  if (v.kind === 'teacher') return null
+  if (v.kind === 'staff') return null
   return (
-    <div className="sticky bottom-3 z-20 mx-3 mb-3 flex items-center justify-between gap-3 glass bg-white/88! px-3.5 py-2.5 lg:hidden">
+    <div className="sticky bottom-3 z-20 mx-3 mb-3 flex items-center justify-between gap-3 rounded-full bg-surface py-2 pr-2 pl-6 lg:hidden">
       {v.kind === 'enrolled' ? (
         <>
           <b className="text-xl">{t('percentDone', { n: v.enrollment.progressPercent })}</b>
@@ -135,9 +184,15 @@ export function MobileBuyBar({ course }: { course: CourseDetail }) {
       ) : (
         <>
           <Price amount={course.price} className="text-xl font-bold" />
-          <ButtonLink variant="primary" href={checkoutHref(course.slug, v.anonymous)}>
-            {Number(course.price) ? t('buyNow') : t('enrollFree')}
-          </ButtonLink>
+          {v.waiting ? (
+            <ButtonLink variant="primary" href={`/account/orders/${v.waiting.id}`}>
+              {k('seeStatus')}
+            </ButtonLink>
+          ) : (
+            <ButtonLink variant="primary" href={checkoutHref(course.slug, v.anonymous)}>
+              {Number(course.price) ? t('buyNow') : t('enrollFree')}
+            </ButtonLink>
+          )}
         </>
       )}
     </div>
@@ -149,7 +204,7 @@ export function PreviewBanner({ course }: { course: Pick<CourseDetail, 'id'> }) 
   const t = useTranslations('preview')
   const { user } = useSession()
   const isAdmin = user?.role === 'PLATFORM_ADMIN'
-  if (!user || (!isAdmin && !courseRole(user, course.id))) return null
+  if (!canPreview(user, course.id)) return null
   return (
     <Banner
       tone="warning"

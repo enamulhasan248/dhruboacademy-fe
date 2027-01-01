@@ -1,27 +1,19 @@
 import type { Metadata } from 'next'
-import { Inter, Noto_Sans_Bengali, Space_Grotesk } from 'next/font/google'
+import { Anek_Bangla, Gabarito } from 'next/font/google'
 import { hasLocale, NextIntlClientProvider } from 'next-intl'
 import { getTranslations } from 'next-intl/server'
 import { notFound } from 'next/navigation'
+import { Suspense } from 'react'
+import { MetaPixel } from '@/components/meta-pixel'
 import { Providers } from '@/components/providers'
-import { Ambient } from '@/components/kit/motion'
 import { routing } from '@/i18n/routing'
+import { facts, marketing } from '@/lib/api/public'
+import { FactsProvider } from '@/lib/facts'
 import '../globals.css'
 
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter' })
-const bengali = Noto_Sans_Bengali({
-  subsets: ['bengali'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-bengali',
-})
-const grotesk = Space_Grotesk({
-  subsets: ['latin'],
-  weight: ['500', '600', '700'],
-  variable: '--font-grotesk',
-})
-
-// Runs before paint so a stored dark choice never flashes light. Stored choice wins, else the OS setting.
-const THEME_SCRIPT = `try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}`
+/** Gabarito was drawn for a learning platform; Anek for Bangla. */
+const gabarito = Gabarito({ subsets: ['latin'], variable: '--font-gabarito' })
+const anek = Anek_Bangla({ subsets: ['bengali'], variable: '--font-anek' })
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }))
@@ -29,9 +21,20 @@ export function generateStaticParams() {
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('common')
+  const { origin, googleCode, domainCode } = await marketing()
   return {
     title: { default: t('brand'), template: `%s · ${t('brand')}` },
     description: t('tagline'),
+    // Relative to each page: ad links with extra tags (utm, fbclid) count as the same page.
+    ...(origin && {
+      metadataBase: new URL(origin),
+      alternates: { canonical: './' },
+      openGraph: { type: 'website', siteName: t('brand'), images: ['/brand/share.png'] },
+    }),
+    verification: {
+      google: googleCode || undefined,
+      ...(domainCode && { other: { 'facebook-domain-verification': domainCode } }),
+    },
   }
 }
 
@@ -39,18 +42,11 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
   const { locale } = await params
   if (!hasLocale(routing.locales, locale)) notFound()
   const t = await getTranslations('common')
+  const [{ pixelId }, siteFacts] = await Promise.all([marketing(), facts()])
 
   return (
-    <html
-      lang={locale}
-      className={`${inter.variable} ${bengali.variable} ${grotesk.variable}`}
-      suppressHydrationWarning
-    >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
-      </head>
+    <html lang={locale} className={`${gabarito.variable} ${anek.variable}`}>
       <body>
-        <Ambient />
         <a
           href="#main"
           className="sr-only rounded-lg bg-cta px-4 py-2 font-bold text-white focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50"
@@ -58,7 +54,12 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
           {t('skipToContent')}
         </a>
         <NextIntlClientProvider>
-          <Providers>{children}</Providers>
+          <FactsProvider value={siteFacts}>
+            <Providers>{children}</Providers>
+          </FactsProvider>
+          <Suspense fallback={null}>
+            <MetaPixel id={pixelId} />
+          </Suspense>
         </NextIntlClientProvider>
       </body>
     </html>

@@ -8,10 +8,20 @@ import {
 } from './endpoints/catalog'
 import { isApiError } from './errors'
 import { listReviews } from './endpoints/community'
-import { getSitePage, type SiteContent, type SitePageId } from './endpoints/site'
+import {
+  getFacts,
+  getMarketing,
+  getSitePage,
+  type SiteContent,
+  type SitePageId,
+} from './endpoints/site'
+import type { SiteFacts } from './types'
+import { getCarousel, shownSlides } from '@/features/site/carousel'
+import { getHomePage, withRequired } from '@/features/site/home-page'
 
 // Server-side reads for public pages (Arch §5 ISR): cached, tagged `catalog` / `course:<id>`; the API calls
-// POST /api/revalidate on publish, price change or outline edits. Anonymous only (no token on the server).
+// POST /api/revalidate on publish, price change or outline edits. A changed subject sends only `site:subjects`, so
+// every read of courses or teachers has that tag too. Anonymous only (no token on the server).
 const LIFE = { stale: 60, revalidate: 300, expire: 3600 }
 
 /**
@@ -34,6 +44,7 @@ export async function catalog() {
   'use cache'
   cacheLife(LIFE)
   cacheTag('catalog')
+  cacheTag('site:subjects')
   // shortcut: launch has ≤ 5 courses (Brief W1-01), so one page of 100 is the whole catalog; paginate past that.
   return listCourses({ pageSize: 100 }).then(
     (p) => p.items,
@@ -45,6 +56,7 @@ export async function teachers() {
   'use cache'
   cacheLife(LIFE)
   cacheTag('catalog')
+  cacheTag('site:subjects')
   return listTeachers({ pageSize: 100 }).then(
     (p) => p.items,
     (e) => buildFallback(e, []),
@@ -56,6 +68,7 @@ export async function course(slug: string) {
   'use cache'
   cacheLife(LIFE)
   cacheTag('catalog')
+  cacheTag('site:subjects')
   try {
     const [c, outline] = await Promise.all([getCourse(slug), getCourseOutline(slug)])
     cacheTag(`course:${c.id}`)
@@ -70,6 +83,7 @@ export async function teacher(id: string) {
   'use cache'
   cacheLife(LIFE)
   cacheTag('catalog')
+  cacheTag('site:subjects')
   try {
     const [t, courses] = await Promise.all([
       getTeacher(id),
@@ -98,13 +112,81 @@ export async function sitePage<P extends SitePageId>(page: P): Promise<SiteConte
   }
 }
 
+/**
+ * Home carousel slides as visitors see them; null until first publish (the home page then shows its
+ * built-in hero). Tagged `site:home` (publish), `catalog` (a course was unpublished or changed) and `site:subjects`.
+ */
+export async function homeCarousel() {
+  'use cache'
+  cacheLife(LIFE)
+  cacheTag('site:home')
+  cacheTag('catalog')
+  cacheTag('site:subjects')
+  try {
+    const [live, list] = await Promise.all([getCarousel(), catalog()])
+    const courses = { ...live.courses }
+    for (const { id, hashtags, studentCount, subject } of list)
+      if (courses[id]) courses[id] = { ...courses[id], hashtags, students: studentCount, subject }
+    const slides = shownSlides(live.content, courses)
+    return slides.length ? { slides, interval: live.content.interval } : null
+  } catch (e) {
+    if (isApiError(e) && e.status === 404) return null
+    return buildFallback(e, null)
+  }
+}
+
+/**
+ * Pixel ID, verification codes and the site's own address (Admin → Meta & Google), tagged `site:marketing`.
+ * Every page reads this, so a failure must never break one: it goes without for a minute.
+ */
+export async function marketing() {
+  'use cache'
+  cacheLife(LIFE)
+  cacheTag('site:marketing')
+  return getMarketing().catch(() => {
+    cacheLife({ stale: 60, revalidate: 60, expire: 3600 })
+    return { origin: null, pixelId: null, domainCode: '', googleCode: '' }
+  })
+}
+
+/**
+ * Refund period and payment methods, tagged `site:facts` (the API sends it when either setting changes). Every page
+ * reads this too: on a failure it is null, no page promises anything, and it is tried again after a minute.
+ */
+export async function facts(): Promise<SiteFacts | null> {
+  'use cache'
+  cacheLife(LIFE)
+  cacheTag('site:facts')
+  return getFacts().catch(() => {
+    cacheLife({ stale: 60, revalidate: 60, expire: 3600 })
+    return null
+  })
+}
+
 /** Home testimonials: the newest visible 4–5 star reviews with text. */
 export async function homeReviews() {
   'use cache'
   cacheLife(LIFE)
   cacheTag('catalog')
   return listReviews({ minRating: 4, pageSize: 12 }).then(
-    (p) => p.items.filter((r) => r.body?.trim()).slice(0, 3),
+    (p) => p.items.filter((r) => r.body?.trim()),
     (e) => buildFallback(e, []),
   )
+}
+
+/**
+ * The published home page (W3-36: sections below the carousel, and the footer of every public page); null until
+ * first publish (the built-in layout shows meanwhile). Tagged `site:homepage`, which the API revalidates on publish.
+ */
+export async function homePage() {
+  'use cache'
+  cacheLife(LIFE)
+  cacheTag('site:homepage')
+  try {
+    const live = await getHomePage()
+    return { content: withRequired(live.content), reviews: live.reviews }
+  } catch (e) {
+    if (isApiError(e) && e.status === 404) return null
+    return buildFallback(e, null)
+  }
 }

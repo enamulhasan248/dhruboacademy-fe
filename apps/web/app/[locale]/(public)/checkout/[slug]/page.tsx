@@ -10,13 +10,13 @@ import { getCourse } from '@/lib/api/endpoints/catalog'
 import {
   checkCoupon,
   createOrder,
-  myOrders,
+  paymentMethods,
   payOrder,
+  type PaymentMethod,
   type Quote,
 } from '@/lib/api/endpoints/commerce'
 import { isApiError } from '@/lib/api/errors'
 import { useErrorMessage } from '@/lib/api/use-error-message'
-import { courseRole } from '@/lib/auth/permissions'
 import { useSession } from '@/lib/auth/session'
 import { useFormat } from '@/lib/format/use-format'
 import { Link, useRouter } from '@/i18n/navigation'
@@ -27,7 +27,11 @@ import { QueryView } from '@/components/ui/query-view'
 import { TeacherLine, Thumb } from '@/components/kit/course-bits'
 import { Section } from '@/components/kit/sections'
 import { TrackEvent } from '@/features/catalog/track-event'
+import { PixelEvent } from '@/components/meta-pixel'
+import { coursePixel, pixelEvent } from '@/lib/meta-pixel'
 import { useOwned } from '@/features/catalog/use-owned'
+import { usePendingOrders } from '@/features/checkout/in-review'
+import { inReview } from '@/features/checkout/outcome'
 import type { CourseDetail } from '@/lib/api/types'
 import { useMountTime } from '@/features/auth/countdown'
 
@@ -56,13 +60,21 @@ function Checkout({ course, reload }: { course: CourseDetail; reload: () => void
   const { user } = useSession()
   const wantsCoupon = useSearchParams().get('coupon') === '1'
   const enrollment = useOwned().get(course.id)
-  const pendingOrders = useQuery({
-    queryKey: ['commerce', 'myOrders', { status: 'PENDING' }],
-    queryFn: () => myOrders({ status: 'PENDING', pageSize: 50 }),
-  })
-  const pending = pendingOrders.data?.items.find(
+  const pendingOrders = usePendingOrders()
+  const pending = pendingOrders.find(
     (o) => o.courseId === course.id && Date.parse(o.expiresAt) > now,
   )
+  // Sent and waiting for an admin (manual bKash): the order stays open however long that takes.
+  const underReview = pendingOrders.find(
+    (o) => o.courseId === course.id && inReview(o.status, o.paymentStatus),
+  )
+  const methods = useQuery({ queryKey: ['commerce', 'methods'], queryFn: paymentMethods })
+  const choices: PaymentMethod[] = [
+    ...(methods.data?.bkash ? (['BKASH'] as const) : []),
+    ...(methods.data?.sslcommerz ? (['SSLCOMMERZ'] as const) : []),
+  ]
+  const [chosen, setChosen] = useState<PaymentMethod | null>(null)
+  const method = chosen && choices.includes(chosen) ? chosen : choices[0]
 
   const [code, setCode] = useState('')
   const [quote, setQuote] = useState<Quote | null>(null)
@@ -90,7 +102,12 @@ function Checkout({ course, reload }: { course: CourseDetail; reload: () => void
         },
         keys.current.order,
       )
-      if (order.status === 'PAID') return { done: order.id }
+      // Nothing to pay (free course or a full coupon): a Lead, with the id the server's copy has.
+      if (order.status === 'PAID' && !Number(order.totalAmount))
+        pixelEvent('Lead', coursePixel({ ...course, price: 0 }), `lead-${order.id}`)
+      if (order.status === 'PAID' || inReview(order.status, order.payments.at(-1)?.status))
+        return { done: order.id }
+      if (method === 'BKASH') return { bkash: order.id }
       keys.current.pay ??= newIdempotencyKey()
       return { gatewayUrl: (await payOrder(order.id, keys.current.pay)).gatewayUrl }
     },
@@ -98,6 +115,8 @@ function Checkout({ course, reload }: { course: CourseDetail; reload: () => void
       if ('done' in r) {
         qc.invalidateQueries({ queryKey: ['learning'] })
         router.push({ pathname: '/checkout/result', query: { order: r.done! } })
+      } else if ('bkash' in r) {
+        router.push({ pathname: '/checkout/bkash', query: { order: r.bkash! } })
       } else {
         setRedirecting(true) // W1-19, then the gateway's secure page
         window.location.assign(r.gatewayUrl!)
@@ -126,43 +145,63 @@ function Checkout({ course, reload }: { course: CourseDetail; reload: () => void
             </ButtonLink>
           ),
         }
-      : courseRole(user, course.id) || errCode === 'OWN_COURSE'
-        ? { tone: 'error', text: t('ownCourse') }
-        : course.status !== 'PUBLISHED' || errCode === 'COURSE_NOT_PURCHASABLE'
+      : course.status !== 'PUBLISHED' || errCode === 'COURSE_NOT_PURCHASABLE'
+        ? {
+            tone: 'error',
+            text: t('notOnSale'),
+            action: (
+              <ButtonLink size="sm" variant="dark" href="/courses">
+                {t('backToCatalog')}
+              </ButtonLink>
+            ),
+          }
+        : !user?.emailVerifiedAt || errCode === 'EMAIL_NOT_VERIFIED'
           ? {
-              tone: 'error',
-              text: t('notOnSale'),
+              tone: 'warning',
+              text: resend.isSuccess ? t('verifySent') : t('verifyFirst'),
               action: (
-                <ButtonLink size="sm" variant="dark" href="/courses">
-                  {t('backToCatalog')}
-                </ButtonLink>
+                <Button
+                  size="sm"
+                  variant="dark"
+                  pending={resend.isPending}
+                  disabled={resend.isSuccess}
+                  onClick={() => resend.mutate()}
+                >
+                  {t('resend')}
+                </Button>
               ),
             }
-          : !user?.emailVerifiedAt || errCode === 'EMAIL_NOT_VERIFIED'
-            ? {
-                tone: 'warning',
-                text: resend.isSuccess ? t('verifySent') : t('verifyFirst'),
-                action: (
-                  <Button
-                    size="sm"
-                    variant="dark"
-                    pending={resend.isPending}
-                    disabled={resend.isSuccess}
-                    onClick={() => resend.mutate()}
-                  >
-                    {t('resend')}
-                  </Button>
-                ),
-              }
-            : errCode === 'PAYMENT_ATTEMPTS_EXCEEDED'
-              ? { tone: 'error', text: errorMessage(pay.error) }
-              : null
+          : errCode === 'PAYMENT_ATTEMPTS_EXCEEDED'
+            ? { tone: 'error', text: errorMessage(pay.error) }
+            : null
 
   if (redirecting) return <RedirectScreen />
+  // Paid already: no price, no payment method, no pay button.
+  if (underReview && enrollment?.status !== 'ACTIVE')
+    return (
+      <Section>
+        <h1 className="page-title">{course.title}</h1>
+        <Banner
+          tone="info"
+          actions={
+            <ButtonLink
+              size="sm"
+              variant="dark"
+              href={{ pathname: '/checkout/result', query: { order: underReview.id } }}
+            >
+              {t('seeStatus')}
+            </ButtonLink>
+          }
+        >
+          {t('underReview', { no: underReview.orderNo })}
+        </Banner>
+      </Section>
+    )
   return (
     <Section>
       <TrackEvent name="checkout_start" courseId={course.id} />
-      <nav aria-label={t('title')} className="flex gap-1.5 text-xs text-muted">
+      <PixelEvent name="InitiateCheckout" params={coursePixel(course)} />
+      <nav aria-label={t('title')} className="flex gap-2 text-base text-muted">
         <Link href="/courses" className="hover:underline">
           {t('courses')}
         </Link>
@@ -173,7 +212,7 @@ function Checkout({ course, reload }: { course: CourseDetail; reload: () => void
         <span aria-hidden>/</span>
         <span className="font-bold text-ink">{t('title')}</span>
       </nav>
-      <h1 className="text-3xl sm:text-[42px]">{t('title')}</h1>
+      <h1 className="page-title">{t('title')}</h1>
       {blocked && (
         <Banner tone={blocked.tone} actions={blocked.action}>
           {blocked.text}
@@ -203,17 +242,17 @@ function Checkout({ course, reload }: { course: CourseDetail; reload: () => void
         <Banner tone="info">{t('pendingExists', { no: pending.orderNo })}</Banner>
       )}
       <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-2">
-        <Card className="!p-0">
-          <Thumb course={course} height={120} />
-          <div className="flex flex-col gap-3 px-5 pb-5">
-            <h2 className="text-lg">{course.title}</h2>
+        <div className="course flex flex-col gap-5">
+          <Thumb course={course} />
+          <div className="flex flex-col gap-3">
+            <h2 className="text-3xl">{course.title}</h2>
             <div className="flex flex-wrap items-center gap-2">
               <TeacherLine teachers={course.teachers} />
               <Tag>{c(`languageName.${course.language}`)}</Tag>
             </div>
           </div>
-        </Card>
-        <Card>
+        </div>
+        <Card className="sm:p-8!">
           {Number(course.price) > 0 && (
             <form
               className="flex flex-col gap-1.5"
@@ -227,7 +266,7 @@ function Checkout({ course, reload }: { course: CourseDetail; reload: () => void
                 } else if (code.trim()) coupon.mutate()
               }}
             >
-              <label htmlFor="coupon" className="text-[13px] font-bold">
+              <label htmlFor="coupon" className="text-base font-bold">
                 {t('coupon')}
               </label>
               <div className="flex gap-2">
@@ -247,18 +286,18 @@ function Checkout({ course, reload }: { course: CourseDetail; reload: () => void
                 </Button>
               </div>
               {coupon.isError && (
-                <p role="alert" className="text-[13px] font-bold text-error">
+                <p role="alert" className="text-base font-bold text-error">
                   {errorMessage(coupon.error)}
                 </p>
               )}
               {quote && (
-                <p className="text-[13px] font-bold text-ok">
+                <p className="text-base font-bold text-ok">
                   {t('couponApplied', { code: quote.couponCode ?? '' })}
                 </p>
               )}
             </form>
           )}
-          <dl className="flex flex-col gap-1.5 border-t border-line pt-3 text-sm">
+          <dl className="flex flex-col gap-1.5 border-t border-line pt-4 text-lg">
             <div className="flex justify-between">
               <dt>{t('price')}</dt>
               <dd>{f.money(course.price)}</dd>
@@ -269,11 +308,30 @@ function Checkout({ course, reload }: { course: CourseDetail; reload: () => void
                 <dd>− {f.money(quote.discountAmount)}</dd>
               </div>
             )}
-            <div className="flex justify-between text-xl font-bold">
+            <div className="flex justify-between pt-1 text-3xl font-bold">
               <dt>{t('total')}</dt>
               <dd>{f.money(total)}</dd>
             </div>
           </dl>
+          {!free && choices.length > 0 && (
+            <fieldset className="flex flex-col gap-2">
+              <legend className="mb-2 text-base font-bold">{t('payWith')}</legend>
+              {choices.map((m) => (
+                <Checkbox
+                  key={m}
+                  type="radio"
+                  name="method"
+                  checked={m === method}
+                  onChange={() => setChosen(m)}
+                  label={t(m === 'BKASH' ? 'methodBkash' : 'methodSslcommerz')}
+                />
+              ))}
+            </fieldset>
+          )}
+          {!free && methods.isSuccess && !method && (
+            <Banner tone="warning">{t('noMethods')}</Banner>
+          )}
+          {methods.isError && <Banner tone="error">{errorMessage(methods.error)}</Banner>}
           <Checkbox
             checked={agree}
             onChange={(e) => setAgree(e.target.checked)}
@@ -289,15 +347,21 @@ function Checkout({ course, reload }: { course: CourseDetail; reload: () => void
             variant="primary"
             full
             trailing="arrow"
-            disabled={!agree || !!blocked || pay.isSuccess}
+            disabled={!agree || !!blocked || pay.isSuccess || (!free && !method)}
             pending={pay.isPending}
             onClick={() => pay.mutate()}
           >
-            {pay.isPending ? t('wait') : free ? t('enrollFree') : t('pay')}
+            {pay.isPending
+              ? t('wait')
+              : free
+                ? t('enrollFree')
+                : t(method === 'SSLCOMMERZ' ? 'pay' : 'payBkash')}
           </Button>
         </Card>
       </div>
-      <p className="text-xs text-muted">{t('note')}</p>
+      {!free && method && (
+        <p className="text-base">{t(method === 'BKASH' ? 'noteBkash' : 'note')}</p>
+      )}
     </Section>
   )
 }
@@ -315,7 +379,7 @@ function RedirectScreen() {
         aria-hidden
       />
       <h1 className="text-xl">{t('redirecting')}</h1>
-      <p className="text-[13px] text-muted">{t('dontClose')}</p>
+      <p className="text-base text-muted">{t('dontClose')}</p>
     </div>
   )
 }

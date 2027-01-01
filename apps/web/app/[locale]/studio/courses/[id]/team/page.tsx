@@ -1,5 +1,6 @@
 'use client'
 
+import { Can } from '@/components/auth/can'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
@@ -48,16 +49,18 @@ function Team() {
   const set = (rows: CourseTeacher[]) => qc.setQueryData(['studio', 'team', id], rows)
   const add = useMutation({
     mutationFn: (userId: string) => addTeacher(id, userId),
-    onSuccess: (r) => (set(r), setAdding(false), setQ('')),
+    onSuccess: (r) => (set(r), setAdding(false), setQ(''), toast.success(t('added'))),
     onError: (e) => toast.error(errorMessage(e)),
   })
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg sm:text-[22px]">{t('title')}</h2>
-        <Button size="sm" variant="primary" icon="plus" onClick={() => setAdding(true)}>
-          {t('add')}
-        </Button>
+        <h2 className="text-lg sm:text-xl">{t('title')}</h2>
+        <Can perm="studio.team.add">
+          <Button size="sm" variant="primary" icon="plus" onClick={() => setAdding(true)}>
+            {t('add')}
+          </Button>
+        </Can>
       </div>
       <QueryView query={team}>
         {(rows) => (
@@ -87,16 +90,18 @@ function Team() {
                 header: '',
                 cell: (r) =>
                   !r.isCourseAdmin && (
-                    <Button size="sm" variant="ghost" onClick={() => setRemove(r)}>
-                      {t('remove')}
-                    </Button>
+                    <Can perm="studio.team.remove">
+                      <Button size="sm" variant="ghost" onClick={() => setRemove(r)}>
+                        {t('remove')}
+                      </Button>
+                    </Can>
                   ),
               },
             ]}
           />
         )}
       </QueryView>
-      <p className="text-[13px] text-muted">{t('adminNote')}</p>
+      <p className="text-sm text-muted">{t('adminNote')}</p>
       <Dialog open={adding} onClose={() => (setAdding(false), setQ(''))} title={t('add')}>
         <p className="text-sm">{t('addBody')}</p>
         <TextField

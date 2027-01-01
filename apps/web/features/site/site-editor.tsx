@@ -1,8 +1,10 @@
 'use client'
 
+import { useCan } from '@/lib/auth/use-can'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import { useRef, useState } from 'react'
+import { toast } from 'sonner'
 import { putToStorage } from '@/lib/api/endpoints/community'
 import {
   discardSiteDraft,
@@ -28,12 +30,13 @@ import { TextArea, TextField } from '@/components/ui/form'
 import { Icon } from '@/components/ui/icon'
 import { QueryView } from '@/components/ui/query-view'
 import { AboutBody } from './about-body'
+import { pictureOf, setPicture } from './carousel'
 import { ContactBody } from './contact-body'
 import {
   clone,
+  DEFAULT_ABOUT,
   diffCount,
   getPath,
-  missingBangla,
   SCHEMA,
   setPath,
   validate,
@@ -79,11 +82,14 @@ function Editor({
   const t = useTranslations('admin.site')
   const f = useFormat()
   const qc = useQueryClient()
+  const { can } = useCan()
+  // Without the edit permission the editor is read-only (fields disabled, no save / discard).
+  const canEdit = can('admin.sitePages.update')
+  const canPublish = can('admin.sitePages.publish')
   const errorMessage = useErrorMessage()
   const [d, setD] = useState<SiteContent>(() => clone(data.draft ?? data.content))
   const [savedDraft, setSavedDraft] = useState(data.draft)
-  const [lang, setLang] = useState<Lang>('en')
-  const [theme, setTheme] = useState<'light' | 'dark'>('light')
+  const lang: Lang = 'en' // Bangla was removed (2026-12-18)
   const [device, setDevice] = useState<'desktop' | 'phone'>('desktop')
   const [errors, setErrors] = useState<Errors>({})
   const [msg, setMsg] = useState<Msg | null>(() =>
@@ -98,7 +104,6 @@ function Editor({
   const pub = data.content
   const dirty = diffCount(d, pub)
   const draftMatches = !!savedDraft && diffCount(d, savedDraft) === 0
-  const missBn = missingBangla(page, d)
   const name = t(`pages.${page}`)
   const refresh = () => qc.invalidateQueries({ queryKey: ['admin', 'site-pages'] })
 
@@ -125,6 +130,7 @@ function Editor({
     onSuccess: () => {
       setSavedDraft(clone(d))
       setMsg({ tone: 'info', text: t('draftSaved') })
+      toast.success(t('draftSaved'))
       refresh()
     },
     onError: (e) => setMsg({ tone: 'error', text: errorMessage(e) }),
@@ -138,6 +144,7 @@ function Editor({
       }),
     onSuccess: async (r) => {
       setDialog(null)
+      toast.success(t('publishedMsg', { v: r.version, page: name }))
       onPublished(r.version)
       // The refetch re-keys the editor on the new version, which shows the “Published” banner.
       await refresh()
@@ -159,6 +166,7 @@ function Editor({
       setErrors({})
       setDialog(null)
       setMsg({ tone: 'info', text: t('discarded') })
+      toast.success(t('discarded'))
       refresh()
     },
     onError: (e) => setMsg({ tone: 'error', text: errorMessage(e) }),
@@ -182,7 +190,6 @@ function Editor({
           value={v[lang]}
           maxLength={slot.max}
           rows={slot.area ? (slot.max > 250 ? 5 : 3) : undefined}
-          placeholder={lang === 'bn' ? v.en : undefined}
           lang={lang}
           hint={`${v[lang].length} / ${slot.max}`}
           error={errorText(slot.path, slot.max)}
@@ -239,7 +246,7 @@ function Editor({
         <div className="flex flex-col gap-2">
           <nav
             aria-label={t('breadcrumb')}
-            className="flex items-center gap-1.5 text-[13px] text-muted"
+            className="flex items-center gap-1.5 text-sm text-muted"
           >
             <Link href="/admin/site-pages" className="hover:text-ink">
               {t('title')}
@@ -248,7 +255,7 @@ function Editor({
             <span>{name}</span>
           </nav>
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-[22px] sm:text-[26px]">{t('editTitle', { page: name })}</h1>
+            <h1 className="text-xl sm:text-2xl">{t('editTitle', { page: name })}</h1>
             <span key={`${dirty}-${draftMatches}`} className="inline-flex animate-pop">
               {status}
             </span>
@@ -275,31 +282,36 @@ function Editor({
           <ButtonLink size="sm" icon="eye" href={`/${page}`} target="_blank">
             {t('viewPage')}
           </ButtonLink>
-          {dirty > 0 && (
+          {dirty > 0 && canEdit && (
             <Button size="sm" onClick={() => setDialog('discard')}>
               {t('discard')}
             </Button>
           )}
-          <Button
-            size="sm"
-            disabled={!dirty || draftMatches}
-            pending={save.isPending}
-            onClick={() => check(false) && save.mutate()}
-          >
-            {t('saveDraft')}
-          </Button>
-          <Button
-            size="sm"
-            variant="primary"
-            icon="globe"
-            disabled={!dirty}
-            onClick={() => check(true) && setDialog('publish')}
-          >
-            {t('publish')}
-          </Button>
+          {canEdit && (
+            <Button
+              size="sm"
+              disabled={!dirty || draftMatches}
+              pending={save.isPending}
+              onClick={() => check(false) && save.mutate()}
+            >
+              {t('saveDraft')}
+            </Button>
+          )}
+          {canEdit && canPublish && (
+            <Button
+              size="sm"
+              variant="primary"
+              icon="globe"
+              disabled={!dirty}
+              onClick={() => check(true) && setDialog('publish')}
+            >
+              {t('publish')}
+            </Button>
+          )}
         </div>
       </div>
 
+      {!canEdit && <Banner tone="info">{t('readOnly')}</Banner>}
       <Banner tone="neutral">
         <b>{t('fixedLayout')}</b> {t('fixedLayoutBody')}
       </Banner>
@@ -343,16 +355,18 @@ function Editor({
                   </span>
                 </div>
                 {i ? (
-                  <Button
-                    size="sm"
-                    onClick={() => {
-                      setD(clone(h.content))
-                      setHistory(false)
-                      setMsg({ tone: 'warning', text: t('versionLoaded', { v: h.version }) })
-                    }}
-                  >
-                    {t('loadVersion')}
-                  </Button>
+                  canEdit && (
+                    <Button
+                      size="sm"
+                      onClick={() => {
+                        setD(clone(h.content))
+                        setHistory(false)
+                        setMsg({ tone: 'warning', text: t('versionLoaded', { v: h.version }) })
+                      }}
+                    >
+                      {t('loadVersion')}
+                    </Button>
+                  )
                 ) : (
                   <span className="text-xs text-muted">{t('liveNow')}</span>
                 )}
@@ -363,69 +377,33 @@ function Editor({
       )}
 
       <div className="grid grid-cols-1 items-start gap-[22px] xl:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
-        <div className="flex min-w-0 flex-col gap-4">
-          <div
-            role="tablist"
-            aria-label={t('language')}
-            className="inline-flex gap-1 self-start glass rounded-full! p-[5px] shadow-none!"
-          >
-            {(['en', 'bn'] as const).map((l) => {
-              const n = Object.keys(errors).filter((k) => k.endsWith(`|${l}`)).length
-              const missing = l === 'bn' ? missBn : 0
-              return (
-                <button
-                  key={l}
-                  type="button"
-                  role="tab"
-                  aria-selected={lang === l}
-                  lang={l}
-                  onClick={() => setLang(l)}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-4 py-[7px] text-[13px] font-semibold ${lang === l ? 'bg-cta text-white' : 'text-body'}`}
-                >
-                  {l === 'en' ? 'English' : 'বাংলা'}
-                  {(n || missing) > 0 && (
-                    <span
-                      title={n ? t('errorCount', { n }) : t('missingCount', { n: missing })}
-                      className={`inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[10.5px] font-bold text-[#fff] ${n ? 'bg-[#e11d48]' : 'bg-[#f59e0b]'}`}
-                    >
-                      {n || missing}
-                    </span>
-                  )}
-                </button>
-              )
-            })}
-          </div>
-          {lang === 'bn' && missBn > 0 && (
-            <Banner tone="warning">{t('missingBangla', { n: missBn })}</Banner>
-          )}
+        <fieldset disabled={!canEdit} className="flex min-w-0 flex-col gap-4">
           {SCHEMA[page].map((sec) => (
             <Card key={sec.id}>
               <div className="flex items-center justify-between">
-                <h2 className="text-[15px]">{t(`sections.${sec.id}` as 'sections.heroText')}</h2>
-                {sec.text && (
-                  <span className="text-xs text-muted">{lang === 'en' ? 'English' : 'বাংলা'}</span>
-                )}
+                <h2 className="text-base">{t(`sections.${sec.id}` as 'sections.heroText')}</h2>
               </div>
               {sec.image && (
                 <>
-                  <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-                    <ImageSlot
-                      label={t('imageLight')}
-                      required
-                      src={about.image.light}
-                      original={(pub as AboutContent).image.light}
-                      error={errors['image.light'] && t('errors.image')}
-                      onChange={(url) => set('image.light', url)}
-                    />
-                    <ImageSlot
-                      label={t('imageDark')}
-                      src={about.image.dark}
-                      original={(pub as AboutContent).image.dark}
-                      empty={t('imageDarkEmpty')}
-                      onChange={(url) => set('image.dark', url)}
-                      onRemove={() => set('image.dark', '')}
-                    />
-                  </div>
+                  <ImageSlot
+                    label={t('image')}
+                    src={pictureOf(about.image)}
+                    original={pictureOf((pub as AboutContent).image)}
+                    error={errors['image.light'] && t('errors.image')}
+                    onChange={(url) =>
+                      set('image', { ...about.image, ...setPicture(about.image, url) })
+                    }
+                    // Without a picture of its own the page shows the turning globe.
+                    onRemove={
+                      pictureOf(about.image).startsWith('/art/')
+                        ? undefined
+                        : () =>
+                            set('image', {
+                              ...about.image,
+                              ...setPicture(about.image, DEFAULT_ABOUT.image.dark),
+                            })
+                    }
+                  />
                   <p className="text-xs text-muted">{t('imageRules')}</p>
                 </>
               )}
@@ -433,21 +411,15 @@ function Editor({
               {sec.shared?.map(sharedSlot)}
             </Card>
           ))}
-        </div>
+        </fieldset>
 
         <div className="flex min-w-0 flex-col gap-2.5 xl:sticky xl:top-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="flex items-center gap-2 text-[13px] font-semibold">
+            <span className="flex items-center gap-2 text-sm font-semibold">
               {t('livePreview')}
-              <span className="size-[7px] animate-pulse rounded-full bg-[#10b981]" aria-hidden />
+              <span className="size-[7px] animate-pulse rounded-full bg-ok" aria-hidden />
             </span>
             <div className="flex flex-wrap gap-1.5">
-              {(['light', 'dark'] as const).map((x) => (
-                <PreviewChip key={x} on={theme === x} onClick={() => setTheme(x)}>
-                  <Icon name={x === 'light' ? 'sun' : 'moon'} size={13} />
-                  {t(x)}
-                </PreviewChip>
-              ))}
               {(['desktop', 'phone'] as const).map((x) => (
                 <PreviewChip key={x} on={device === x} onClick={() => setDevice(x)}>
                   {t(x)}
@@ -455,7 +427,7 @@ function Editor({
               ))}
             </div>
           </div>
-          <Preview page={page} content={d} lang={lang} theme={theme} device={device} />
+          <Preview page={page} content={d} lang={lang} device={device} />
           <p className="text-xs text-muted">{t('previewNote')}</p>
         </div>
       </div>
@@ -511,7 +483,7 @@ function ChangedDot() {
   return (
     <span
       title={t('changed')}
-      className="absolute top-1.5 -left-3 size-1.5 rounded-full bg-[#f59e0b]"
+      className="absolute top-1.5 -left-3 size-1.5 rounded-full bg-amber"
     />
   )
 }
@@ -539,28 +511,32 @@ function PreviewChip({
 
 const WIDTH = { desktop: 1180, phone: 390 }
 
-/** The real page body, scaled down, in the chosen language and theme. Not interactive. */
+/** The real page body, scaled down, in the chosen language. Not interactive. */
 function Preview({
   page,
   content,
   lang,
-  theme,
   device,
 }: {
   page: SitePageId
   content: SiteContent
   lang: Lang
-  theme: 'light' | 'dark'
   device: 'desktop' | 'phone'
 }) {
   const zoom = device === 'phone' ? 0.62 : 0.44
   return (
+    // The public page's colours, not the admin panel's.
     <div
-      className={`flex justify-center overflow-hidden rounded-2xl border border-glass-edge shadow-[0_12px_36px_rgb(15_23_42/0.14)] ${device === 'phone' ? 'h-[560px]' : 'h-[520px]'} ${theme} bg-bg`}
+      data-theme="site"
+      className={`flex justify-center overflow-hidden rounded-2xl border border-glass-edge ${device === 'phone' ? 'h-[560px]' : 'h-[520px]'} bg-bg`}
     >
-      <div className="h-full overflow-auto" style={{ width: WIDTH[device] * zoom + 2 }}>
+      <div
+        tabIndex={0}
+        className="h-full overflow-auto"
+        style={{ width: WIDTH[device] * zoom + 2 }}
+      >
         <div
-          key={theme + lang + device}
+          key={lang + device}
           inert
           aria-hidden
           lang={lang}
@@ -582,7 +558,7 @@ const MAX_BYTES = 2 * 1024 * 1024
 const TYPES = ['image/jpeg', 'image/png', 'image/webp']
 
 /** One image slot: drop or pick a JPG/PNG/WebP up to 2 MB; it goes to storage and the slot keeps its URL. */
-function ImageSlot({
+export function ImageSlot({
   label,
   src,
   original,
@@ -641,7 +617,7 @@ function ImageSlot({
   return (
     <div className="flex min-w-0 flex-col gap-2">
       <div className="flex items-center justify-between">
-        <span className="text-[13px] font-semibold">
+        <span className="text-sm font-semibold">
           {label}
           {required && <span className="text-error"> *</span>}
         </span>
@@ -659,7 +635,7 @@ function ImageSlot({
           // eslint-disable-next-line @next/next/no-img-element -- admin-uploaded image
           <img key={src} src={src} alt="" className="size-full animate-fade-in object-contain" />
         ) : (
-          <div className="flex flex-col items-center gap-1.5 px-3 text-center text-muted">
+          <div className="flex flex-col items-center gap-1.5 px-3 text-center text-body">
             <Icon name="img" size={28} />
             <span className="text-xs">{empty}</span>
           </div>

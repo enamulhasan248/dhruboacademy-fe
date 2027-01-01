@@ -1,5 +1,8 @@
 'use client'
 
+import { canOpen } from '@/lib/auth/permissions'
+import { useSession } from '@/lib/auth/session'
+
 import { useQuery } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
@@ -15,6 +18,7 @@ import { PageBody } from '@/components/kit/sections'
 
 /** W2-03: my courses with status, my role, students, last edited; search + filters. */
 export default function StudioCoursesPage() {
+  const { user } = useSession()
   const t = useTranslations('studio')
   const c = useTranslations('common')
   const s = useTranslations('status')
@@ -28,7 +32,12 @@ export default function StudioCoursesPage() {
       <PageHeader
         title={t('myCourses')}
         actions={
-          <ButtonLink variant="primary" icon="plus" href="/studio/courses/new">
+          <ButtonLink
+            variant="primary"
+            icon="plus"
+            hidden={!canOpen(user, '/studio/courses/new')}
+            href="/studio/courses/new"
+          >
             {t('createCourse')}
           </ButtonLink>
         }
@@ -89,7 +98,11 @@ export default function StudioCoursesPage() {
                         {c('clearFilters')}
                       </Button>
                     ) : (
-                      <ButtonLink variant="primary" href="/studio/courses/new">
+                      <ButtonLink
+                        variant="primary"
+                        hidden={!canOpen(user, '/studio/courses/new')}
+                        href="/studio/courses/new"
+                      >
                         {t('firstAction')}
                       </ButtonLink>
                     )

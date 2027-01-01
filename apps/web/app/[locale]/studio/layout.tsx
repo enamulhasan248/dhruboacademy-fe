@@ -7,7 +7,7 @@ import { StudioShell } from '@/components/shells/studio-shell'
 
 export const metadata: Metadata = { robots: { index: false } }
 
-/** Studio (T, CA; platform admins too). Everyone else gets the ordinary 404 (D-011). */
+/** Studio (T, CA; the Super Admin; Admins never, D-056). Everyone else gets the ordinary 404 (D-011). */
 export default function StudioLayout({ children }: { children: React.ReactNode }) {
   const fallback = (
     <PageBody>
@@ -15,12 +15,15 @@ export default function StudioLayout({ children }: { children: React.ReactNode }
     </PageBody>
   )
   return (
-    <Suspense fallback={fallback}>
-      <RequireArea area="studio" fallback={fallback}>
-        <StudioShell>
-          <Suspense fallback={fallback}>{children}</Suspense>
-        </StudioShell>
-      </RequireArea>
-    </Suspense>
+    // Its own colours for the whole area (globals.css), also while it loads.
+    <div data-theme="studio" className="contents">
+      <Suspense fallback={fallback}>
+        <RequireArea area="studio" fallback={fallback}>
+          <StudioShell>
+            <Suspense fallback={fallback}>{children}</Suspense>
+          </StudioShell>
+        </RequireArea>
+      </Suspense>
+    </div>
   )
 }

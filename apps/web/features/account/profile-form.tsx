@@ -1,7 +1,7 @@
 'use client'
 
 import { useMutation } from '@tanstack/react-query'
-import { useLocale, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import { useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { changePassword, updateMe } from '@/lib/api/endpoints/auth'
@@ -9,11 +9,9 @@ import { avatarComplete, avatarUpload, putToStorage } from '@/lib/api/endpoints/
 import { fieldErrors } from '@/lib/api/errors'
 import { useErrorMessage } from '@/lib/api/use-error-message'
 import { useSession } from '@/lib/auth/session'
-import type { Locale } from '@/lib/api/types'
-import { usePathname, useRouter } from '@/i18n/navigation'
 import { Button } from '@/components/ui/button'
 import { Avatar, Banner, Card } from '@/components/ui/display'
-import { Segmented, TextArea, TextField, formValues } from '@/components/ui/form'
+import { TextArea, TextField, formValues } from '@/components/ui/form'
 import { PasswordField, usePasswordError } from '@/features/auth/password-field'
 
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp']
@@ -24,10 +22,6 @@ export function ProfileForm({ teacher }: { teacher?: boolean }) {
   const t = useTranslations('profile')
   const errorMessage = useErrorMessage()
   const { user, reload } = useSession()
-  const router = useRouter()
-  const pathname = usePathname()
-  const locale = useLocale()
-  const [language, setLanguage] = useState<Locale>(user?.preferredLocale ?? 'en')
   const [uploading, setUploading] = useState<number | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
 
@@ -36,14 +30,11 @@ export function ProfileForm({ teacher }: { teacher?: boolean }) {
       updateMe({
         fullName: v.fullName,
         email: v.email,
-        preferredLocale: language,
         ...(teacher && { headline: v.headline, bio: v.bio }),
       }),
-    onSuccess: async (u) => {
+    onSuccess: async () => {
       await reload()
       toast.success(t('saved'))
-      // The interface follows the saved language.
-      if (u.preferredLocale !== locale) router.replace(pathname, { locale: u.preferredLocale })
     },
   })
   const removePhoto = useMutation({
@@ -72,6 +63,7 @@ export function ProfileForm({ teacher }: { teacher?: boolean }) {
   }
 
   if (!user) return null
+  const student = user.role === 'STUDENT'
   const f = fieldErrors(save.error)
   return (
     <div className="flex flex-col gap-6">
@@ -81,8 +73,7 @@ export function ProfileForm({ teacher }: { teacher?: boolean }) {
           ref={fileRef}
           type="file"
           accept={IMAGE_TYPES.join(',')}
-          className="sr-only"
-          tabIndex={-1}
+          hidden
           onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])}
         />
         <Button
@@ -103,7 +94,7 @@ export function ProfileForm({ teacher }: { teacher?: boolean }) {
             {t('removePhoto')}
           </Button>
         )}
-        <span className="text-[13px] text-muted">{t('photoHint')}</span>
+        <span className="text-sm text-muted">{t('photoHint')}</span>
       </div>
       <form
         className="flex flex-col gap-4"
@@ -133,7 +124,8 @@ export function ProfileForm({ teacher }: { teacher?: boolean }) {
             required
             maxLength={254}
             autoComplete="email"
-            hint={t('emailHint')}
+            disabled={student} // a disabled field is not submitted
+            hint={t(student ? 'emailLocked' : 'emailHint')}
             error={
               save.error && (save.error as { code?: string }).code === 'EMAIL_TAKEN'
                 ? errorMessage(save.error)
@@ -160,18 +152,6 @@ export function ProfileForm({ teacher }: { teacher?: boolean }) {
             />
           </>
         )}
-        <div className="flex flex-col gap-1.5">
-          <span className="text-[13px] font-bold">{t('language')}</span>
-          <Segmented
-            label={t('language')}
-            value={language}
-            onChange={setLanguage}
-            options={[
-              ['en', 'English'],
-              ['bn', 'বাংলা'],
-            ]}
-          />
-        </div>
         <div>
           <Button type="submit" variant="primary" pending={save.isPending}>
             {t('save')}
@@ -202,7 +182,7 @@ function ChangePassword() {
   const f = fieldErrors(m.error)
   return (
     <Card as="section">
-      <h2 className="text-lg sm:text-[22px]">{t('changePassword')}</h2>
+      <h2 className="text-lg sm:text-xl">{t('changePassword')}</h2>
       {m.isError && !f.newPassword && <Banner tone="error">{errorMessage(m.error)}</Banner>}
       <form
         key={key}

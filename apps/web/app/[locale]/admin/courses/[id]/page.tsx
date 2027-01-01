@@ -1,11 +1,14 @@
 'use client'
 
+import { useCan } from '@/lib/auth/use-can'
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
+import { toast } from 'sonner'
 import { useParams } from 'next/navigation'
 import { useState } from 'react'
 import {
   adminCourse,
+  type AdminCourse,
   adminCoupons,
   updateAdminCoupon,
   adminOrders,
@@ -15,39 +18,70 @@ import {
   reassignAdmin,
   showReview,
 } from '@/lib/api/endpoints/admin'
-import { courseHistory, unpublishCourse } from '@/lib/api/endpoints/studio'
+import {
+  courseHistory,
+  searchTeachers,
+  unpublishCourse,
+  type StudioCourse,
+} from '@/lib/api/endpoints/studio'
 import { useFormat } from '@/lib/format/use-format'
 import { Button, ButtonLink } from '@/components/ui/button'
 import { Card, Label, StatusBadge, Tag } from '@/components/ui/display'
 import { ConfirmDialog } from '@/components/ui/dialog'
-import { SelectField } from '@/components/ui/form'
+import { SelectField, TextField } from '@/components/ui/form'
 import { Link } from '@/i18n/navigation'
 import { DataTable, Pager } from '@/components/ui/table'
 import { Tabs } from '@/components/ui/tabs'
 import { QueryView } from '@/components/ui/query-view'
 import { CouponTable } from '@/features/studio/coupon-form'
+import { PriceForm } from '@/features/studio/price-form'
+import { PublicDetails, type PublicDetailsDraft } from '@/features/admin/public-details'
 import { AuditList } from '@/features/studio/audit-list'
 
-/** W3-06: course detail with Team / Students / Orders / Coupons / Reviews / History; change admin; unpublish. */
+/** W3-06: course detail with Public details / Team / Students / Orders / Pricing and coupons / Reviews / History; change admin; unpublish. */
 export default function AdminCoursePage() {
   const t = useTranslations('admin.course')
+  const { can, canOpen } = useCan()
   const c = useTranslations('common')
   const f = useFormat()
   const { id } = useParams<{ id: string }>()
   const qc = useQueryClient()
   const [reassign, setReassign] = useState(false)
   const [next, setNext] = useState('')
+  const [search, setSearch] = useState('')
   const [unpub, setUnpub] = useState(false)
+  const draft = useState<PublicDetailsDraft>(null)
   const q = useQuery({ queryKey: ['admin', 'course', id], queryFn: () => adminCourse(id) })
+  const found = useQuery({
+    queryKey: ['admin', 'teacherSearch', search],
+    queryFn: () => searchTeachers(search),
+    enabled: reassign,
+    placeholderData: keepPreviousData,
+  })
+  /**
+   * After a price, an unpublish or a new course admin. Each raises the version by one, or by none if it was
+   * done already. So one step from the typed details to the answer is this change alone, and they move along;
+   * more steps hold a change of somebody else, and saving them stays refused.
+   */
+  const changed = (x: StudioCourse) => {
+    draft[1]((d) =>
+      d?.id === x.id && x.lockVersion === d.lockVersion + 1
+        ? { ...d, lockVersion: x.lockVersion }
+        : d,
+    )
+    qc.setQueryData<AdminCourse>(['admin', 'course', id], (old) => old && { ...old, ...x })
+    return qc.invalidateQueries({ queryKey: ['admin', 'course', id] })
+  }
   return (
     <QueryView query={q}>
       {(course) => {
+        const setsPrice = can('admin.courses.setPrice') && !course.deletedAt
         const team = (course.teachers ?? []).filter((x) => x.status === 'ACTIVE')
         return (
           <>
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="flex flex-col gap-1.5">
-                <h1 className="text-2xl sm:text-[30px]">{course.title}</h1>
+                <h1 className="text-2xl sm:text-3xl">{course.title}</h1>
                 <div className="flex flex-wrap items-center gap-2 text-sm">
                   <StatusBadge status={course.deletedAt ? 'DELETED' : course.status} />
                   <span>{Number(course.price) ? f.money(course.price) : c('free')}</span>
@@ -60,13 +94,17 @@ export default function AdminCoursePage() {
                 <ButtonLink size="sm" icon="eye" href={`/courses/${course.slug}`}>
                   {t('view')}
                 </ButtonLink>
-                <ButtonLink size="sm" href={`/studio/courses/${course.id}`}>
-                  {t('studio')}
-                </ButtonLink>
-                <Button size="sm" onClick={() => setReassign(true)}>
-                  {t('changeAdmin')}
-                </Button>
-                {course.status === 'PUBLISHED' && (
+                {canOpen(`/studio/courses/${course.id}`) && (
+                  <ButtonLink size="sm" href={`/studio/courses/${course.id}`}>
+                    {t('studio')}
+                  </ButtonLink>
+                )}
+                {can('admin.courses.changeAdmin') && (
+                  <Button size="sm" onClick={() => setReassign(true)}>
+                    {t('changeAdmin')}
+                  </Button>
+                )}
+                {course.status === 'PUBLISHED' && can('admin.courses.unpublish') && (
                   <Button size="sm" variant="danger" onClick={() => setUnpub(true)}>
                     {t('unpublish')}
                   </Button>
@@ -76,6 +114,25 @@ export default function AdminCoursePage() {
             <Tabs
               label={course.title}
               tabs={[
+                ...(can('admin.courses.editPublic') && !course.deletedAt
+                  ? [
+                      {
+                        id: 'public',
+                        label: t('publicDetails'),
+                        content: () => (
+                          <PublicDetails
+                            course={course}
+                            draft={draft}
+                            onSaved={(x) => {
+                              qc.setQueryData(['admin', 'course', id], x)
+                              qc.invalidateQueries({ queryKey: ['admin', 'courses'] })
+                              qc.invalidateQueries({ queryKey: ['admin', 'subjects'] })
+                            }}
+                          />
+                        ),
+                      },
+                    ]
+                  : []),
                 {
                   id: 'team',
                   label: t('team'),
@@ -100,34 +157,70 @@ export default function AdminCoursePage() {
                     />
                   ),
                 },
-                { id: 'students', label: t('students'), content: () => <Students courseId={id} /> },
-                { id: 'orders', label: t('orders'), content: () => <Orders courseId={id} /> },
-                { id: 'coupons', label: t('coupons'), content: () => <Coupons courseId={id} /> },
-                { id: 'reviews', label: t('reviews'), content: () => <Reviews courseId={id} /> },
+                ...(can('admin.enrollments.view')
+                  ? [
+                      {
+                        id: 'students',
+                        label: t('students'),
+                        content: () => <Students courseId={id} />,
+                      },
+                    ]
+                  : []),
+                ...(can('admin.orders.view')
+                  ? [{ id: 'orders', label: t('orders'), content: () => <Orders courseId={id} /> }]
+                  : []),
+                ...(setsPrice || can('admin.coupons.view')
+                  ? [
+                      {
+                        id: 'pricing',
+                        label: t('pricing'),
+                        content: () => (
+                          <div className="flex flex-col gap-4">
+                            {setsPrice && <PriceForm course={course} canEdit onSaved={changed} />}
+                            {can('admin.coupons.view') && <Coupons courseId={id} />}
+                          </div>
+                        ),
+                      },
+                    ]
+                  : []),
+                ...(can('admin.reviews.view')
+                  ? [
+                      {
+                        id: 'reviews',
+                        label: t('reviews'),
+                        content: () => <Reviews courseId={id} />,
+                      },
+                    ]
+                  : []),
                 { id: 'history', label: t('history'), content: () => <History courseId={id} /> },
               ]}
             />
             <ConfirmDialog
               open={reassign}
               reason
-              onClose={() => (setReassign(false), setNext(''))}
+              onClose={() => (setReassign(false), setNext(''), setSearch(''))}
               title={t('changeAdmin')}
               body={t('changeAdminBody')}
               onConfirm={async (reason) => {
                 if (!next) throw new Error('pick a teacher')
-                qc.setQueryData(['admin', 'course', id], await reassignAdmin(id, next, reason))
-                qc.invalidateQueries({ queryKey: ['admin', 'course', id] })
+                changed(await reassignAdmin(id, next, reason))
               }}
             >
+              <TextField
+                type="search"
+                label={t('searchTeacher')}
+                value={search}
+                onChange={(e) => (setSearch(e.target.value), setNext(''))}
+              />
               <SelectField
                 label={t('newAdmin')}
                 value={next}
                 onChange={(e) => setNext(e.target.value)}
                 options={[
                   ['', '—'],
-                  ...team
-                    .filter((x) => !x.isCourseAdmin)
-                    .map((x) => [x.userId, x.fullName] as const),
+                  ...(found.data ?? [])
+                    .filter((x) => x.id !== course.courseAdmin.id)
+                    .map((x) => [x.id, `${x.fullName} (${x.email})`] as const),
                 ]}
                 hint={t('newAdminHint')}
               />
@@ -139,10 +232,7 @@ export default function AdminCoursePage() {
               onClose={() => setUnpub(false)}
               title={t('unpublish')}
               body={t('unpublishBody')}
-              onConfirm={async (reason) => {
-                await unpublishCourse(id, reason)
-                await qc.invalidateQueries({ queryKey: ['admin', 'course', id] })
-              }}
+              onConfirm={async (reason) => changed(await unpublishCourse(id, reason))}
             />
           </>
         )
@@ -222,6 +312,8 @@ function Orders({ courseId }: { courseId: string }) {
 }
 
 function Coupons({ courseId }: { courseId: string }) {
+  const c = useTranslations('common')
+  const { can } = useCan()
   const q = useQuery({
     queryKey: ['admin', 'coupons', { courseId }],
     queryFn: () => adminCoupons({ courseId, pageSize: 100 }),
@@ -234,10 +326,14 @@ function Coupons({ courseId }: { courseId: string }) {
         {(p) => (
           <CouponTable
             coupons={p.items}
-            onToggle={(x) =>
-              updateAdminCoupon(x.id, { isActive: !x.isActive }).then(() =>
-                qc.invalidateQueries({ queryKey: ['admin', 'coupons'] }),
-              )
+            onToggle={
+              can('admin.coupons.update')
+                ? (x) =>
+                    updateAdminCoupon(x.id, { isActive: !x.isActive }).then(() => {
+                      toast.success(c('actionDone'))
+                      return qc.invalidateQueries({ queryKey: ['admin', 'coupons'] })
+                    })
+                : undefined
             }
           />
         )}
@@ -248,6 +344,8 @@ function Coupons({ courseId }: { courseId: string }) {
 }
 
 function Reviews({ courseId }: { courseId: string }) {
+  const c = useTranslations('common')
+  const { can } = useCan()
   const t = useTranslations('admin.course')
   const f = useFormat()
   const qc = useQueryClient()
@@ -274,15 +372,24 @@ function Reviews({ courseId }: { courseId: string }) {
                   </span>
                   <span className="flex items-center gap-2">
                     <StatusBadge status={r.status} />
-                    {r.status === 'VISIBLE' ? (
-                      <Button size="sm" onClick={() => setHide(r.id)}>
-                        {t('hide')}
-                      </Button>
-                    ) : (
-                      <Button size="sm" onClick={() => showReview(r.id).then(refresh)}>
-                        {t('show')}
-                      </Button>
-                    )}
+                    {r.status === 'VISIBLE'
+                      ? can('admin.reviews.hide') && (
+                          <Button size="sm" onClick={() => setHide(r.id)}>
+                            {t('hide')}
+                          </Button>
+                        )
+                      : can('admin.reviews.show') && (
+                          <Button
+                            size="sm"
+                            onClick={() =>
+                              showReview(r.id).then(
+                                () => (toast.success(c('actionDone')), refresh()),
+                              )
+                            }
+                          >
+                            {t('show')}
+                          </Button>
+                        )}
                   </span>
                 </div>
                 {r.body && <p className="text-sm">{r.body}</p>}

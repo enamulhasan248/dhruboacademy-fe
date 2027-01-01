@@ -6,15 +6,14 @@ import { listCourses } from '@/lib/api/endpoints/catalog'
 import { myCourses } from '@/lib/api/endpoints/learning'
 import { useSession } from '@/lib/auth/session'
 import { ButtonLink, TextLink } from '@/components/ui/button'
-import { EmptyState, ProgressBar, StatusBadge, Tag } from '@/components/ui/display'
-import { Icon, type IconName } from '@/components/ui/icon'
+import { EmptyState, ProgressBar, StatusBadge } from '@/components/ui/display'
 import { QueryView } from '@/components/ui/query-view'
 import { CardGrid, CourseCard, TeacherLine, Thumb } from '@/components/kit/course-bits'
+import { groundOf } from '@/components/kit/subject-art'
 import { ownedProps } from '@/features/catalog/use-owned'
+import { InReviewNotes, useInReview } from '@/features/checkout/in-review'
 
-const stagger = (i: number) => ({ animationDelay: `${i * 80}ms` })
-
-/** W1-21 (glass redesign): welcome, stats, continue card, enrolled courses, recommendations. */
+/** W1-21: welcome, the course to go on with, figures, enrolled courses, recommendations. */
 export default function MyLearningPage() {
   const t = useTranslations('account')
   const { user } = useSession()
@@ -23,6 +22,7 @@ export default function MyLearningPage() {
     queryKey: ['catalog', 'courses', { pageSize: 12 }],
     queryFn: () => listCourses({ pageSize: 12 }),
   })
+  const waiting = useInReview()
   const first = user?.fullName.split(' ')[0] ?? ''
   return (
     <QueryView query={q}>
@@ -32,104 +32,97 @@ export default function MyLearningPage() {
         const last =
           active.find((e) => e.progressPercent < 100 && e.lastAccessedAt) ??
           active.find((e) => e.progressPercent < 100)
-        const owned = new Set(list.map((e) => e.courseId))
+        const owned = new Set([...list, ...waiting].map((x) => x.courseId))
         const recommended = (catalog.data?.items ?? []).filter((c) => !owned.has(c.id)).slice(0, 3)
-        const stats: [IconName, number, string][] = [
-          ['book', active.length, t('statActive')],
-          ['check', active.reduce((n, e) => n + e.lessonsDone, 0), t('statLessons')],
-          ['cert', active.filter((e) => e.progressPercent >= 100).length, t('statCompleted')],
+        const stats: [number, string][] = [
+          [active.length, t('statActive')],
+          [active.reduce((n, e) => n + e.lessonsDone, 0), t('statLessons')],
+          [active.filter((e) => e.progressPercent >= 100).length, t('statCompleted')],
         ]
         return (
           <>
-            <div className="flex flex-col gap-1.5">
-              <h1 className="animate-fade-in text-3xl sm:text-[40px]">
-                {t('welcome', { name: first })}
-              </h1>
-              <p className="animate-fade-in text-base text-body" style={stagger(1)}>
-                {last?.course
-                  ? t('throughCourse', {
-                      n: Math.round(last.progressPercent),
-                      course: last.course.title,
-                    })
-                  : !list.length && t('pickFirst')}
-              </p>
+            <div className="flex flex-col gap-3 pt-2 sm:pt-6">
+              <h1 className="page-title max-w-none!">{t('welcome', { name: first })}</h1>
+              {!list.length && !waiting.length && (
+                <p className="text-xl text-body">{t('pickFirst')}</p>
+              )}
             </div>
+            <InReviewNotes orders={waiting} />
             {!list.length ? (
-              <EmptyState
-                title={t('emptyTitle')}
-                body={t('emptyBody')}
-                action={
-                  <ButtonLink variant="primary" href="/courses">
-                    {t('browse')}
-                  </ButtonLink>
-                }
-              />
+              !waiting.length && (
+                <EmptyState
+                  title={t('emptyTitle')}
+                  body={t('emptyBody')}
+                  action={
+                    <ButtonLink variant="primary" href="/courses">
+                      {t('browse')}
+                    </ButtonLink>
+                  }
+                />
+              )
             ) : (
               <>
-                <ul className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                  {stats.map(([icon, n, label], i) => (
-                    <li
-                      key={label}
-                      className="flex animate-fade-in items-center gap-3 glass p-4 lift"
-                      style={stagger(i)}
-                    >
-                      <span className="flex size-[38px] shrink-0 items-center justify-center rounded-[11px] bg-surface/90 text-body">
-                        <Icon name={icon} size={19} />
-                      </span>
-                      <span className="text-base font-semibold">
-                        {n} <span className="font-medium">{label}</span>
-                      </span>
-                    </li>
-                  ))}
-                </ul>
+                {/* The one thing most visits are for, on the course's own colour. */}
                 {last?.course && (
                   <div
-                    className="flex animate-fade-in flex-col gap-[22px] glass bg-white/75! p-4 sm:flex-row sm:items-center"
-                    style={stagger(3)}
+                    data-theme="paper"
+                    style={{ background: groundOf(last.course) }}
+                    className="grid overflow-hidden rounded-glass sm:grid-cols-[1fr_minmax(0,44%)]"
                   >
-                    <div className="relative shrink-0 sm:w-[230px]">
-                      <Thumb course={last.course} height={132} showLanguage={false} />
-                      <span className="absolute bottom-2.5 left-3">
-                        <Tag color="bg-white/85">{last.course.title}</Tag>
-                      </span>
-                    </div>
-                    <div className="flex min-w-0 flex-1 flex-col gap-2.5">
-                      <h2 className="text-[22px]">{t('continueLearning')}</h2>
-                      <span className="text-sm text-body">
-                        {t('progressLine', { done: last.lessonsDone, total: last.lessonsTotal })}
-                      </span>
-                      <ProgressBar
-                        percent={last.progressPercent}
-                        color="bg-[linear-gradient(90deg,#7dd3fc,#38bdf8)]"
-                      />
-                      <div className="mt-1">
+                    <div className="flex min-w-0 flex-col items-start justify-between gap-8 p-6 sm:p-9">
+                      <div className="flex flex-col gap-2">
+                        <p className="text-lg">{t('continueLearning')}</p>
+                        <h2 className="text-4xl leading-none text-balance sm:text-6xl">
+                          {last.course.title}
+                        </h2>
+                      </div>
+                      <div className="flex w-full flex-col items-start gap-5">
+                        <div className="flex w-full max-w-[420px] flex-col gap-2 text-base">
+                          {t('progressLine', { done: last.lessonsDone, total: last.lessonsTotal })}
+                          <ProgressBar percent={last.progressPercent} />
+                        </div>
                         <ButtonLink
                           variant="primary"
                           trailing="arrow"
-                          className="rounded-full!"
                           href={ownedProps(last, last.course.slug).href!}
                         >
                           {t('resumeLesson')}
                         </ButtonLink>
                       </div>
                     </div>
+                    <Thumb
+                      course={last.course}
+                      className="h-full rounded-none! max-sm:order-first"
+                    />
                   </div>
                 )}
-                <h2 className="text-[22px]">{t('yourCourses')}</h2>
+                <ul className="flex flex-wrap gap-x-14 gap-y-5 py-3">
+                  {stats.map(([n, label]) => (
+                    <li key={label} className="flex items-baseline gap-3">
+                      <b className="text-6xl leading-none font-bold tracking-tight sm:text-7xl">
+                        {n}
+                      </b>
+                      <span className="text-lg text-body">{label}</span>
+                    </li>
+                  ))}
+                </ul>
+                <h2 className="pt-4 text-3xl sm:text-5xl">{t('yourCourses')}</h2>
                 <CardGrid>
-                  {active.map((e, i) => (
-                    <div key={e.courseId} className="flex animate-fade-in" style={stagger(i)}>
-                      <CourseCard course={e.course!} {...ownedProps(e, e.course!.slug)} />
-                    </div>
+                  {active.map((e) => (
+                    <CourseCard
+                      key={e.courseId}
+                      course={e.course!}
+                      {...ownedProps(e, e.course!.slug)}
+                    />
                   ))}
                   {ended.map((e) => (
-                    <div key={e.courseId} className="flex flex-col gap-2 glass p-[22px]">
+                    <div key={e.courseId} className="flex flex-col items-start gap-3 glass p-6">
                       <div>
                         <StatusBadge status="REVOKED" />
                       </div>
-                      <h3 className="text-base">{e.course!.title}</h3>
+                      <h3 className="text-2xl">{e.course!.title}</h3>
                       <TeacherLine teachers={e.course!.teachers} />
-                      <p className="text-[13px] text-muted">{t('endedBody')}</p>
+                      <p className="text-base text-body">{t('endedBody')}</p>
                       <TextLink href="/account/orders">{t('viewOrders')}</TextLink>
                     </div>
                   ))}
@@ -138,12 +131,10 @@ export default function MyLearningPage() {
             )}
             {recommended.length > 0 && (
               <>
-                <h2 className="text-[22px]">{t('recommended')}</h2>
+                <h2 className="pt-4 text-3xl sm:text-5xl">{t('recommended')}</h2>
                 <CardGrid>
-                  {recommended.map((c, i) => (
-                    <div key={c.id} className="flex animate-fade-in" style={stagger(i)}>
-                      <CourseCard course={c} />
-                    </div>
+                  {recommended.map((c) => (
+                    <CourseCard key={c.id} course={c} />
                   ))}
                 </CardGrid>
               </>

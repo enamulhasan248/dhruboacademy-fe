@@ -1,5 +1,5 @@
 import { request } from '../client'
-import type { Id, IsoDate } from '../types'
+import type { Id, IsoDate, SiteFacts } from '../types'
 import type { PresignedUpload } from './community'
 
 // Site pages (W3-28…30, NEW): admins edit the text and images of /about and /contact; layout stays fixed.
@@ -74,7 +74,8 @@ export interface SitePageAdmin<P extends SitePageId = SitePageId> {
 }
 
 export interface SitePageRow {
-  page: SitePageId
+  /** 'home' = the home carousel (W3-31), 'homepage' = the home page builder (W3-36); each has its own editor. */
+  page: SitePageId | 'home' | 'homepage'
   version: number
   publishedAt: IsoDate | null
   publishedBy: { fullName: string } | null
@@ -84,6 +85,18 @@ export interface SitePageRow {
 /** Public: the live content. */
 export const getSitePage = <P extends SitePageId>(page: P) =>
   request<SitePublished<P>>(`/site-pages/${page}`)
+
+/** Public: what every page needs for Meta and Google (`pixelId` is null while tracking is off). */
+export const getMarketing = () =>
+  request<{
+    origin: string | null
+    pixelId: string | null
+    domainCode: string
+    googleCode: string
+  }>('/marketing')
+
+/** Public: the refund period and the payment methods that are switched on. */
+export const getFacts = () => request<SiteFacts>('/facts')
 
 export const adminSitePages = () => request<SitePageRow[]>('/admin/site-pages')
 export const adminSitePage = <P extends SitePageId>(page: P) =>

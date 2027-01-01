@@ -1,5 +1,6 @@
 'use client'
 
+import { Can } from '@/components/auth/can'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import { useParams } from 'next/navigation'
@@ -24,7 +25,7 @@ export default function AdminOrderPage() {
       {(o) => (
         <>
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl sm:text-[30px]">{o.orderNo}</h1>
+            <h1 className="text-2xl sm:text-3xl">{o.orderNo}</h1>
             <StatusBadge status={o.status} />
           </div>
           <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
@@ -91,7 +92,13 @@ export default function AdminOrderPage() {
               },
               { key: 'a', header: t('amount'), numeric: true, cell: (p) => f.money(p.amount) },
               { key: 's', header: t('status'), cell: (p) => <StatusBadge status={p.status} /> },
-              { key: 'c', header: t('card'), cell: (p) => p.cardType ?? c('none') },
+              {
+                key: 'c',
+                header: t('card'),
+                cell: (p) =>
+                  [p.cardType, p.payerAccount, p.transactionId].filter(Boolean).join(' · ') ||
+                  c('none'),
+              },
               { key: 'w', header: t('when'), cell: (p) => f.dateTime(p.initiatedAt) },
               { key: 'r', header: t('failure'), cell: (p) => p.failureReason ?? c('none') },
             ]}
@@ -119,7 +126,12 @@ export default function AdminOrderPage() {
             o.status !== 'EXPIRED' &&
             o.status !== 'CANCELLED' &&
             Number(o.totalAmount) > Number(o.refundedAmount) && (
-              <RefundForm order={o} onDone={() => qc.invalidateQueries({ queryKey: ['admin'] })} />
+              <Can perm="admin.refunds.create">
+                <RefundForm
+                  order={o}
+                  onDone={() => qc.invalidateQueries({ queryKey: ['admin'] })}
+                />
+              </Can>
             )}
           <h2 className="text-lg">{t('shares')}</h2>
           <DataTable
@@ -166,7 +178,7 @@ export default function AdminOrderPage() {
                     {g.signatureValid == null ? '—' : g.signatureValid ? c('yes') : c('no')} ·{' '}
                     {g.processingOutcome ?? '—'}
                   </span>
-                  <pre className="max-h-40 overflow-auto bg-surface p-2 font-mono">
+                  <pre className="max-h-40 overflow-auto rounded-lg bg-surface p-2 font-mono">
                     {JSON.stringify(g.payload, null, 2)}
                   </pre>
                 </div>

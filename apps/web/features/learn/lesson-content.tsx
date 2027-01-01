@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button'
 import { Banner, Skeleton, StatusBadge } from '@/components/ui/display'
 import { Icon } from '@/components/ui/icon'
 import { RichText } from '@/components/kit/rich-text'
+import { VideoPlayer, type PlayerEl } from './video-player'
 
 const BEAT_MS = 15_000
 
@@ -21,7 +22,7 @@ const BEAT_MS = 15_000
 export function useProgressBeacon(
   nodeId: string,
   enabled: boolean,
-  video: RefObject<HTMLVideoElement | null>,
+  video: RefObject<PlayerEl | null>,
 ) {
   useEffect(() => {
     if (!enabled) return
@@ -64,7 +65,7 @@ export function LessonContent({
 }) {
   const t = useTranslations('learn')
   const qc = useQueryClient()
-  const video = useRef<HTMLVideoElement>(null)
+  const video = useRef<PlayerEl>(null)
   const r = data.revision
   const media = useSignedUrl(r?.mediaAssetId ?? null, data.node.id)
   useProgressBeacon(data.node.id, trackProgress, video)
@@ -80,7 +81,7 @@ export function LessonContent({
           <div>
             <StatusBadge status="PROCESSING" />
           </div>
-          <p className="text-[13px] text-muted">{t('processing')}</p>
+          <p className="text-sm text-muted">{t('processing')}</p>
           <div>
             <Button size="sm" onClick={() => media.refetch()}>
               {t('checkAgain')}
@@ -106,12 +107,10 @@ export function LessonContent({
       const expired = () => media.refetch() // signed links last 5 min (files) / 2 h (video): fetch a fresh one
       player =
         r.contentKind === 'VIDEO' ? (
-          <video
-            ref={video}
+          <VideoPlayer
             key={url}
-            controls
-            preload="metadata"
             src={url}
+            playerRef={video}
             onError={expired}
             onEnded={() =>
               trackProgress &&
@@ -119,7 +118,6 @@ export function LessonContent({
                 qc.invalidateQueries({ queryKey: ['learning'] }),
               )
             }
-            className="aspect-video w-full rounded-xl bg-cta"
           />
         ) : r.contentKind === 'PDF' ? (
           <div className="flex flex-col gap-2">
@@ -194,8 +192,8 @@ function Attachments({ data }: { data: LearnerNode }) {
   const errorMessage = useErrorMessage()
   const [busy, setBusy] = useState<string | null>(null)
   return (
-    <section className="flex flex-col gap-1.5 bg-surface p-5">
-      <h2 className="text-base">{t('otherFiles')}</h2>
+    <section className="flex flex-col gap-2 rounded-glass bg-glass p-5">
+      <h2 className="text-lg">{t('otherFiles')}</h2>
       {data.revision!.attachments.map((a) => (
         <div key={a.mediaAssetId} className="flex flex-wrap items-center justify-between gap-2">
           <span className="flex items-center gap-2 text-sm">

@@ -1,6 +1,6 @@
 import fs from 'node:fs'
 import { test, expect, type Page } from '@playwright/test'
-import { API, P, PW, call, flushRateLimits, fx, login, mailBody, mails, settle, signIn, uid, waitMail } from './lib'
+import { API, P, PW, STAFF_WEB, call, flushRateLimits, fx, login, mailBody, mails, settle, signIn, uid, waitMail } from './lib'
 import { EVID } from './lib'
 
 const OUT = `${EVID}/auth`
@@ -76,7 +76,7 @@ test('AUTH-03 email case-insensitive everywhere (UD-01)', async () => {
   const s = await login(fx().S_NEW.email, fx().S_NEW.password)
   r.patchMe = (await call('PATCH', '/me', s.token, { email: 'MAHFUZ@email.com' })).body?.code
   save('auth03', r)
-  expect(r).toMatchObject({ register: 'EMAIL_TAKEN', loginUpper: 200, forgotMixed: 204, forgotMailSent: true, createTeacher: 'EMAIL_TAKEN', patchMe: 'EMAIL_TAKEN' })
+  expect(r).toMatchObject({ register: 'EMAIL_TAKEN', loginUpper: 200, forgotMixed: 204, forgotMailSent: true, createTeacher: 'EMAIL_TAKEN', patchMe: 'VALIDATION_FAILED' })
 })
 
 test('AUTH-04 consent required client + server', async ({ page }) => {
@@ -257,19 +257,19 @@ test('AUTH-24 change password wrong current / revokes others', async () => {
 test('AUTH-25/26 teacher first login + expired temp password', async ({ page }) => {
   const F = fx()
   const out: Record<string, unknown> = {}
-  out.expApi = (await call('POST', '/auth/login', undefined, { email: F.T_EXP.email, password: F.T_EXP.tempPassword })).body?.code
-  await page.goto('/en/login'); await settle(page)
+  out.expApi = (await call('POST', '/auth/login', undefined, { email: F.T_EXP.email, password: F.T_EXP.tempPassword }, { origin: STAFF_WEB })).body?.code
+  await page.goto(`${STAFF_WEB}/en/login`); await settle(page)
   await page.locator('input[type=email]').fill(F.T_EXP.email); await page.locator('input[type=password]').fill(F.T_EXP.tempPassword)
   await page.locator('main form button[type=submit]').click(); await page.waitForTimeout(2500)
   out.expUi = (await page.locator('main').innerText()).slice(0, 400)
   await flushRateLimits()
   // T-NEW: first login → /first-login; studio blocked until changed
-  await page.goto('/en/login'); await settle(page)
+  await page.goto(`${STAFF_WEB}/en/login`); await settle(page)
   await page.locator('input[type=email]').fill(F.T_NEW.email); await page.locator('input[type=password]').fill(F.T_NEW.tempPassword)
   await page.locator('main form button[type=submit]').click()
   await page.waitForURL((u) => !u.pathname.endsWith('/login'), { timeout: 15_000 }).catch(() => {})
   await settle(page); out.afterLogin = new URL(page.url()).pathname
-  await page.goto('/en/studio/courses'); await settle(page); out.studioWhileTemp = new URL(page.url()).pathname
+  await page.goto(`${STAFF_WEB}/en/studio/courses`); await settle(page); out.studioWhileTemp = new URL(page.url()).pathname
   save('auth25-26', out)
   expect(out.expApi).toBe('TEMP_PASSWORD_EXPIRED')
   expect(out.expUi).toMatch(/temporary password has expired/i)
@@ -277,20 +277,16 @@ test('AUTH-25/26 teacher first login + expired temp password', async ({ page }) 
   expect(out.studioWhileTemp).toBe('/en/first-login')
 })
 
-test('AUTH-27 PATCH /me email change clears verified, sends mail, buying blocked', async () => {
+test('AUTH-27 a student cannot change their email; it stays verified', async () => {
   const email = `qa.a27.${uid()}@email.com`; const s = await reg(email)
   const tok = tokenFrom((await mailBody((await waitMail(email, 1))[0].ID)).Text)
   await call('POST', '/auth/verify-email', undefined, { token: tok })
   const t = (await login(email, NEWPW)).token
-  const newEmail = `qa.a27b.${uid()}@email.com`
-  const p = await call('PATCH', '/me', t, { email: newEmail })
+  const p = await call('PATCH', '/me', t, { email: `qa.a27b.${uid()}@email.com` })
   const me = await call('GET', '/me', t)
-  const mail = await waitMail(newEmail, 1)
-  const order = await call('POST', '/orders', t, { courseId: fx().C_PAID.id, expectedPrice: 1000 }, { 'idempotency-key': `qa-${uid()}` })
-  save('auth27', { patch: p.status, verifiedAt: me.body?.emailVerifiedAt, mail: mail.length, order: order.body?.code, uid: s.body?.user?.id })
-  expect(me.body?.emailVerifiedAt).toBeNull()
-  expect(mail.length).toBeGreaterThan(0)
-  expect(order.body?.code).toBe('EMAIL_NOT_VERIFIED')
+  save('auth27', { patch: p.status, body: p.body, email: me.body?.email, verifiedAt: me.body?.emailVerifiedAt, uid: s.body?.user?.id })
+  expect(p.status).toBe(422); expect(p.body?.details?.fields?.email).toBe('NOT_ALLOWED')
+  expect(me.body?.email).toBe(email); expect(me.body?.emailVerifiedAt).not.toBeNull()
 })
 
 test('AUTH-29 throttling login/register/forgot/reset (REAL limits)', async ({ page }) => {

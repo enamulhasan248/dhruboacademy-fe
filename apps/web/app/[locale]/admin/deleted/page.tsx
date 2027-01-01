@@ -1,5 +1,6 @@
 'use client'
 
+import { Can } from '@/components/auth/can'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
@@ -77,13 +78,17 @@ export default function AdminDeletedPage() {
                 header: '',
                 cell: (r) => (
                   <span className="flex gap-1.5">
-                    <Button size="sm" variant="primary" onClick={() => setRestore(r)}>
-                      {t('restore')}
-                    </Button>
-                    {r.restoreRequest?.status === 'REQUESTED' && (
-                      <Button size="sm" onClick={() => setDecline(r)}>
-                        {t('decline')}
+                    <Can perm="admin.deleted.restore">
+                      <Button size="sm" variant="primary" onClick={() => setRestore(r)}>
+                        {t('restore')}
                       </Button>
+                    </Can>
+                    {r.restoreRequest?.status === 'REQUESTED' && (
+                      <Can perm="admin.deleted.decline">
+                        <Button size="sm" onClick={() => setDecline(r)}>
+                          {t('decline')}
+                        </Button>
+                      </Can>
                     )}
                   </span>
                 ),

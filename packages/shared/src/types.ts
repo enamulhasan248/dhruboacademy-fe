@@ -1,3 +1,4 @@
+import type { PermissionKey } from './permissions'
 // API contract types shared by apps/api and apps/web (Agentic_AI_Docs/api-contract.md, db-summary.md).
 // Replace or extend with types generated from the OpenAPI spec once the API exists (D-013).
 // Money = DECIMAL string ("1500.00"), dates = UTC ISO strings, ids = UUIDv7 strings.
@@ -83,6 +84,10 @@ export interface AuthUser {
   /** Teacher one-liner on the teachers directory (Brief Q2). */
   headline: string | null
   courseRoles: { courseId: Id; role: CourseRole }[]
+  /** Top admin tier (W3-32…35). */
+  isSuperAdmin: boolean
+  /** Menu permissions (packages/shared permissions.ts); every key for the Super Admin, none for students. */
+  permissions: PermissionKey[]
 }
 
 export interface AuthTokens {
@@ -101,6 +106,31 @@ export interface TeacherSummary {
 export interface TeacherProfile extends TeacherSummary {
   bio: string | null
   publishedCourseCount: number
+  /** Shown subjects of the published courses, once each, by `sortOrder`. */
+  subjects: SubjectRef[]
+}
+
+// ---- Subjects ----
+export const SUBJECT_COLOURS = ['amber', 'coral', 'azure', 'leaf', 'cream'] as const
+export const SUBJECT_ARTS = ['physics', 'chemistry', 'math', 'biology', 'ict', 'other'] as const
+export type SubjectColour = (typeof SUBJECT_COLOURS)[number]
+export type SubjectArtId = (typeof SUBJECT_ARTS)[number]
+
+export interface SubjectRef {
+  id: Id
+  /** In filter links; never changes. */
+  slug: string
+  name: string
+  colour: SubjectColour
+  art: SubjectArtId
+  sortOrder: number
+}
+
+/** Admin list. */
+export interface SubjectRow extends SubjectRef {
+  isActive: boolean
+  /** Courses not deleted. */
+  courseCount: number
 }
 
 // ---- Catalog ----
@@ -124,6 +154,10 @@ export interface CourseSummary {
   currency: 'BDT'
   status: CourseStatus
   thumbnailUrl: string | null
+  /** Lower-case, without '#'. */
+  hashtags: string[]
+  /** null when unset or hidden. */
+  subject: SubjectRef | null
   teachers: TeacherSummary[]
   counts: CourseCounts
   studentCount: number
@@ -136,8 +170,28 @@ export interface RatingSummary {
   count: number
 }
 
-export interface CourseDetail extends CourseSummary {
+export interface CourseFaq {
+  q: string
+  a: string
+}
+
+export interface CourseExtras {
+  /** Lines added to "This course includes". */
+  includes: string[]
+  faq: CourseFaq[]
+}
+
+/** PUT /admin/courses/:id/public-details */
+export interface PublicDetailsBody extends CourseExtras {
+  lockVersion: number
+  subjectId: Id | null
+  offlineStudents: number
+}
+
+export interface CourseDetail extends CourseSummary, CourseExtras {
   overview: RichText | null
+  /** Taught in offline batches; shown apart, never part of `studentCount`. */
+  offlineStudents: number
   courseAdminId: Id
   /** null while the course has no visible reviews. */
   rating: RatingSummary | null
@@ -162,9 +216,20 @@ export interface CourseQuery {
   language?: Locale
   price?: 'free' | 'paid'
   teacherId?: Id
+  /** One hashtag, without '#'. */
+  tag?: string
   sort?: 'newest' | 'price_asc'
   page?: number
   pageSize?: number
+}
+
+// ---- Site facts ----
+/** GET /facts, public. Never carries the bKash number or any other setting. */
+export interface SiteFacts {
+  /** 0 = no refunds. */
+  refundDays: number
+  /** Only what is switched on. */
+  methods: ('bkash' | 'sslcommerz')[]
 }
 
 // ---- Learning ----

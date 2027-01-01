@@ -1,20 +1,22 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
+import { useInView } from 'motion/react'
+import { Fragment, useRef, type CSSProperties, type ReactNode } from 'react'
 import { Link, usePathname, useRouter } from '@/i18n/navigation'
-import { switcherViews } from '@/lib/auth/permissions'
+import { homePath, isStaff, profilePath } from '@/lib/auth/permissions'
+import { DEFAULT_CONTACT } from '@/features/site/content'
+import { copyLine, DEFAULT_FOOTER, type FooterSection } from '@/features/site/home-page'
 import { useSession } from '@/lib/auth/session'
+import { METHOD_NAMES, useFacts } from '@/lib/facts'
 import { ButtonLink } from '@/components/ui/button'
 import { Avatar } from '@/components/ui/display'
 import { Icon } from '@/components/ui/icon'
 import { Menu, menuItemClass } from '@/components/ui/menu'
-import { LanguageSwitcher } from '@/components/kit/language-switcher'
 import { Logo } from '@/components/kit/course-bits'
-import { ThemeToggle } from '@/components/kit/theme-toggle'
+import { ScribbleNav } from './scribble-nav'
 
-const VIEW_HREF = { admin: '/admin', studio: '/studio', student: '/account' } as const
-
-/** Prototype `AvMenuC`: 3 variants (student / teacher / admin) via the view switcher. */
+/** Prototype `AvMenuC`: each role's own area first; orders are for students only (D-055). */
 export function AvatarMenu() {
   const t = useTranslations('nav')
   const { user, logout } = useSession()
@@ -33,18 +35,20 @@ export function AvatarMenu() {
         <div className="text-sm font-semibold">{user.fullName}</div>
         <div className="text-xs text-muted">{t(`role.${user.role}`)}</div>
       </div>
-      {switcherViews(user).map((v) => (
-        <Link key={v} href={VIEW_HREF[v]} className={`${menuItemClass} bg-hover font-semibold`}>
-          {t(`view.${v}`)}
+      <Link href={homePath(user)} className={menuItemClass}>
+        {t(`home.${user.role}`)}
+      </Link>
+      {user.isSuperAdmin && (
+        <Link href="/studio" className={menuItemClass}>
+          {t('home.TEACHER')}
         </Link>
-      ))}
-      <Link href="/account" className={menuItemClass}>
-        {t('myLearning')}
-      </Link>
-      <Link href="/account/orders" className={menuItemClass}>
-        {t('orders')}
-      </Link>
-      <Link href="/account/profile" className={menuItemClass}>
+      )}
+      {!isStaff(user) && (
+        <Link href="/account/orders" className={menuItemClass}>
+          {t('orders')}
+        </Link>
+      )}
+      <Link href={profilePath(user)} className={menuItemClass}>
         {t('profile')}
       </Link>
       <button
@@ -61,129 +65,190 @@ export function AvatarMenu() {
   )
 }
 
-export function PublicHeader() {
+/** Header of every public page. The logo stands in the middle: it is the star the sky turns round (site/sky.tsx). */
+export function PublicHeader({ action }: { action?: ReactNode }) {
   const t = useTranslations('nav')
-  const { status } = useSession()
+  const { status, user } = useSession()
   const pathname = usePathname()
   const links = [
     { href: '/courses', label: t('courses') },
     { href: '/teachers', label: t('teachers') },
     { href: '/about', label: t('about') },
     { href: '/contact', label: t('contact') },
-    ...(status === 'authenticated' ? [{ href: '/account', label: t('myLearning') }] : []),
+    ...(user ? [{ href: homePath(user), label: t(`home.${user.role}`) }] : []),
   ]
   return (
-    <header className="sticky top-2.5 z-30 mx-2.5 mt-2.5 print:hidden sm:top-3 sm:mx-7 sm:mt-4">
-      <div className="mx-auto flex max-w-[1180px] items-center gap-2.5 glass rounded-[18px]! px-3 py-2 sm:gap-4 sm:rounded-[22px]! sm:py-[9px] sm:pr-3 sm:pl-5">
-        <Logo />
-        <div className="flex-1" />
-        <nav aria-label={t('main')} className="hidden items-center gap-1 lg:flex">
-          {links.map((l) => (
-            <Link
-              key={l.href}
-              href={l.href}
-              aria-current={pathname.startsWith(l.href) ? 'page' : undefined}
-              className="rounded-full px-3.5 py-2 text-sm font-medium whitespace-nowrap text-body hover:text-ink aria-[current=page]:bg-accent/7 aria-[current=page]:font-semibold aria-[current=page]:text-ink dark:aria-[current=page]:bg-accent/12 dark:aria-[current=page]:text-accent"
+    <header className="bar sticky top-0 z-30 h-(--bar) px-5 print:hidden">
+      <div className="mx-auto grid h-full max-w-page grid-cols-[1fr_auto_1fr] items-center">
+        <div>
+          <ScribbleNav
+            links={links}
+            current={links.findIndex((l) => pathname.startsWith(l.href))}
+            label={t('main')}
+          />
+          <div className="lg:hidden">
+            <Menu
+              label={t('menu')}
+              trigger={<Icon name="menu" size={22} />}
+              width="w-[230px]"
+              align="left"
             >
-              {l.label}
-            </Link>
-          ))}
-        </nav>
-        <div className="flex-1" />
-        <div className="hidden lg:block">
-          <LanguageSwitcher />
-        </div>
-        <ThemeToggle className="max-sm:hidden" />
-        {status === 'authenticated' ? (
-          <AvatarMenu />
-        ) : status === 'anonymous' ? (
-          <div className="flex items-center gap-2">
-            <ButtonLink
-              size="sm"
-              href={{ pathname: '/login', query: { returnTo: pathname } }}
-              className="hidden rounded-full! sm:inline-flex"
-            >
-              {t('login')}
-            </ButtonLink>
-            <ButtonLink
-              size="sm"
-              variant="primary"
-              href="/register"
-              trailing="ne"
-              className="rounded-full!"
-            >
-              {t('signup')}
-            </ButtonLink>
+              {[
+                ...links,
+                { href: '/search', label: t('search') },
+                ...(status === 'anonymous' ? [{ href: '/login', label: t('login') }] : []),
+              ].map((l) => (
+                <Link key={l.href} href={l.href} className={`${menuItemClass} font-semibold`}>
+                  {l.label}
+                </Link>
+              ))}
+            </Menu>
           </div>
-        ) : (
-          <div className="h-9 w-[70px]" aria-hidden />
-        )}
-        <div className="lg:hidden">
-          <Menu label={t('menu')} trigger={<Icon name="menu" size={22} />} width="w-[230px]">
-            {[
-              ...links,
-              { href: '/search', label: t('search') },
-              ...(status === 'anonymous' ? [{ href: '/login', label: t('login') }] : []),
-            ].map((l) => (
-              <Link key={l.href} href={l.href} className={`${menuItemClass} font-semibold`}>
-                {l.label}
-              </Link>
+        </div>
+        {/* Puts the middle of the 34px mark on the pole. */}
+        <div className="self-start pt-[calc(var(--pole)-17px)]">
+          <Logo stacked />
+        </div>
+        <div className="flex items-center gap-2 justify-self-end whitespace-nowrap">
+          {action ??
+            (status === 'authenticated' ? (
+              <AvatarMenu />
+            ) : (
+              status === 'anonymous' && (
+                <>
+                  {/* On phones “Log in” is in the menu. */}
+                  <ButtonLink
+                    size="sm"
+                    href={{ pathname: '/login', query: { returnTo: pathname } }}
+                    className="max-sm:hidden"
+                  >
+                    {t('login')}
+                  </ButtonLink>
+                  <ButtonLink size="sm" variant="primary" href="/register">
+                    {t('signup')}
+                  </ButtonLink>
+                </>
+              )
             ))}
-            <div className="flex items-center gap-2 px-3 py-2">
-              <LanguageSwitcher />
-              <ThemeToggle className="sm:hidden" />
-            </div>
-          </Menu>
         </div>
       </div>
     </header>
   )
 }
 
-const PAYMENT_PARTNERS = ['bKash', 'Nagad', 'SSLCommerz'] as const
+const LEGAL: readonly string[] = ['/privacy', '/terms', '/refund-policy']
+/** Its place in the order the footer comes in (sky.css). */
+const at = (i: number) => ({ '--i': i }) as CSSProperties
 
-/** Prototype `foot`: brand + tagline, site links, payment partners, copyright. */
-export function Footer() {
+/**
+ * Public footer (W3-36: text and links set in the home page builder; the built-in ones until it is published).
+ * It rises over the page as a lit horizon; the mark, the headline and the rest then come in once.
+ */
+export function Footer({
+  content = DEFAULT_FOOTER,
+  email = DEFAULT_CONTACT.email,
+}: {
+  content?: FooterSection
+  /** As published on the Contact page. */
+  email?: string
+}) {
   const t = useTranslations('footer')
-  const links = [
-    ['/courses', t('courses')],
-    ['/teachers', t('mentors')],
-    ['/about', t('about')],
-    ['/contact', t('contact')],
-    ['/privacy', t('privacy')],
-    ['/terms', t('terms')],
-    ['/refund-policy', t('refund')],
-  ] as const
+  const tc = useTranslations('common')
+  const methods = useFacts()?.methods ?? []
+  const ref = useRef<HTMLDivElement>(null)
+  // In px: more than that is always below its top, so it is reached on any screen.
+  const seen = useInView(ref, { once: true, margin: '0px 0px -260px 0px' })
+  const links = content.links.filter((l) => l.on)
+  const pages = links.filter((l) => !LEGAL.includes(l.page))
+  const legal = links.filter((l) => LEGAL.includes(l.page))
   return (
-    <footer className="relative mt-auto px-4 pt-7 pb-7 print:hidden sm:px-8 sm:pt-9 sm:pb-8">
-      <div className="mx-auto flex max-w-[1120px] flex-col gap-[22px] border-t border-line pt-[26px]">
-        <div className="flex flex-wrap items-start justify-between gap-6">
-          <div className="flex max-w-[260px] flex-col gap-2.5">
-            <Logo />
-            <p className="text-[13px] text-muted">{t('tagline')}</p>
-          </div>
-          <nav aria-label={t('legal')} className="flex flex-wrap gap-x-[22px] gap-y-2 pt-1.5">
-            {links.map(([href, label]) => (
-              <Link key={href} href={href} className="text-[13px] text-body hover:text-ink">
-                {label}
-              </Link>
-            ))}
-          </nav>
-          <div className="flex flex-col gap-1.5 sm:items-end">
-            <div className="flex gap-1.5">
-              {PAYMENT_PARTNERS.map((x) => (
-                <span
-                  key={x}
-                  className="rounded-md border border-line bg-chip px-[9px] py-1 text-[11px] font-bold text-ink"
-                >
-                  {x}
-                </span>
+    <footer data-seen={seen || undefined} className="footer print:hidden">
+      <div className="footer-ground" aria-hidden />
+      <div className="mx-auto max-w-page">
+        <div ref={ref} className="footer-top">
+          <p className="footer-title">
+            {content.tagline
+              .trim()
+              .split(/\s+/)
+              .map((word, i) => (
+                <Fragment key={i}>
+                  <span className="rise" style={at(i)}>
+                    {word}
+                  </span>{' '}
+                </Fragment>
               ))}
-            </div>
-            <p className="text-[11px] text-muted">{t('partners')}</p>
+          </p>
+          <div className="flex flex-col items-start gap-8">
+            <nav aria-label={t('pages')} className="flex flex-col items-start gap-3">
+              {pages.map((l, i) => (
+                <Link
+                  key={l.page}
+                  href={l.page}
+                  className="rise text-lg text-body hover:text-ink"
+                  style={at(i + 4)}
+                >
+                  {l.label}
+                </Link>
+              ))}
+            </nav>
+            <span className="rise" style={at(pages.length + 5)}>
+              <ButtonLink href="/courses" variant="primary" trailing="arrow">
+                {tc('browseCourses')}
+              </ButtonLink>
+            </span>
+          </div>
+          <div className="footer-mark" aria-hidden>
+            <i />
           </div>
         </div>
-        <p className="text-center text-xs text-muted">{t('copyright')}</p>
+        <div className="rise footer-end" style={at(11)}>
+          <div className="flex flex-col items-start gap-1">
+            <span className="text-sm text-body">{t('contactUs')}</span>
+            <a
+              href={`mailto:${email}`}
+              className="text-lg break-all underline decoration-glow underline-offset-4 hover:decoration-current"
+            >
+              {email}
+            </a>
+          </div>
+          {content.pay && methods.length > 0 && (
+            <div className="flex flex-col gap-1.5 lg:items-center">
+              <div className="flex gap-1.5">
+                {methods.map((x) => (
+                  <span
+                    key={x}
+                    className="rounded-md bg-chip px-[9px] py-1 text-sm font-bold text-ink"
+                  >
+                    {METHOD_NAMES[x]}
+                  </span>
+                ))}
+              </div>
+              {content.payNote && <p className="text-sm text-body">{content.payNote}</p>}
+            </div>
+          )}
+          <div className="flex flex-col gap-1.5 text-sm text-body lg:col-start-3 lg:items-end lg:text-right">
+            {legal.length > 0 && (
+              <nav aria-label={t('legal')} className="flex flex-wrap gap-x-5 gap-y-1">
+                {legal.map((l) => (
+                  <Link key={l.page} href={l.page} className="hover:text-ink">
+                    {l.label}
+                  </Link>
+                ))}
+              </nav>
+            )}
+            <p>
+              {copyLine(content.copy)} {t('rights')}{' '}
+              <a
+                href="https://trevio-it-2-0.vercel.app/"
+                target="_blank"
+                rel="noopener"
+                className="font-bold text-ink underline-offset-4 hover:underline"
+              >
+                Trevio<span className="text-trevio">IT</span>
+              </a>
+            </p>
+          </div>
+        </div>
       </div>
     </footer>
   )
