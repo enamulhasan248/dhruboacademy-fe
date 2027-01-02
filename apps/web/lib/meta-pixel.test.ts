@@ -29,6 +29,7 @@ it('loads once, turns Meta’s own automatic events off, and sends early events 
     ['track', 'PageView', {}],
   ])
   expect(window.fbq?.disablePushState).toBe(true)
+  expect(window.fbq?.allowDuplicatePageViews).toBe(true)
   expect(document.querySelectorAll('script[src*="connect.facebook.net"]')).toHaveLength(1)
 })
 

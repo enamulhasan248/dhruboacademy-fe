@@ -9,6 +9,7 @@ interface Fbq {
   loaded: boolean
   version: string
   disablePushState: boolean
+  allowDuplicatePageViews: boolean
 }
 declare global {
   interface Window {
@@ -46,6 +47,8 @@ function load(id: string): Fbq {
   fbq.queue = []
   // We send PageView ourselves on every route; Meta's own would also fire on the private pages.
   fbq.disablePushState = true
+  // Without this Meta's script drops every PageView after the first: it doesn't see our route changes as new pages.
+  fbq.allowDuplicatePageViews = true
   window.fbq = window._fbq = fbq
   const s = document.createElement('script')
   s.async = true
