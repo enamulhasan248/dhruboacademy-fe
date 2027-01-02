@@ -85,8 +85,7 @@ function MarketingForm({ saved }: { saved: MarketingSettings }) {
           <TextField
             label={t('pixelId')}
             hint={t('pixelIdHint')}
-            inputMode="numeric"
-            maxLength={20}
+            autoComplete="off"
             value={v.pixelId}
             onChange={(e) => set({ pixelId: e.target.value })}
             error={wrong('pixelId')}
